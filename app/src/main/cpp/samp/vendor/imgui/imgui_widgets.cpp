@@ -1642,22 +1642,34 @@ const ImGuiDataTypeInfo* ImGui::DataTypeGetInfo(ImGuiDataType data_type)
 int ImGui::DataTypeFormatString(char* buf, int buf_size, ImGuiDataType data_type, const void* data_ptr, const char* format)
 {
     // Signedness doesn't matter when pushing integer arguments
-    if (data_type == ImGuiDataType_S32 || data_type == ImGuiDataType_U32)
-        return ImFormatString(buf, buf_size, format, *(const ImU32*)data_ptr);
-    if (data_type == ImGuiDataType_S64 || data_type == ImGuiDataType_U64)
-        return ImFormatString(buf, buf_size, format, *(const ImU64*)data_ptr);
-    if (data_type == ImGuiDataType_Float)
-        return ImFormatString(buf, buf_size, format, *(const float*)data_ptr);
-    if (data_type == ImGuiDataType_Double)
-        return ImFormatString(buf, buf_size, format, *(const double*)data_ptr);
+    if (data_type == ImGuiDataType_S32 || data_type == ImGuiDataType_U32) {
+        ImU32 v = 0; memcpy(&v, data_ptr, sizeof(v));
+        return ImFormatString(buf, buf_size, format, v);
+    }
+    if (data_type == ImGuiDataType_S64 || data_type == ImGuiDataType_U64) {
+        ImU64 v = 0; memcpy(&v, data_ptr, sizeof(v));
+        return ImFormatString(buf, buf_size, format, v);
+    }
+    if (data_type == ImGuiDataType_Float) {
+        float v = 0.0f; memcpy(&v, data_ptr, sizeof(v));
+        return ImFormatString(buf, buf_size, format, v);
+    }
+    if (data_type == ImGuiDataType_Double) {
+        double v = 0.0; memcpy(&v, data_ptr, sizeof(v));
+        return ImFormatString(buf, buf_size, format, v);
+    }
     if (data_type == ImGuiDataType_S8)
         return ImFormatString(buf, buf_size, format, *(const ImS8*)data_ptr);
     if (data_type == ImGuiDataType_U8)
         return ImFormatString(buf, buf_size, format, *(const ImU8*)data_ptr);
-    if (data_type == ImGuiDataType_S16)
-        return ImFormatString(buf, buf_size, format, *(const ImS16*)data_ptr);
-    if (data_type == ImGuiDataType_U16)
-        return ImFormatString(buf, buf_size, format, *(const ImU16*)data_ptr);
+    if (data_type == ImGuiDataType_S16) {
+        ImS16 v = 0; memcpy(&v, data_ptr, sizeof(v));
+        return ImFormatString(buf, buf_size, format, v);
+    }
+    if (data_type == ImGuiDataType_U16) {
+        ImU16 v = 0; memcpy(&v, data_ptr, sizeof(v));
+        return ImFormatString(buf, buf_size, format, v);
+    }
     IM_ASSERT(0);
     return 0;
 }

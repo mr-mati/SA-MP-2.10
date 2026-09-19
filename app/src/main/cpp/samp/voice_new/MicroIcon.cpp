@@ -66,10 +66,10 @@ void MicroIcon::Hide() noexcept
     MicroIcon::showStatus = false;
 }
 
-bool MicroIcon::initStatus { false };
-bool MicroIcon::showStatus { false };
-bool MicroIcon::hasShowed { false };
+bool MicroIcon::initStatus = false;
+bool MicroIcon::showStatus = false;
+bool MicroIcon::hasShowed = false;
 
-RwTexture* MicroIcon::tPassiveIcon { nullptr };
-RwTexture* MicroIcon::tActiveIcon { nullptr };
-RwTexture* MicroIcon::tMutedIcon { nullptr };
+RwTexture* MicroIcon::tPassiveIcon = nullptr;
+RwTexture* MicroIcon::tActiveIcon = nullptr;
+RwTexture* MicroIcon::tMutedIcon = nullptr;

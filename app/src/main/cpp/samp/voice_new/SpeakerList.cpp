@@ -203,7 +203,7 @@ void SpeakerList::OnSpeakerStop(const Stream& stream, const uint16_t speaker) no
 
 std::array<std::unordered_map<Stream*, StreamInfo>, MAX_PLAYERS> SpeakerList::playerStreams;
 
-bool SpeakerList::initStatus { false };
-bool SpeakerList::showStatus { false };
+bool SpeakerList::initStatus = false;
+bool SpeakerList::showStatus = false;
 
-RwTexture* SpeakerList::tSpeakerIcon { nullptr };
+RwTexture* SpeakerList::tSpeakerIcon = nullptr;

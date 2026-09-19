@@ -3991,7 +3991,10 @@ void ProcessNetworkPacket( const unsigned int binaryAddress, const unsigned shor
 		unsigned char c[3];
 
 		c[0] = ID_OPEN_CONNECTION_REQUEST;
-		*(uint16_t*)&c[1] = (*(uint16_t*)&data[1] ^ NETCODE_CONNCOOKIELULZ);
+		uint16_t cookieVal = 0;
+		memcpy(&cookieVal, &data[1], sizeof(uint16_t));
+		cookieVal ^= NETCODE_CONNCOOKIELULZ;
+		memcpy(&c[1], &cookieVal, sizeof(uint16_t));
 
 		unsigned i;
 		for (i=0; i < rakPeer->messageHandlerList.Size(); i++)

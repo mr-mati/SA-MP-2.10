@@ -18,6 +18,12 @@
 #include "AnimBlendClumpData.h"
 #include "game/Plugins/RpAnimBlendPlugin/RpAnimBlend.h"
 #include "game/Models/ModelInfo.h"
+
+static inline int ReadInt32(const void* ptr) {
+    int val = 0;
+    memcpy(&val, ptr, sizeof(int));
+    return val;
+}
 #include "game/RW/RwHelper.h"
 #include "game/Enums/eModelID.h"
 #include "game/RW/rpskin.h"
@@ -575,13 +581,13 @@ inline void CAnimManager::LoadAnimFile_ANPK(RwStream* stream, bool compress, con
     CAnimBlock* animBlock = GetAnimationBlock(buf + 4);
     if (animBlock) {
         if (animBlock->animationCount == 0) {
-            animBlock->animationCount = *(int*)buf;
+            animBlock->animationCount = ReadInt32(buf);
             animBlock->startAnimation = ms_numAnimations;
         }
     } else {
         animBlock = &ms_aAnimBlocks[ms_numAnimBlocks++];
         strncpy_s(animBlock->szName, buf + 4, MAX_ANIMBLOCK_NAME);
-        animBlock->animationCount = *(int*)buf;
+        animBlock->animationCount = ReadInt32(buf);
         animBlock->startAnimation = ms_numAnimations;
         animBlock->animationStyle = GetFirstAssocGroup(animBlock->szName);
     }
@@ -625,7 +631,7 @@ inline void CAnimManager::LoadAnimFile_ANPK(RwStream* stream, bool compress, con
         RwStreamRead(stream, (char*)&info, sizeof(IfpHeader));
         ROUND_SIZE(info.size);
         RwStreamRead(stream, buf, info.size);
-        int nSeq = *(int*)buf;
+        int nSeq = ReadInt32(buf);
         hier->numSequences = nSeq;
         //hier->sequences = (CAnimBlendSequence*)CMemoryMgr::Malloc(nSeq * sizeof(CAnimBlendSequence));
         hier->sequences = new CAnimBlendSequence[nSeq];
@@ -638,10 +644,10 @@ inline void CAnimManager::LoadAnimFile_ANPK(RwStream* stream, bool compress, con
             RwStreamRead(stream, &anim, sizeof(IfpHeader));
             ROUND_SIZE(anim.size);
             RwStreamRead(stream, buf, anim.size);
-            int numFrames = *(int*)(buf + 28);
+            int numFrames = ReadInt32(buf + 28);
             seq->SetName(buf);
             if (anim.size == 44)
-                seq->SetBoneTag(*(int*)(buf + 40));
+                seq->SetBoneTag(ReadInt32(buf + 40));
             if (numFrames == 0)
                 continue;
             //printf("Loading %s frames %d\n", buf, numFrames);

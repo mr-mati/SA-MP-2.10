@@ -181,14 +181,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 org.ini4j.Wini wini = new org.ini4j.Wini(settingsFile);
                 wini.put("client", "host", "5.42.223.2");
                 wini.put("client", "port", 7777);
-                wini.put("client", "version", "0.3.7-R4");
+                wini.put("client", "version", "0.8.2.1");
                 wini.put("client", "name", "User_" + (int)(Math.random() * 10000));
                 wini.store();
             } else {
                 org.ini4j.Wini wini = new org.ini4j.Wini(settingsFile);
                 wini.put("client", "host", "5.42.223.2");
                 wini.put("client", "port", 7777);
-                wini.put("client", "version", "0.3.7-R4");
+                wini.put("client", "version", "0.8.2.1");
                 if (wini.get("client", "name") == null || wini.get("client", "name").isEmpty()) {
                     wini.put("client", "name", "User_" + (int)(Math.random() * 10000));
                 }

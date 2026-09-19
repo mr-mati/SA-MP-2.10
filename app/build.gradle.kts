@@ -1,0 +1,146 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
+}
+
+android {
+    namespace = "com.samp.mobile"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.samp.mobile"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 105
+        versionName = "0.8.2.1"
+
+        multiDexEnabled = true
+
+        ndk {
+            abiFilters.add("armeabi-v7a")
+        }
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    sourceSets {
+        getByName("main") {
+            jniLibs.srcDirs("src/main/jniLibs", "src/main/cpp/samp/vendor/bass/libs")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            excludes.add("META-INF/*")
+            keepDebugSymbols.add("**/*.so")
+        }
+        resources {
+            excludes.add("META-INF/*")
+        }
+    }
+
+    ndkVersion = "26.2.11394342"
+
+    externalNativeBuild {
+        cmake {
+            path("src/main/cpp/CMakeLists.txt")
+        }
+    }
+
+    signingConfigs {
+        create("releaseConfig") {
+        }
+    }
+
+    buildTypes {
+        debug {
+            isDebuggable = false
+            isJniDebuggable = false
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        release {
+            isDebuggable = false
+            isJniDebuggable = false
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.getByName("releaseConfig")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+
+    buildFeatures {
+        prefab = true
+        compose = true
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
+
+dependencies {
+    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
+    implementation("androidx.appcompat:appcompat:1.6.1")
+    implementation("com.google.android.material:material:1.10.0")
+    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation("androidx.navigation:navigation-fragment:2.7.5")
+    implementation("androidx.navigation:navigation-ui:2.7.5")
+
+    // Compose BOM & Jetpack Compose
+    val composeBom = platform("androidx.compose:compose-bom:2024.02.01")
+    implementation(composeBom)
+    androidTestImplementation(composeBom)
+
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material")
+    implementation("androidx.activity:activity-compose:1.8.2")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.7.0")
+
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+
+    implementation("com.github.MindorksOpenSource:PRDownloader:1.0.1")
+    implementation("com.android.volley:volley:1.2.1")
+    implementation("com.intuit.sdp:sdp-android:1.1.0")
+
+    implementation("com.google.firebase:firebase-analytics:21.2.0")
+    implementation("com.google.firebase:firebase-crashlytics-ndk:18.3.5")
+    implementation(platform("com.google.firebase:firebase-bom:30.1.0"))
+    implementation("com.google.firebase:firebase-messaging:23.1.1")
+
+    implementation("org.ini4j:ini4j:0.5.4")
+
+    implementation("com.github.bumptech.glide:glide:4.13.0")
+
+    implementation("androidx.lifecycle:lifecycle-process:2.7.0")
+
+    implementation("com.joom.paranoid:paranoid-gradle-plugin:0.3.14")
+    implementation("com.bytedance.android:shadowhook:1.0.9")
+}

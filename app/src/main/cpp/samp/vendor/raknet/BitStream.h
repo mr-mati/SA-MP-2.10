@@ -28,6 +28,7 @@
 #include "NetworkTypes.h"
 #include <assert.h>
 #include <math.h>
+#include <cstring>
 #include <float.h>
 
 #ifdef _MSC_VER
@@ -1004,7 +1005,15 @@ namespace RakNet
 			}
 			else
 #endif
-				return ReadBits( ( unsigned char* ) & var, sizeof(templateType) * 8, true );
+			{
+				templateType tempVar;
+				if (ReadBits( ( unsigned char* ) & tempVar, sizeof(templateType) * 8, true ))
+				{
+					memcpy(&var, &tempVar, sizeof(templateType));
+					return true;
+				}
+				return false;
+			}
 		}
 	}
 
@@ -1123,7 +1132,8 @@ namespace RakNet
 		unsigned short compressedFloat;
 		if (Read(compressedFloat))
 		{
-			var = ((float)compressedFloat / 32767.5f - 1.0f);
+			float f = ((float)compressedFloat / 32767.5f - 1.0f);
+			memcpy(&var, &f, sizeof(float));
 			return true;
 		}
 		return false;
@@ -1282,43 +1292,38 @@ namespace RakNet
 	template <class templateType> // templateType for this function must be a float or double
 		bool BitStream::ReadNormVector( templateType &x, templateType &y, templateType &z )
 	{
-		//	unsigned short sy, sz;
 		bool yZero, zZero;
 		bool xNeg;
-		float cy,cz;
+		float cy = 0.0f, cz = 0.0f;
 
 		Read(xNeg);
 
 		Read(yZero);
-		if (yZero)
-			y=0.0;
-		else
+		if (!yZero)
 		{
-			ReadCompressed((float&)cy);
-			y=cy;
-			//Read(sy);
-			//y=((float)sy / 32767.5f - 1.0f);
+			ReadCompressed(cy);
 		}
 
 		if (!Read(zZero))
 			return false;
 
-		if (zZero)
-			z=0.0;
-		else
+		if (!zZero)
 		{
-			//	if (!Read(sz))
-			//		return false;
-
-			//	z=((float)sz / 32767.5f - 1.0f);
-			if (!ReadCompressed((float&)cz))
+			if (!ReadCompressed(cz))
 				return false;
-			z=cz;
 		}
 
-		x = (templateType) (sqrtf((templateType)1.0 - y*y - z*z));
+		float cx = sqrtf(1.0f - cy*cy - cz*cz);
 		if (xNeg)
-			x=-x;
+			cx = -cx;
+
+		templateType tx = (templateType)cx;
+		templateType ty = (templateType)cy;
+		templateType tz = (templateType)cz;
+
+		memcpy(&x, &tx, sizeof(templateType));
+		memcpy(&y, &ty, sizeof(templateType));
+		memcpy(&z, &tz, sizeof(templateType));
 		return true;
 	}
 
@@ -1326,36 +1331,25 @@ namespace RakNet
 		bool BitStream::ReadVector( templateType &x, templateType &y, templateType &z )
 	{
 		float magnitude;
-		//unsigned short sx,sy,sz;
 		if (!Read(magnitude))
 			return false;
-		if (magnitude!=0.0)
+
+		templateType tx = 0.0, ty = 0.0, tz = 0.0;
+		if (magnitude != 0.0f)
 		{
-			//	Read(sx);
-			//	Read(sy);
-			//	if (!Read(sz))
-			//		return false;
-			//	x=((float)sx / 32767.5f - 1.0f) * magnitude;
-			//	y=((float)sy / 32767.5f - 1.0f) * magnitude;
-			//	z=((float)sz / 32767.5f - 1.0f) * magnitude;
-			float cx,cy,cz;
+			float cx, cy, cz;
 			ReadCompressed(cx);
 			ReadCompressed(cy);
 			if (!ReadCompressed(cz))
 				return false;
-			x=cx;
-			y=cy;
-			z=cz;
-			x*=magnitude;
-			y*=magnitude;
-			z*=magnitude;
+			tx = (templateType)(cx * magnitude);
+			ty = (templateType)(cy * magnitude);
+			tz = (templateType)(cz * magnitude);
 		}
-		else
-		{
-			x=0.0;
-			y=0.0;
-			z=0.0;
-		}
+
+		memcpy(&x, &tx, sizeof(templateType));
+		memcpy(&y, &ty, sizeof(templateType));
+		memcpy(&z, &tz, sizeof(templateType));
 		return true;
 	}
 
@@ -1373,19 +1367,27 @@ namespace RakNet
 		if (!Read(cz))
 			return false;
 
-		// Calculate w from x,y,z
-		x=(templateType)(cx/65535.0);
-		y=(templateType)(cy/65535.0);
-		z=(templateType)(cz/65535.0);
-		if (cxNeg) x=-x;
-		if (cyNeg) y=-y;
-		if (czNeg) z=-z;
-		float difference = 1.0f - x*x - y*y - z*z;
+		float fx = cx / 65535.0f;
+		float fy = cy / 65535.0f;
+		float fz = cz / 65535.0f;
+		if (cxNeg) fx = -fx;
+		if (cyNeg) fy = -fy;
+		if (czNeg) fz = -fz;
+		float difference = 1.0f - fx*fx - fy*fy - fz*fz;
 		if (difference < 0.0f)
-			difference=0.0f;
-		w = (templateType)(sqrt(difference));
-		if (cwNeg)
-			w=-w;
+			difference = 0.0f;
+		float fw = sqrtf(difference);
+		if (cwNeg) fw = -fw;
+
+		templateType tw = (templateType)fw;
+		templateType tx = (templateType)fx;
+		templateType ty = (templateType)fy;
+		templateType tz = (templateType)fz;
+
+		memcpy(&w, &tw, sizeof(templateType));
+		memcpy(&x, &tx, sizeof(templateType));
+		memcpy(&y, &ty, sizeof(templateType));
+		memcpy(&z, &tz, sizeof(templateType));
 		return true;
 	}
 
@@ -1399,30 +1401,37 @@ namespace RakNet
 		if (!ReadNormQuat(qw,qx,qy,qz))
 			return false;
 
-		// Quat to orthogonal rotation matrix
-		// http://www.euclideanspace.com/maths/geometry/rotations/conversions/quaternionToMatrix/index.htm
 		double sqw = (double)qw*(double)qw;
 		double sqx = (double)qx*(double)qx;
 		double sqy = (double)qy*(double)qy;
 		double sqz = (double)qz*(double)qz;
-		m00 =  (templateType)(sqx - sqy - sqz + sqw); // since sqw + sqx + sqy + sqz =1
-		m11 = (templateType)(-sqx + sqy - sqz + sqw);
-		m22 = (templateType)(-sqx - sqy + sqz + sqw);
+		templateType v00 = (templateType)(sqx - sqy - sqz + sqw);
+		templateType v11 = (templateType)(-sqx + sqy - sqz + sqw);
+		templateType v22 = (templateType)(-sqx - sqy + sqz + sqw);
 
 		double tmp1 = (double)qx*(double)qy;
 		double tmp2 = (double)qz*(double)qw;
-		m10 = (templateType)(2.0 * (tmp1 + tmp2));
-		m01 = (templateType)(2.0 * (tmp1 - tmp2));
+		templateType v10 = (templateType)(2.0 * (tmp1 + tmp2));
+		templateType v01 = (templateType)(2.0 * (tmp1 - tmp2));
 
 		tmp1 = (double)qx*(double)qz;
 		tmp2 = (double)qy*(double)qw;
-		m20 =(templateType)(2.0 * (tmp1 - tmp2));
-		m02 = (templateType)(2.0 * (tmp1 + tmp2));
+		templateType v20 = (templateType)(2.0 * (tmp1 - tmp2));
+		templateType v02 = (templateType)(2.0 * (tmp1 + tmp2));
 		tmp1 = (double)qy*(double)qz;
 		tmp2 = (double)qx*(double)qw;
-		m21 = (templateType)(2.0 * (tmp1 + tmp2));
-		m12 = (templateType)(2.0 * (tmp1 - tmp2));
+		templateType v21 = (templateType)(2.0 * (tmp1 + tmp2));
+		templateType v12 = (templateType)(2.0 * (tmp1 - tmp2));
 
+		memcpy(&m00, &v00, sizeof(templateType));
+		memcpy(&m01, &v01, sizeof(templateType));
+		memcpy(&m02, &v02, sizeof(templateType));
+		memcpy(&m10, &v10, sizeof(templateType));
+		memcpy(&m11, &v11, sizeof(templateType));
+		memcpy(&m12, &v12, sizeof(templateType));
+		memcpy(&m20, &v20, sizeof(templateType));
+		memcpy(&m21, &v21, sizeof(templateType));
+		memcpy(&m22, &v22, sizeof(templateType));
 		return true;
 	}
 }

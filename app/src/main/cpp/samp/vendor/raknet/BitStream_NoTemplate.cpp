@@ -1212,31 +1212,33 @@ bool BitStream::ReadNormVector( float &x, float &y, float &z )
 
 	Read(xNeg);
 
+	float fx = 0.0f, fy = 0.0f, fz = 0.0f;
+
 	Read(yZero);
-	if (yZero)
-		y=0.0f;
-	else
+	if (!yZero)
 	{
 		Read(sy);
-		y=((float)sy / 32767.5f - 1.0f);
+		fy = ((float)sy / 32767.5f - 1.0f);
 	}
 
 	if (!Read(zZero))
 		return false;
 
-	if (zZero)
-		z=0.0f;
-	else
+	if (!zZero)
 	{
 		if (!Read(sz))
 			return false;
 
-		z=((float)sz / 32767.5f - 1.0f);
+		fz = ((float)sz / 32767.5f - 1.0f);
 	}
 
-	x = sqrtf(1.0f - y*y - z*z);
+	fx = sqrtf(1.0f - fy*fy - fz*fz);
 	if (xNeg)
-		x=-x;
+		fx = -fx;
+
+	memcpy(&x, &fx, sizeof(float));
+	memcpy(&y, &fy, sizeof(float));
+	memcpy(&z, &fz, sizeof(float));
 	return true;
 }
 bool BitStream::ReadVector( float &x, float &y, float &z )
@@ -1245,22 +1247,22 @@ bool BitStream::ReadVector( float &x, float &y, float &z )
 	unsigned short sx,sy,sz;
 	if (!Read(magnitude))
 		return false;
-	if (magnitude!=0.0f)
+
+	float fx = 0.0f, fy = 0.0f, fz = 0.0f;
+	if (magnitude != 0.0f)
 	{
 		Read(sx);
 		Read(sy);
 		if (!Read(sz))
 			return false;
-		x=((float)sx / 32767.5f - 1.0f) * magnitude;
-		y=((float)sy / 32767.5f - 1.0f) * magnitude;
-		z=((float)sz / 32767.5f - 1.0f) * magnitude;
+		fx = ((float)sx / 32767.5f - 1.0f) * magnitude;
+		fy = ((float)sy / 32767.5f - 1.0f) * magnitude;
+		fz = ((float)sz / 32767.5f - 1.0f) * magnitude;
 	}
-	else
-	{
-		x=0.0f;
-		y=0.0f;
-		z=0.0f;
-	}
+
+	memcpy(&x, &fx, sizeof(float));
+	memcpy(&y, &fy, sizeof(float));
+	memcpy(&z, &fz, sizeof(float));
 	return true;
 }
 bool BitStream::ReadNormQuat( float &w, float &x, float &y, float &z)
@@ -1276,16 +1278,22 @@ bool BitStream::ReadNormQuat( float &w, float &x, float &y, float &z)
 	if (!Read(cz))
 		return false;
 
-	// Calculate w from x,y,z
-	x=cx/65535.0f;
-	y=cy/65535.0f;
-	z=cz/65535.0f;
-	if (cxNeg) x=-x;
-	if (cyNeg) y=-y;
-	if (czNeg) z=-z;
-	w = sqrt(1.0f - x*x - y*y - z*z);
-	if (cwNeg)
-		w=-w;
+	float fw, fx, fy, fz;
+	fx = cx / 65535.0f;
+	fy = cy / 65535.0f;
+	fz = cz / 65535.0f;
+	if (cxNeg) fx = -fx;
+	if (cyNeg) fy = -fy;
+	if (czNeg) fz = -fz;
+	float diff = 1.0f - fx*fx - fy*fy - fz*fz;
+	if (diff < 0.0f) diff = 0.0f;
+	fw = sqrtf(diff);
+	if (cwNeg) fw = -fw;
+
+	memcpy(&w, &fw, sizeof(float));
+	memcpy(&x, &fx, sizeof(float));
+	memcpy(&y, &fy, sizeof(float));
+	memcpy(&z, &fz, sizeof(float));
 	return true;
 }
 bool BitStream::ReadOrthMatrix( 
@@ -1297,27 +1305,39 @@ bool BitStream::ReadOrthMatrix(
 	if (!ReadNormQuat(qw,qx,qy,qz))
 		return false;
 
-	// Quat to orthogonal rotation matrix
-	// http://www.euclideanspace.com/maths/geometry/rotations/conversions/quaternionToMatrix/index.htm
 	double sqw = (double)qw*(double)qw;
 	double sqx = (double)qx*(double)qx;
 	double sqy = (double)qy*(double)qy;
 	double sqz = (double)qz*(double)qz;
-	m00 =  (float)(sqx - sqy - sqz + sqw); // since sqw + sqx + sqy + sqz =1
-	m11 = (float)(-sqx + sqy - sqz + sqw);
-	m22 = (float)(-sqx - sqy + sqz + sqw);
+	float f00 = (float)(sqx - sqy - sqz + sqw);
+	float f11 = (float)(-sqx + sqy - sqz + sqw);
+	float f22 = (float)(-sqx - sqy + sqz + sqw);
 
 	double tmp1 = (double)qx*(double)qy;
 	double tmp2 = (double)qz*(double)qw;
-	m10 = (float)(2.0 * (tmp1 + tmp2));
-	m01 = (float)(2.0 * (tmp1 - tmp2));
+	float f10 = (float)(2.0 * (tmp1 + tmp2));
+	float f01 = (float)(2.0 * (tmp1 - tmp2));
 
 	tmp1 = (double)qx*(double)qz;
 	tmp2 = (double)qy*(double)qw;
-	m20 =(float)(2.0 * (tmp1 - tmp2));
-	m02 = (float)(2.0 * (tmp1 + tmp2));
+	float f20 = (float)(2.0 * (tmp1 - tmp2));
+	float f02 = (float)(2.0 * (tmp1 + tmp2));
 	tmp1 = (double)qy*(double)qz;
 	tmp2 = (double)qx*(double)qw;
+	float f21 = (float)(2.0 * (tmp1 + tmp2));
+	float f12 = (float)(2.0 * (tmp1 - tmp2));
+
+	memcpy(&m00, &f00, sizeof(float));
+	memcpy(&m01, &f01, sizeof(float));
+	memcpy(&m02, &f02, sizeof(float));
+	memcpy(&m10, &f10, sizeof(float));
+	memcpy(&m11, &f11, sizeof(float));
+	memcpy(&m12, &f12, sizeof(float));
+	memcpy(&m20, &f20, sizeof(float));
+	memcpy(&m21, &f21, sizeof(float));
+	memcpy(&m22, &f12, sizeof(float));
+	return true;
+}
 	m21 = (float)(2.0 * (tmp1 + tmp2));
 	m12 = (float)(2.0 * (tmp1 - tmp2));
 

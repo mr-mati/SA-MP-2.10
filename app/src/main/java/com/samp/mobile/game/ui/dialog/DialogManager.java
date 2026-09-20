@@ -130,6 +130,18 @@ public class DialogManager {
         this.mAnimShow = AnimationUtils.loadAnimation(this.activity, R.anim.button_show_alpha);
         this.mAnimHide = AnimationUtils.loadAnimation(this.activity, R.anim.button_hide_alpha);
 
+        try {
+            android.graphics.Typeface vazirTf = android.graphics.Typeface.createFromAsset(activity.getAssets(), "Fonts/Vazir.ttf");
+            if (this.mDialogCaption != null) this.mDialogCaption.setTypeface(vazirTf);
+            if (this.mDialogText != null) this.mDialogText.setTypeface(vazirTf);
+            if (this.mDialogInput != null) this.mDialogInput.setTypeface(vazirTf);
+            if (this.mDialogButtonPositiveText != null) this.mDialogButtonPositiveText.setTypeface(vazirTf);
+            if (this.mDialogButtonNegativeText != null) this.mDialogButtonNegativeText.setTypeface(vazirTf);
+            for (TextView tv : this.mDialogTabField) {
+                if (tv != null) tv.setTypeface(vazirTf);
+            }
+        } catch (Exception ignored) {}
+
         isShow = false;
         Util.HideLayout(this.mMainLayout, false);
         Util.scaleViewAndChildren(this.activity, this.mMainLayout);
@@ -206,11 +218,16 @@ public class DialogManager {
         }
 
         try {
-            byte[] Str2 = str.getBytes("windows-1251");
+            byte[] Str2;
+            try {
+                Str2 = str.getBytes("windows-1256");
+            } catch (Exception e) {
+                Str2 = str.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            }
 
             Hide();
             sendDialogResponse(i, DialogManager.this.mCurrentDialogId, i2, Str2);
-        } catch (UnsupportedEncodingException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }

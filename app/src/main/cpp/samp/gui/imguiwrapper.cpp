@@ -31,6 +31,16 @@ ImGuiWrapper::~ImGuiWrapper()
 	shutdown();
 }
 
+static bool FileExists(const char* path) {
+	if (!path || !*path) return false;
+	FILE* f = fopen(path, "rb");
+	if (f) {
+		fclose(f);
+		return true;
+	}
+	return false;
+}
+
 bool ImGuiWrapper::initialize()
 {
 	Log::traceLastFunc("ImGuiWrapper::initialize");
@@ -42,7 +52,6 @@ bool ImGuiWrapper::initialize()
 	io.DisplaySize = m_displaySize;
 	io.DisplayFramebufferScale = ImVec2(1.0f, 1.0f);
 
-	Log::addParameter("Loading font: %s", m_fontPath.c_str());
 	ImFontConfig fontCfg;
 	fontCfg.GlyphExtraSpacing.x = UISettings::outlineSize();
 
@@ -50,19 +59,50 @@ bool ImGuiWrapper::initialize()
     {
         0x0020, 0x00FF, // Basic Latin + Latin Supplement
         0x0400, 0x04FF, // Cyrillic + Cyrillic Supplement
-		0x0E00, 0x0E7F, // Thai
+        0x0600, 0x06FF, // Arabic
+        0x0750, 0x077F, // Arabic Supplement
+        0x08A0, 0x08FF, // Arabic Extended-A
+        0x0E00, 0x0E7F, // Thai
+        0x2000, 0x206F, // General Punctuation
+        0x2600, 0x27BF, // Miscellaneous Symbols, Dingbats, Emoticons
         0x2DE0, 0x2DFF, // Cyrillic Extended-A
         0xA640, 0xA69F, // Cyrillic Extended-B
+        0xFB50, 0xFDFF, // Arabic Presentation Forms-A
+        0xFE70, 0xFEFF, // Arabic Presentation Forms-B
         0xF020, 0xF0FF,
-		0
+        (ImWchar)0x1F300, (ImWchar)0x1F9FF, // Miscellaneous Symbols and Pictographs, Supplemental Symbols, Emoji
+        0
     };
-	
-	ImFont* font = io.Fonts->AddFontFromFileTTF(m_fontPath.c_str(),
-		UISettings::fontSize(), &fontCfg, ranges);
+
+	std::string fontToLoad;
+	if (FileExists(m_fontPath.c_str())) {
+		fontToLoad = m_fontPath;
+	} else {
+		std::string path1 = string_format("%sSAMP/fonts/Vazir.ttf", g_pszStorage);
+		std::string path2 = "/storage/emulated/0/GTA/SAMP/fonts/Vazir.ttf";
+		std::string path3 = string_format("%sSAMP/fonts/arial_bold.ttf", g_pszStorage);
+		std::string path4 = string_format("%sSAMP/fonts/arial.ttf", g_pszStorage);
+		std::string path5 = "/system/fonts/Roboto-Regular.ttf";
+		std::string path6 = "/system/fonts/DroidSansFallback.ttf";
+
+		if (FileExists(path1.c_str())) fontToLoad = path1;
+		else if (FileExists(path2.c_str())) fontToLoad = path2;
+		else if (FileExists(path3.c_str())) fontToLoad = path3;
+		else if (FileExists(path4.c_str())) fontToLoad = path4;
+		else if (FileExists(path5.c_str())) fontToLoad = path5;
+		else if (FileExists(path6.c_str())) fontToLoad = path6;
+	}
+
+	Log::addParameter("Loading font: %s", fontToLoad.c_str());
+
+	ImFont* font = nullptr;
+	if (!fontToLoad.empty() && FileExists(fontToLoad.c_str())) {
+		font = io.Fonts->AddFontFromFileTTF(fontToLoad.c_str(), UISettings::fontSize(), &fontCfg, ranges);
+	}
 
 	if (font == nullptr)
 	{
-		Log::addParameter("font", font);
+		Log::addParameter("font load error", fontToLoad.c_str());
 		return false;
 	}
 

@@ -1,6 +1,8 @@
 #include <string>
 #include "imguirenderer.h"
 #include "uisettings.h"
+#include "../vendor/farsi/FarsiShaper.h"
+#include "../vendor/encoding/encoding.h"
 
 ImGuiRenderer::ImGuiRenderer(ImDrawList* draw_list, ImFont* font)
 {
@@ -103,11 +105,14 @@ void ImGuiRenderer::drawText(const ImVec2& pos, const ImColor& color, const std:
 {
 	if (text.empty()) return;
 
+	std::string utf8Text = Encoding::cp2utf(text);
+	std::string shapedText = FarsiShaper::Shape(utf8Text);
+
 	float sz_font = font_size == 0.0f ? m_font->FontSize : font_size;
 
-	const char* text_start = text.c_str();
-	const char* text_cur = text.c_str();
-	const char* text_end = text.c_str() + text.length();
+	const char* text_start = shapedText.c_str();
+	const char* text_cur = shapedText.c_str();
+	const char* text_end = shapedText.c_str() + shapedText.length();
 
 	ImVec2 pos_cur = pos;
 	ImColor color_cur = color;
@@ -172,12 +177,15 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 	ImVec2 text_size = { 0.0f, 0.0f };
 	if (text.empty()) return text_size;
 
+	std::string utf8Text = Encoding::cp2utf(text);
+	std::string shapedText = FarsiShaper::Shape(utf8Text);
+
 	ImVec2 cur_size = { 0.0f, 0.0f };
 	if (font_size == 0.0f) font_size = m_font->FontSize;
 	
-	const char* text_start = text.c_str();
-	const char* text_cur = text.c_str();
-	const char* text_end = text.c_str() + text.length();
+	const char* text_start = shapedText.c_str();
+	const char* text_cur = shapedText.c_str();
+	const char* text_end = shapedText.c_str() + shapedText.length();
 
 	while (*text_cur)
 	{
@@ -185,7 +193,7 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 		{
 			if (text_cur != text_start)
 			{
-				// текст до колор-кода
+				// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅ
 				ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);
 				cur_size.x += sz.x;
 				if (cur_size.y == 0.0f) cur_size.y = sz.y;
@@ -198,13 +206,13 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 		{
 			if (text_cur != text_start)
 			{
-				// текст до \n
+				// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ \n
 				ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);
 				cur_size.x += sz.x;
 				if (cur_size.y == 0.0f) cur_size.y = sz.y;
 			}
 
-			// обновляем text_size
+			// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ text_size
 			text_size.x = ImMax(text_size.x, cur_size.x);
 			cur_size.y += font_size;
 			cur_size.x = 0.0f;
@@ -215,7 +223,7 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 		{
 			if (text_cur != text_start)
 			{
-				// текст до \t
+				// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ \t
 				ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);
 				cur_size.x += sz.x;
 				if (cur_size.y == 0.0f) cur_size.y = sz.y;
@@ -230,7 +238,7 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 
 	if (text_cur != text_start)
 	{
-		// текст без форматирования
+		// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);
 		cur_size.x += sz.x;
 		if (cur_size.y == 0.0f) cur_size.y = sz.y;

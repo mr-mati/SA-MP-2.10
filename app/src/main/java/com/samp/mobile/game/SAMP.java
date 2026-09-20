@@ -110,11 +110,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         byte[] toReturn = null;
         try
         {
-            toReturn = str.getBytes("windows-1251");
+            toReturn = str.getBytes("windows-1256");
         }
         catch(UnsupportedEncodingException e)
         {
-
+            toReturn = str.getBytes(StandardCharsets.UTF_8);
         }
 
         try {
@@ -194,8 +194,28 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 }
                 wini.store();
             }
+
+            java.io.File[] fontDirs = new java.io.File[] {
+                new java.io.File("/storage/emulated/0/GTA/SAMP/fonts"),
+                new java.io.File("/storage/emulated/0/SAMP/fonts")
+            };
+            for (java.io.File fDir : fontDirs) {
+                if (!fDir.exists()) fDir.mkdirs();
+                java.io.File vazirTarget = new java.io.File(fDir, "Vazir.ttf");
+                if (!vazirTarget.exists()) {
+                    try (java.io.InputStream in = getAssets().open("Fonts/Vazir.ttf");
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(vazirTarget)) {
+                        byte[] buffer = new byte[8192];
+                        int read;
+                        while ((read = in.read(buffer)) != -1) {
+                            out.write(buffer, 0, read);
+                        }
+                        out.flush();
+                    }
+                }
+            }
         } catch (Exception e) {
-            Log.e(TAG, "Error setting settings.ini: " + e.getMessage());
+            Log.e(TAG, "Error setting settings.ini or fonts: " + e.getMessage());
         }
 
         super.onCreate(savedInstanceState);

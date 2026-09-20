@@ -592,9 +592,6 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	uint8_t byteNameLen = strlen(GetPlayerPool()->GetLocalPlayerName());
 	uint8_t byteAuthBSLen = strlen(AUTH_BS);
 	uint8_t byteClientVerLen = strlen(SAMP_VERSION);
-    if(pSettings)
-        byteClientVerLen = strlen(pSettings->Get().szVersion);
-
 
 	RakNet::BitStream bsSend;
 	bsSend.Write(iVersion);
@@ -605,11 +602,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	bsSend.Write(byteAuthBSLen);
 	bsSend.Write(AUTH_BS, byteAuthBSLen);
 	bsSend.Write(byteClientVerLen);
-	//bsSend.Write(SAMP_VERSION, byteClientVerLen);
-    if(pSettings)
-        bsSend.Write(pSettings->Get().szVersion, byteClientVerLen);
-    else
-        bsSend.Write(SAMP_VERSION, byteClientVerLen);
+	bsSend.Write(SAMP_VERSION, byteClientVerLen);
 
 	Network::OnRaknetRpc(RPC_ClientJoin, bsSend);
 
@@ -717,16 +710,21 @@ void CNetGame::Packet_PlayerSync(Packet *pkt)
 	ofSync.byteCurrentWeapon ^= (byteCurrentWeapon ^ ofSync.byteCurrentWeapon) & 0x3F;
 
 	bsData.Read(ofSync.byteSpecialAction);
-	bsData.ReadVector(ofSync.vecMoveSpeed.x, ofSync.vecMoveSpeed.y, ofSync.vecMoveSpeed.z);
+
+	float vx = 0.0f, vy = 0.0f, vz = 0.0f;
+	bsData.ReadVector(vx, vy, vz);
+	ofSync.vecMoveSpeed.x = vx;
+	ofSync.vecMoveSpeed.y = vy;
+	ofSync.vecMoveSpeed.z = vz;
 
 	bool bHasVehicleSurfingInfo;
 	bsData.Read(bHasVehicleSurfingInfo);
 	if (bHasVehicleSurfingInfo)
 	{
 		bsData.Read(ofSync.wSurfID);
-		bsData.Read(ofSync.vecSurfOffsets.x);
-		bsData.Read(ofSync.vecSurfOffsets.y);
-		bsData.Read(ofSync.vecSurfOffsets.z);
+		bsData.Read(vx); ofSync.vecSurfOffsets.x = vx;
+		bsData.Read(vy); ofSync.vecSurfOffsets.y = vy;
+		bsData.Read(vz); ofSync.vecSurfOffsets.z = vz;
 	}
 	else
 		ofSync.wSurfID = INVALID_VEHICLE_ID;
@@ -981,11 +979,14 @@ void CNetGame::SendChatMessage(const char* szMsg)
 {
 	if (GetGameState() != GAMESTATE_CONNECTED) return;
 
+	std::string msgToSend = szMsg ? szMsg : "";
+	msgToSend = Encoding::utf2cp(msgToSend);
+
 	RakNet::BitStream bsSend;
-	uint8_t byteTextLen = strlen(szMsg);
+	uint8_t byteTextLen = msgToSend.length();
 
 	bsSend.Write(byteTextLen);
-	bsSend.Write(szMsg, byteTextLen);
+	bsSend.Write(msgToSend.c_str(), byteTextLen);
 
 	m_pRakClient->RPC(&RPC_Chat, &bsSend, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, NULL);
 }
@@ -994,11 +995,14 @@ void CNetGame::SendChatCommand(const char* szCommand)
 {
 	if (GetGameState() != GAMESTATE_CONNECTED) return;
 
+	std::string cmdToSend = szCommand ? szCommand : "";
+	cmdToSend = Encoding::utf2cp(cmdToSend);
+
 	RakNet::BitStream bsParams;
-	int iStrlen = strlen(szCommand);
+	int iStrlen = cmdToSend.length();
 
 	bsParams.Write(iStrlen);
-	bsParams.Write(szCommand, iStrlen);
+	bsParams.Write(cmdToSend.c_str(), iStrlen);
 	m_pRakClient->RPC(&RPC_ServerCommand, &bsParams, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, NULL);
 }
 // 0.3.7

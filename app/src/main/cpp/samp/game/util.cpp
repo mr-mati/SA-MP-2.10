@@ -1974,7 +1974,8 @@ bool IsValidPedModel(uint modelID)
 uintptr_t GetModelRWObject(uint uiModel)
 {
 	uintptr_t modelInfo = GetModelInfoByID(uiModel);
-	return *(uintptr_t*)(modelInfo + 0x34); /* pRWObject */
+    if (!modelInfo) return 0;
+	return *(uintptr_t*)(modelInfo + (VER_x32 ? 0x34 : 0x40)); /* pRWObject */
 }
 /*
 uintptr_t LoadTexture(const char* texname)
@@ -2305,12 +2306,18 @@ void DrawTexture(uintptr_t texture, CRect* rect, uint32_t dwColor)
 
 void DrawTextureUV(uintptr_t texture, CRect* rect, uint32_t dwColor, float *uv)
 {
-	if (texture)
+	if (texture && rect && uv)
 	{
 		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-		// CSprite2d::Draw(CRect  const& posn, CRGBA  const& color, float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4);
-		((void(*)(uintptr_t, CRect*, uint32_t*, float, float, float, float, float, float, float, float))
-			(g_libGTASA + (VER_x32?0x1974EC + 1:0x6EDC5C)))(texture, rect, &dwColor, uv[0], uv[1], uv[2], uv[3], uv[4], uv[5], uv[6], uv[7]);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RWRSTATE(RwTextureGetRaster((RwTexture*)texture)));
+
+        CRGBA rgba(dwColor);
+        auto sprite = new CSprite2d();
+        sprite->SetVertices(CSprite2d::maVertices, *rect, rgba, rgba, rgba, rgba,
+                            uv[0], uv[1], uv[2], uv[3], uv[4], uv[5], uv[6], uv[7]);
+        RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RWRSTATE(NULL));
+        delete sprite;
 	}
 }
 
@@ -2489,7 +2496,7 @@ bool IsPointInRect(float x, float y, CRect* rect)
 RwObject* ModelInfoCreateInstance(int iModel)
 {
     auto modelInfo = CModelInfo::GetModelInfo(iModel);
-    if (modelInfo)
+    if (modelInfo && modelInfo->vtable)
     {
         return ((RwObject*(*)(CBaseModelInfo*))(*(uintptr_t*)(modelInfo->vtable + (VER_x32 ? 0x2C : 0x2C*2))))(modelInfo);
     }
@@ -2497,19 +2504,67 @@ RwObject* ModelInfoCreateInstance(int iModel)
     return nullptr;
 }
 
+static bool IsValidRpGeometry(RpGeometry* geometry) {
+    if (!geometry || (uintptr_t)geometry < 0x10000 || ((uintptr_t)geometry & 3) != 0) return false;
+
+    if (geometry->numVertices <= 0 || geometry->numTriangles <= 0) return false;
+
+    uintptr_t mats = (uintptr_t)geometry->matList.materials;
+    if (mats < 0x10000 || (mats & 3) != 0) return false;
+
+    return true;
+}
+
+static bool IsValidRpAtomic(RpAtomic* atomic) {
+    if (!atomic || (uintptr_t)atomic < 0x10000 || ((uintptr_t)atomic & 3) != 0) return false;
+    return IsValidRpGeometry(atomic->geometry);
+}
+
+static bool IsValidCodePointer(uintptr_t ptr) {
+    if (!ptr || ptr < 0x80000000) return false;
+#if VER_x32
+    if ((ptr & 1) == 0) return false;
+#endif
+    return true;
+}
+
+static RpAtomic* RenderValidAtomicCB(RpAtomic* atomic, void* data) {
+    if (!atomic || (uintptr_t)atomic < 0x10000 || ((uintptr_t)atomic & 3) != 0) return atomic;
+
+    if (!atomic->geometry || (uintptr_t)atomic->geometry < 0x10000) return atomic;
+
+    // Check OpenGL instancing. (Catch 1.0f/0x3f800000 NaN garbage too)
+    uintptr_t repEntry = *(uintptr_t*)((uintptr_t)atomic + 0x14);
+    if (!repEntry || repEntry == 0x3f800000 || repEntry < 0x10000) {
+        FLog("RenderValidAtomicCB: Blocked uninstanced or corrupted atomic!");
+        return atomic;
+    }
+
+    if (!atomic->renderCallBack || (uintptr_t)atomic->renderCallBack == (g_libGTASA + (VER_x32 ? 0x002138DC + 1 : 0x2B9B08))) {
+        atomic->renderCallBack = (RpAtomicCallBackRender)(g_libGTASA + (VER_x32 ? 0x005D4480 + 1 : 0x6FA180));
+    }
+
+    // Safety check for renderCallBack pointer
+    if ((uintptr_t)atomic->renderCallBack == 0x3f800000 || (uintptr_t)atomic->renderCallBack < 0x10000) {
+        FLog("RenderValidAtomicCB: Corrupted render callback. Blocked!");
+        return atomic;
+    }
+
+    atomic->renderCallBack(atomic);
+
+    return atomic;
+}
+
 void RenderClumpOrAtomic(uintptr_t rwObject)
 {
-    if (rwObject)
+    if (rwObject && rwObject >= 0x10000 && (rwObject & 3) == 0)
     {
-        if (*(uint8_t *) rwObject == 1)
-        {
-            // Atomic
-            AtomicDefaultRenderCallBack(reinterpret_cast<RpAtomic *>(rwObject));
+        uint8_t type = *(uint8_t*)rwObject;
+        if (type == 1) {
+            RenderValidAtomicCB(reinterpret_cast<RpAtomic*>(rwObject), nullptr);
         }
-        else if (*(uint8_t *) rwObject == 2)
-        {
-            // rpClumpRender
-            ((void (*)(uintptr_t))(g_libGTASA + (VER_x32 ? 0x21425C + 1 : 0x2BA6A4))) (rwObject);
+        else if (type == 2) {
+            RpClumpForAllAtomics(reinterpret_cast<RpClump*>(rwObject), (RpAtomicCallBack)RenderValidAtomicCB, nullptr);
         }
     }
 }
@@ -2552,18 +2607,17 @@ void DestroyAtomicOrClump(uintptr_t rwObject)
 {
     if (rwObject)
     {
-        int type = *(int *)(rwObject);
+        uint8_t type = *(uint8_t *)(rwObject);
 
         if (type == 1)
         {
+            auto parent = ((RwObject*)rwObject)->parent;
             RpAtomicDestroy(reinterpret_cast<RpAtomic *>(rwObject));
 
-            auto parent = ((RwObject*)rwObject)->parent;
             if (parent)
             {
                 RwFrameDestroy(reinterpret_cast<RwFrame *>(parent));
             }
-
         }
         else if (type == 2)
         {
@@ -2794,17 +2848,16 @@ bool IsGameEntityArePlaceable(CEntityGTA *pEntity)
 
 RpAtomic* ObjectMaterialCallBack(RpAtomic* rpAtomic, CObject* pObject)
 {
-    if(!pObject) return rpAtomic;
+    if(!rpAtomic || !pObject) return rpAtomic;
+    if(rpAtomic->object.object.type != 1) return rpAtomic;
+    if(!rpAtomic->geometry) return rpAtomic;
+
     int iTotalEntries = rpAtomic->geometry->matList.numMaterials;
-    if (iTotalEntries > 16) iTotalEntries = 16; // fix fucking bug :|
+    if (iTotalEntries > 16) iTotalEntries = 16;
     for (int i = 0; i < iTotalEntries; i++)
     {
-        if(pObject->m_MaterialTexture[i])
+        if(pObject->m_MaterialTexture[i] && rpAtomic->geometry->matList.materials && rpAtomic->geometry->matList.materials[i])
             rpAtomic->geometry->matList.materials[i]->texture = (RwTexture*)pObject->m_MaterialTexture[i];
-            /*material->color.red = pObject->m_dwMaterialColor[i]->red;
-            material->color.green = pObject->m_dwMaterialColor[i]->green;
-            material->color.blue = pObject->m_dwMaterialColor[i]->blue;
-            material->color.alpha = pObject->m_dwMaterialColor[i]->alpha;*/
     }
 
     return rpAtomic;
@@ -2812,13 +2865,15 @@ RpAtomic* ObjectMaterialCallBack(RpAtomic* rpAtomic, CObject* pObject)
 
 RpAtomic* ObjectMaterialTextCallBack(RpAtomic* rpAtomic, CObject* pObject)
 {
-    if(!pObject->m_MaterialTextTexture || rpAtomic->object.object.type != 1) return rpAtomic;
+    if(!rpAtomic || !pObject) return rpAtomic;
+    if(rpAtomic->object.object.type != 1) return rpAtomic;
+    if(!pObject->m_MaterialTextTexture || !rpAtomic->geometry) return rpAtomic;
 
     int iTotalEntries = rpAtomic->geometry->matList.numMaterials;
-    if (iTotalEntries > 16) iTotalEntries = 16; // fix fucking bug :|
+    if (iTotalEntries > 16) iTotalEntries = 16;
     for (int i = 0; i < iTotalEntries; i++)
     {
-        if(pObject->m_MaterialTextTexture[i])
+        if(pObject->m_MaterialTextTexture[i] && rpAtomic->geometry->matList.materials && rpAtomic->geometry->matList.materials[i])
         {
             rpAtomic->geometry->matList.materials[i]->texture = (RwTexture*)pObject->m_MaterialTextTexture[i];
         }
@@ -2885,13 +2940,15 @@ void DefinedState() {
 
 void RenderEntity(CEntityGTA* entity)
 {
+    if(!entity) return;
+
     if(entity->IsVehicle())
     {
         CVisibilityPlugins::SetupVehicleVariables(entity->m_pRwClump);
     }
 
     // CEntity::PreRender
-    ((void (*)(CEntityGTA*))(*(uintptr_t*)( *(uintptr*)(entity) + (VER_x32 ? 0x48 : 0x48*2) )))(entity);
+    CHook::CallFunction<void>("_ZN7CEntity9PreRenderEv", entity);
 
     // CRenderer::RenderOneNonRoad
     (( void (*)(CEntityGTA*))(g_libGTASA + (VER_x32 ? 0x0041030C + 1 : 0x4F56E0)))(entity);

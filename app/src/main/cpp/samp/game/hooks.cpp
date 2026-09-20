@@ -252,9 +252,11 @@ void (*CEntity_Render)(CEntityGTA* pEntity);
 int g_iLastRenderedObject;
 void CEntity_Render_hook(CEntityGTA* pEntity)
 {
-    if(iBuildingToRemoveCount > 1)
+    if (!pEntity || (uintptr_t)pEntity < 0x10000 || ((uintptr_t)pEntity & 3) != 0) return;
+
+    if(iBuildingToRemoveCount > 1 && pEntity)
     {
-        if(pEntity && *(uintptr_t*)pEntity != g_libGTASA+(VER_x32 ? 0x667D18:0x8300A0) && !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity))
+        if(pNetGame && pNetGame->GetObjectPool() && *(uintptr_t*)pEntity != g_libGTASA+(VER_x32 ? 0x667D18:0x8300A0) && !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity))
         {
             for (auto &entry : RemoveBuildingData)
             {
@@ -282,39 +284,45 @@ void CEntity_Render_hook(CEntityGTA* pEntity)
 void (*CObject_Render)(CObjectGta* thiz);
 void CObject_Render_hook(CObjectGta* thiz)
 {
-	CObjectGta *object = thiz;
-	if(pNetGame && object != 0)
+	if(thiz == nullptr || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) return;
+
+	if(pNetGame)
 	{
-		CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtr(object);
-		if(pObject && pObject->m_pEntity)
+		CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+		if(pObjectPool)
 		{
-			RwObject* rwObject = (RwObject*)pObject->m_pEntity->m_pRwObject;
-			if(rwObject)
+			CObject *pObject = pObjectPool->FindObjectFromGtaPtr(thiz);
+			if(pObject && pObject->m_pEntity)
 			{
-				// SetObjectMaterial
-				if(pObject->m_bHasMaterial || pObject->m_bHasMaterialText)
+				uintptr_t pRwObject = (uintptr_t)pObject->m_pEntity->m_pRwObject;
+				if(pRwObject && pRwObject >= 0x10000 && (pRwObject & 3) == 0)
 				{
-					RwFrameForAllObjects((RwFrame*)rwObject->parent, (RwObject *(*)(RwObject *, void *))ObjectMaterialCallBack, pObject);
-					//RpAtomic* atomic = (RpAtomic*)object->m_pRwAtomic;
-					//RpGeometryForAllMaterials(atomic->geometry, ObjectMaterialCallBack, (void*)pObject);
+					uint8_t type = *(uint8_t*)pRwObject;
+					if(pObject->m_bHasMaterial || pObject->m_bHasMaterialText)
+					{
+						if(pObject->m_bHasMaterial)
+						{
+							if(type == 1) { // Atomic
+								ObjectMaterialCallBack((RpAtomic*)pRwObject, pObject);
+							} else if(type == 2) { // Clump
+								RpClumpForAllAtomics((RpClump*)pRwObject, (RpAtomicCallBack)ObjectMaterialCallBack, pObject);
+							}
+						}
+						if(pObject->m_bHasMaterialText)
+						{
+							if(type == 1) { // Atomic
+								ObjectMaterialTextCallBack((RpAtomic*)pRwObject, pObject);
+							} else if(type == 2) { // Clump
+								RpClumpForAllAtomics((RpClump*)pRwObject, (RpAtomicCallBack)ObjectMaterialTextCallBack, pObject);
+							}
+						}
+					}
 				}
-				// SetObjectMaterialText
-				if(pObject->m_bHasMaterialText)
-                {
-                    RwFrameForAllObjects((RwFrame*)rwObject->parent, (RwObject *(*)(RwObject *, void *))ObjectMaterialTextCallBack, pObject);
-                    //RpAtomic* atomic = (RpAtomic*)object->m_pRwAtomic;
-                    //RpGeometryForAllMaterials(atomic->geometry, ObjectMaterialTextCallBack, (void*)pObject);
-                }
 			}
-
-
 		}
-
-        CObject_Render(object);
 	}
 
-    //((void (*)(void))(g_libGTASA + (VER_x32 ? 0x005D1F98 + 1 : 0x6F6664)))();
-    //((void (*)(void))(g_libGTASA + 0x5D1F5C + 1))();
+	CObject_Render(thiz);
 }
 
 /*((void (*)(void))(g_libGTASA + 0x5D1F48 + 1))();
@@ -852,12 +860,12 @@ void CRenderer_RenderEverythingBarRoads_hook() {
 		if (pObjectPool) {
 			for (OBJECTID i = 0; i < MAX_OBJECTS; i++) {
 				CObject* pObject = pObjectPool->GetAt(i);
-				if (pObject && pObject->m_bForceRender) {
+				if (pObject && pObject->m_bForceRender && pObject->m_pEntity) {
                     // CEntity::PreRender
-                    ((void (*)(CEntityGTA*))(*(void**)(pObject->m_pEntity + (VER_x32 ? 0x48:0x48*2))))(pObject->m_pEntity);
+                    CHook::CallFunction<void>("_ZN7CEntity9PreRenderEv", pObject->m_pEntity);
 
                     // CRenderer::RenderOneNonRoad
-                    ((void (*)(CEntityGTA*))(g_libGTASA+ (VER_x32 ? 0x41030C + 1:0x4F56E0)))(pObject->m_pEntity);
+                    ((void (*)(CEntityGTA*))(g_libGTASA+ (VER_x32 ? 0x0041030C + 1:0x4F56E0)))(pObject->m_pEntity);
 				}
 			}
 		}
@@ -1905,10 +1913,7 @@ void InstallHooks()
     CHook::InlineHook("_ZN7CEntity6RenderEv", &CEntity_Render_hook, &CEntity_Render);
 
     //CHook::InlineHook("_ZN26CAEGlobalWeaponAudioEntity21ServiceAmbientGunFireEv", &TaskEnterVehicleHook, &TaskEnterVehicle);
-#if VER_x32
-    CHook::UnFuck(g_libGTASA + 0x4DD9E8);
-    *(float*)(g_libGTASA + 0x4DD9E8) = 0.015f;
-#else
+#if !VER_x32
     CHook::Write(g_libGTASA + 0x5DF790, 0x90000AA9);
     CHook::Write(g_libGTASA + 0x5DF794, 0xBD48D521);
 #endif

@@ -92,14 +92,6 @@ bool UI::initialize()
     label4 = new Label(" ", ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 2);
     pUI->addChild(label4);
 
-	// mem
-	Label* d_label1;
-
-	d_label1 = new Label(cryptor::create("SA:MP Mobile 2.10 x64").decrypt(), ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 3);
-	this->addChild(d_label1);
-	d_label1->setPosition(ImVec2(3.0, 3.0));
-
-
     // ==== version ==== //
     //d_label = new Label("", ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 2);
     //this->addChild(d_label);
@@ -243,7 +235,7 @@ void UI::renderDebug()
         snprintf(&szStr[0], sizeof(szStr), "FPS: %.0f", fps);
 
         label->setText(&szStr[0]);
-        label->setPosition(pos);
+        label->setPosition(ImVec2(3.0, 3.0));
 
         /*auto &msUsed = CStreaming::ms_memoryUsed;
         auto &msAvailable = CStreaming::ms_memoryAvailable;

@@ -9,6 +9,8 @@ elseif(${ANDROID_ABI} STREQUAL "arm64-v8a")
     add_definitions(-DVER_x32=false)
 endif()
 
+add_definitions(-DIMGUI_USE_WCHAR32)
+
 # Add source files
 file(GLOB_RECURSE SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/*.c*

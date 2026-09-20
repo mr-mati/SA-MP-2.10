@@ -8,12 +8,12 @@ plugins {
 
 android {
     namespace = "com.samp.mobile"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.samp.mobile"
-        minSdk = 26
-        targetSdk = 34
+        minSdk = 24
+        targetSdk = 35
         versionCode = 105
         versionName = "0.8.2.1"
 
@@ -21,6 +21,12 @@ android {
 
         ndk {
             abiFilters.add("armeabi-v7a")
+        }
+
+        externalNativeBuild {
+            cmake {
+                arguments("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384")
+            }
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

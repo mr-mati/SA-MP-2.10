@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.12)
 project(SAMPMobile)
 
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
+
 include_directories(
         ${CMAKE_CURRENT_LIST_DIR}/opus/include
 )

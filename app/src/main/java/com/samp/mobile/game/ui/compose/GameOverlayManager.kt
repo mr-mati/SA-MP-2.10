@@ -1,11 +1,14 @@
 package com.samp.mobile.game.ui.compose
 
 import android.app.Activity
+import android.util.Log
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import com.samp.mobile.game.SAMP
+import java.io.File
+import org.ini4j.Wini
 
 class GameOverlayManager(private val activity: Activity) {
 
@@ -52,6 +55,8 @@ class GameOverlayManager(private val activity: Activity) {
     private val composeView: ComposeView = ComposeView(activity)
 
     init {
+        loadSettings()
+
         val layoutParams = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
@@ -111,6 +116,68 @@ class GameOverlayManager(private val activity: Activity) {
                 onSlashClick = {},
                 onDialogResponse = { response -> }
             )
+        }
+    }
+
+    fun loadSettings() {
+        try {
+            val settingsFile = File("/storage/emulated/0/GTA/SAMP/settings.ini")
+            if (settingsFile.exists()) {
+                val wini = Wini(settingsFile)
+                chatPosX.value = wini.get("hud", "chat_pos_x", Float::class.java) ?: 10f
+                chatPosY.value = wini.get("hud", "chat_pos_y", Float::class.java) ?: 10f
+                chatScale.value = wini.get("hud", "chat_scale", Float::class.java) ?: 1f
+
+                sampMenuPosX.value = wini.get("hud", "samp_menu_pos_x", Float::class.java) ?: 0f
+                sampMenuPosY.value = wini.get("hud", "samp_menu_pos_y", Float::class.java) ?: 0f
+                sampMenuScale.value = wini.get("hud", "samp_menu_scale", Float::class.java) ?: 1f
+
+                voicePosX.value = wini.get("hud", "voice_pos_x", Float::class.java) ?: 0f
+                voicePosY.value = wini.get("hud", "voice_pos_y", Float::class.java) ?: 0f
+                voiceScale.value = wini.get("hud", "voice_scale", Float::class.java) ?: 1f
+
+                passengerPosX.value = wini.get("hud", "passenger_pos_x", Float::class.java) ?: 0f
+                passengerPosY.value = wini.get("hud", "passenger_pos_y", Float::class.java) ?: 0f
+                passengerScale.value = wini.get("hud", "passenger_scale", Float::class.java) ?: 1f
+
+                isFpsCounter.value = wini.get("hud", "fps_counter", Boolean::class.java) ?: true
+                isPCMoney.value = wini.get("hud", "pc_money", Boolean::class.java) ?: false
+            }
+        } catch (e: Exception) {
+            Log.e("GameOverlayManager", "loadSettings error: " + e.message)
+        }
+    }
+
+    fun saveSettings() {
+        try {
+            val gtaDir = File("/storage/emulated/0/GTA/SAMP")
+            if (!gtaDir.exists()) gtaDir.mkdirs()
+            val settingsFile = File(gtaDir, "settings.ini")
+            if (!settingsFile.exists()) settingsFile.createNewFile()
+
+            val wini = Wini(settingsFile)
+            wini.put("hud", "chat_pos_x", chatPosX.value)
+            wini.put("hud", "chat_pos_y", chatPosY.value)
+            wini.put("hud", "chat_scale", chatScale.value)
+
+            wini.put("hud", "samp_menu_pos_x", sampMenuPosX.value)
+            wini.put("hud", "samp_menu_pos_y", sampMenuPosY.value)
+            wini.put("hud", "samp_menu_scale", sampMenuScale.value)
+
+            wini.put("hud", "voice_pos_x", voicePosX.value)
+            wini.put("hud", "voice_pos_y", voicePosY.value)
+            wini.put("hud", "voice_scale", voiceScale.value)
+
+            wini.put("hud", "passenger_pos_x", passengerPosX.value)
+            wini.put("hud", "passenger_pos_y", passengerPosY.value)
+            wini.put("hud", "passenger_scale", passengerScale.value)
+
+            wini.put("hud", "fps_counter", isFpsCounter.value)
+            wini.put("hud", "pc_money", isPCMoney.value)
+
+            wini.store()
+        } catch (e: Exception) {
+            Log.e("GameOverlayManager", "saveSettings error: " + e.message)
         }
     }
 

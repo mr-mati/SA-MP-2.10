@@ -15,35 +15,35 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// Liquid Glassmorphism Color Palette
-val GlassBackground = Color(0x33101827)        // Dark Translucent Glass Surface
-val GlassBackgroundLight = Color(0x2BFFFFFF)   // Light Translucent Glass Surface
-val GlassBorder = Color(0x40FFFFFF)            // Glowing Glass Border
-val GlassBorderHighlight = Color(0x8038BDF8)   // Vibrant Cyan Glass Highlight
-val GlassAccentGreen = Color(0xFF10B981)       // Liquid Emerald Green
-val GlassAccentCyan = Color(0xFF06B6D4)        // Liquid Cyan Accent
-val GlassTextPrimary = Color(0xFFF8FAFC)       // Crisp Slate White Text
-val GlassTextMuted = Color(0xFF94A3B8)         // Soft Muted Text
+// Apple iOS 18 Liquid Glassmorphism Palette
+val GlassBackground = Color(0x350F172A)         // Ultra-sleek Translucent Dark Slate
+val GlassBackgroundLight = Color(0x25FFFFFF)    // Translucent Light Glass
+val GlassBorder = Color(0x35FFFFFF)             // Glowing iOS White Rim
+val GlassBorderHighlight = Color(0x8038BDF8)    // Vibrant Cyan Glass Rim
+val GlassAccentGreen = Color(0xFF10B981)        // Emerald Green Accent
+val GlassAccentCyan = Color(0xFF38BDF8)         // Cyan Accent
+val GlassTextPrimary = Color(0xFFF8FAFC)        // Crisp White Text
+val GlassTextMuted = Color(0xFF94A3B8)          // Soft Muted Slate Text
 
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(20.dp),
+    shape: Shape = RoundedCornerShape(18.dp),
     backgroundColor: Color = GlassBackground,
     borderColor: Color = GlassBorder,
     borderWidth: Dp = 1.dp,
-    elevation: Dp = 8.dp,
+    elevation: Dp = 0.dp,
     content: @Composable () -> Unit
 ) {
     Box(
         modifier = modifier
-            .shadow(elevation, shape, clip = false)
+            .then(if (elevation > 0.dp) Modifier.shadow(elevation, shape, clip = false) else Modifier)
             .clip(shape)
             .background(
-                brush = Brush.linearGradient(
+                brush = Brush.verticalGradient(
                     colors = listOf(
                         backgroundColor,
-                        backgroundColor.copy(alpha = backgroundColor.alpha * 0.6f)
+                        backgroundColor.copy(alpha = backgroundColor.alpha * 0.75f)
                     )
                 )
             )
@@ -53,7 +53,7 @@ fun GlassCard(
                     brush = Brush.linearGradient(
                         colors = listOf(
                             borderColor,
-                            borderColor.copy(alpha = 0.1f)
+                            borderColor.copy(alpha = 0.15f)
                         )
                     )
                 ),

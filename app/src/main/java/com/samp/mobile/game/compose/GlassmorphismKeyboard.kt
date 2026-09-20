@@ -44,32 +44,32 @@ fun GlassmorphismKeyboardBox(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         GlassCard(
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(16.dp),
-            backgroundColor = Color(0xB30F172A), 
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(18.dp),
+            backgroundColor = Color(0xEE0F172A), 
             borderColor = Color(0x60FFFFFF)
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // History Nav
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     GlassHudButton(
-                        text = "UP",
+                        text = "▲",
                         onClick = onHistoryPrev,
-                        modifier = Modifier.size(width = 46.dp, height = 38.dp),
-                        backgroundColor = Color(0x20FFFFFF)
+                        modifier = Modifier.size(width = 38.dp, height = 36.dp),
+                        backgroundColor = Color(0x25FFFFFF)
                     )
                     GlassHudButton(
-                        text = "DN",
+                        text = "▼",
                         onClick = onHistoryNext,
-                        modifier = Modifier.size(width = 46.dp, height = 38.dp),
-                        backgroundColor = Color(0x20FFFFFF)
+                        modifier = Modifier.size(width = 38.dp, height = 36.dp),
+                        backgroundColor = Color(0x25FFFFFF)
                     )
                 }
 
@@ -77,14 +77,14 @@ fun GlassmorphismKeyboardBox(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
-                        .padding(horizontal = 4.dp),
+                        .height(36.dp)
+                        .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {
                     if (inputText.isEmpty()) {
                         Text(
                             text = "برای نوشتن ضربه بزنید...",
-                            color = Color.White.copy(alpha = 0.4f),
+                            color = Color.White.copy(alpha = 0.45f),
                             fontSize = 13.sp,
                             fontFamily = FontFamily.SansSerif
                         )
@@ -96,14 +96,23 @@ fun GlassmorphismKeyboardBox(
                         textStyle = TextStyle(
                             color = Color.White,
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.SemiBold,
                             fontFamily = FontFamily.SansSerif
                         ),
                         cursorBrush = SolidColor(Color(0xFF38BDF8)),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = {
-                            onSend(inputText)
-                        }),
+                        keyboardActions = KeyboardActions(
+                            onSend = {
+                                if (inputText.isNotBlank()) {
+                                    onSend(inputText)
+                                }
+                            },
+                            onDone = {
+                                if (inputText.isNotBlank()) {
+                                    onSend(inputText)
+                                }
+                            }
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(focusRequester)
@@ -115,14 +124,18 @@ fun GlassmorphismKeyboardBox(
                     GlassHudButton(
                         text = "/",
                         onClick = onSlashClick,
-                        modifier = Modifier.size(38.dp),
-                        backgroundColor = Color(0x3010B981)
+                        modifier = Modifier.size(36.dp),
+                        backgroundColor = Color(0x3510B981)
                     )
                     GlassHudButton(
                         text = "SEND",
-                        onClick = { onSend(inputText) },
-                        modifier = Modifier.size(width = 68.dp, height = 38.dp),
-                        backgroundColor = Color(0x8010B981)
+                        onClick = {
+                            if (inputText.isNotBlank()) {
+                                onSend(inputText)
+                            }
+                        },
+                        modifier = Modifier.size(width = 66.dp, height = 36.dp),
+                        backgroundColor = Color(0x9010B981)
                     )
                 }
             }

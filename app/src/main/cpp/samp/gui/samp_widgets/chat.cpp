@@ -63,7 +63,7 @@ void Chat::addMessage(const std::string& message, const ImColor& color)
 	this->addItem(item);
 	/*if(!active())*/ this->setScrollY(1.0f);
 
-	if (pJavaWrapper) pJavaWrapper->AddChatMessage(nullptr, Encoding::cp2utf(message).c_str());
+	if (pJavaWrapper) pJavaWrapper->AddChatMessage(nullptr, message.c_str());
 }
 
 void Chat::addPlayerMessage(const std::string& message, const std::string& nick, const ImColor& nick_color)
@@ -77,7 +77,7 @@ void Chat::addPlayerMessage(const std::string& message, const std::string& nick,
 	this->addItem(item);
 	/*if(!active())*/ this->setScrollY(1.0f);
 
-	if (pJavaWrapper) pJavaWrapper->AddChatMessage(nick.c_str(), Encoding::cp2utf(message).c_str());
+	if (pJavaWrapper) pJavaWrapper->AddChatMessage(nick.c_str(), message.c_str());
 }
 
 void Chat::draw(ImGuiRenderer* renderer)

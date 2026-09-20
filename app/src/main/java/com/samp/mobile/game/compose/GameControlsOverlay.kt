@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.dp
+import com.samp.mobile.game.SAMP
 
 @Composable
 fun GameControlsContent(
@@ -62,9 +63,7 @@ fun GameControlsContent(
     onDialogResponse: (Int) -> Unit
 ) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.ime)
+        modifier = Modifier.fillMaxSize()
     ) {
         
         // 1. Chat Box - Positioned at Top Left
@@ -81,7 +80,7 @@ fun GameControlsContent(
             )
         }
 
-        // 2. Main HUD Overlay
+        // 2. Main HUD Overlay (Fixed in place, does NOT jump when keyboard opens!)
         GameOverlayControls(
             isVoiceActive = isVoiceActive.value,
             isNearVehicle = isNearVehicle.value,
@@ -108,7 +107,7 @@ fun GameControlsContent(
             passengerScale = passengerScale.value
         )
 
-        // 3. Keyboard Input - Bottom Center (Sticks to Soft Keyboard)
+        // 3. Keyboard Input - Bottom Center (Sticks directly to Soft Keyboard IME)
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -124,8 +123,9 @@ fun GameControlsContent(
                     isVisible = true,
                     inputText = inputText.value,
                     onValueChange = { inputText.value = it },
-                    onSend = { 
-                        onSendMessage(it)
+                    onSend = { text ->
+                        onSendMessage(text)
+                        inputText.value = ""
                         isKeyboardVisible.value = false
                     },
                     onHistoryPrev = onHistoryPrev,
@@ -145,7 +145,11 @@ fun GameControlsContent(
         // 5. Settings Screen with Individual Element Control
         GlassmorphismSettingsScreen(
             isVisible = isSettingsVisible.value,
-            onClose = { isSettingsVisible.value = false },
+            onClose = {
+                isSettingsVisible.value = false
+                val samp = SAMP.getInstance()
+                samp?.gameOverlayManager?.saveSettings()
+            },
             chatPosX = chatPosX,
             chatPosY = chatPosY,
             chatScale = chatScale,

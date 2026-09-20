@@ -124,24 +124,39 @@ class GameOverlayManager(private val activity: Activity) {
             val settingsFile = File("/storage/emulated/0/GTA/SAMP/settings.ini")
             if (settingsFile.exists()) {
                 val wini = Wini(settingsFile)
-                chatPosX.value = wini.get("hud", "chat_pos_x", Float::class.java) ?: 10f
-                chatPosY.value = wini.get("hud", "chat_pos_y", Float::class.java) ?: 10f
-                chatScale.value = wini.get("hud", "chat_scale", Float::class.java) ?: 1f
+                val cX = wini.get("hud", "chat_pos_x", Float::class.java)
+                val cY = wini.get("hud", "chat_pos_y", Float::class.java)
+                val cS = wini.get("hud", "chat_scale", Float::class.java)
+                if (cX != null) chatPosX.value = cX
+                if (cY != null) chatPosY.value = cY
+                if (cS != null && cS > 0.2f) chatScale.value = cS
 
-                sampMenuPosX.value = wini.get("hud", "samp_menu_pos_x", Float::class.java) ?: 0f
-                sampMenuPosY.value = wini.get("hud", "samp_menu_pos_y", Float::class.java) ?: 0f
-                sampMenuScale.value = wini.get("hud", "samp_menu_scale", Float::class.java) ?: 1f
+                val mX = wini.get("hud", "samp_menu_pos_x", Float::class.java)
+                val mY = wini.get("hud", "samp_menu_pos_y", Float::class.java)
+                val mS = wini.get("hud", "samp_menu_scale", Float::class.java)
+                if (mX != null) sampMenuPosX.value = mX
+                if (mY != null) sampMenuPosY.value = mY
+                if (mS != null && mS > 0.2f) sampMenuScale.value = mS
 
-                voicePosX.value = wini.get("hud", "voice_pos_x", Float::class.java) ?: 0f
-                voicePosY.value = wini.get("hud", "voice_pos_y", Float::class.java) ?: 0f
-                voiceScale.value = wini.get("hud", "voice_scale", Float::class.java) ?: 1f
+                val vX = wini.get("hud", "voice_pos_x", Float::class.java)
+                val vY = wini.get("hud", "voice_pos_y", Float::class.java)
+                val vS = wini.get("hud", "voice_scale", Float::class.java)
+                if (vX != null) voicePosX.value = vX
+                if (vY != null) voicePosY.value = vY
+                if (vS != null && vS > 0.2f) voiceScale.value = vS
 
-                passengerPosX.value = wini.get("hud", "passenger_pos_x", Float::class.java) ?: 0f
-                passengerPosY.value = wini.get("hud", "passenger_pos_y", Float::class.java) ?: 0f
-                passengerScale.value = wini.get("hud", "passenger_scale", Float::class.java) ?: 1f
+                val pX = wini.get("hud", "passenger_pos_x", Float::class.java)
+                val pY = wini.get("hud", "passenger_pos_y", Float::class.java)
+                val pS = wini.get("hud", "passenger_scale", Float::class.java)
+                if (pX != null) passengerPosX.value = pX
+                if (pY != null) passengerPosY.value = pY
+                if (pS != null && pS > 0.2f) passengerScale.value = pS
 
-                isFpsCounter.value = wini.get("hud", "fps_counter", Boolean::class.java) ?: true
-                isPCMoney.value = wini.get("hud", "pc_money", Boolean::class.java) ?: false
+                val fps = wini.get("hud", "fps_counter", Boolean::class.java)
+                if (fps != null) isFpsCounter.value = fps
+
+                val pcm = wini.get("hud", "pc_money", Boolean::class.java)
+                if (pcm != null) isPCMoney.value = pcm
             }
         } catch (e: Exception) {
             Log.e("GameOverlayManager", "loadSettings error: " + e.message)

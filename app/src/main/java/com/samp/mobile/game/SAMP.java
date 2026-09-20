@@ -240,6 +240,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
             getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+            getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         } catch (Exception ignored) {}
 
         try {

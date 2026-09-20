@@ -20,6 +20,7 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val isSettingsVisible = mutableStateOf(false)
     @JvmField val isDialogVisible = mutableStateOf(false)
     @JvmField val isLoadingVisible = mutableStateOf(true)
+    @JvmField val keyboardHeightDp = mutableStateOf(0f)
 
     @JvmField val inputText = mutableStateOf("")
     @JvmField val chatMessages = mutableStateOf(listOf<ChatMessageItem>())

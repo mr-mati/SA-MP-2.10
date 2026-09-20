@@ -67,6 +67,7 @@ fun GameControlsContent(
     fpsLimit: MutableState<Int>,
     drawDistance: MutableState<Int>,
     shadowQuality: MutableState<Int>,
+    keyboardHeightDp: MutableState<Float> = remember { mutableStateOf(0f) },
 
     // App State
     isVoiceActive: MutableState<Boolean>,
@@ -147,12 +148,16 @@ fun GameControlsContent(
                 vehiclePanelScale = vehiclePanelScale.value
             )
 
-            // 3. Keyboard Input - Bottom Center (Sits on top of Soft Keyboard)
+            // 3. Keyboard Input - Bottom Center (Sits directly on top of Soft Keyboard)
+            val keyboardHeight = keyboardHeightDp.value
+            val imePaddingDp = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+            val effectiveBottomPadding = if (keyboardHeight > 50f) keyboardHeight.dp else if (imePaddingDp > 0.dp) imePaddingDp else 0.dp
+
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.ime)
+                    .padding(bottom = effectiveBottomPadding)
             ) {
                 AnimatedVisibility(
                     visible = isKeyboardVisible.value,

@@ -1317,6 +1317,49 @@ void InstallSAMPHooks()
 
 void ReadSettingFile();
 void ApplyFPSPatch(uint8_t fps);
+static bool file_exists_at(const std::string& fullPath) {
+    FILE* f = fopen(fullPath.c_str(), "rb");
+    if (f) {
+        fclose(f);
+        return true;
+    }
+    return false;
+}
+
+static void DetectAndSetValidStorageRoot()
+{
+    if (!g_pszStorage) return;
+
+    const char* candidates[] = {
+        "/storage/emulated/0/Android/data/com.samp.mobile/files/",
+        "/storage/emulated/0/Android/data/com.samp.mobile/",
+        "/storage/emulated/0/GTA/",
+        "/storage/emulated/0/SAMP/",
+        g_pszStorage
+    };
+
+    for (const char* candidate : candidates) {
+        if (!candidate || strlen(candidate) == 0) continue;
+
+        std::string base = candidate;
+        if (base.back() != '/') base += '/';
+
+        if (file_exists_at(base + "TEXT/AMERICAN.GXT") ||
+            file_exists_at(base + "text/american.gxt") ||
+            file_exists_at(base + "data/gta.dat") ||
+            file_exists_at(base + "texdb/gta3.img") ||
+            file_exists_at(base + "SAMP/settings.ini") ||
+            file_exists_at(base + "SAMP/main.scm"))
+        {
+            FLog("Detected valid game storage root: %s", base.c_str());
+            strcpy(g_pszStorage, base.c_str());
+            return;
+        }
+    }
+
+    FLog("Storage root default fallback: %s", g_pszStorage);
+}
+
 void (*NvUtilInit)();
 void NvUtilInit_hook()
 {
@@ -1325,6 +1368,8 @@ void NvUtilInit_hook()
     NvUtilInit();
 
     g_pszStorage = (char*)(g_libGTASA + (VER_x32 ? 0x6D687C : 0x8B46A8)); // StorageRootBuffer
+
+    DetectAndSetValidStorageRoot();
 
     ReadSettingFile();
 
@@ -1346,33 +1391,29 @@ static FILE* try_fopen_fallbacks(const char* primaryPath, const char* relativePa
 
     if (!relativePath) return nullptr;
 
-    // Fallback 1: Lowercase relative path
     std::string lowerRel = relativePath;
     for (auto &c : lowerRel) c = tolower((unsigned char)c);
 
-    std::string path1 = std::string(g_pszStorage) + lowerRel;
-    f = fopen(path1.c_str(), "rb");
-    if (f) return f;
+    const char* rootCandidates[] = {
+        g_pszStorage,
+        "/storage/emulated/0/Android/data/com.samp.mobile/files/",
+        "/storage/emulated/0/Android/data/com.samp.mobile/",
+        "/storage/emulated/0/GTA/",
+        "/storage/emulated/0/SAMP/"
+    };
 
-    // Fallback 2: Alternate between /GTA/ and /SAMP/ storage root
-    std::string altStorage = g_pszStorage;
-    size_t gtaPos = altStorage.find("/GTA/");
-    if (gtaPos != std::string::npos) {
-        altStorage.replace(gtaPos, 5, "/SAMP/");
-    } else {
-        size_t sampPos = altStorage.find("/SAMP/");
-        if (sampPos != std::string::npos) {
-            altStorage.replace(sampPos, 6, "/GTA/");
-        }
-    }
+    for (const char* root : rootCandidates) {
+        if (!root || strlen(root) == 0) continue;
 
-    if (altStorage != g_pszStorage) {
-        std::string path2 = altStorage + relativePath;
-        f = fopen(path2.c_str(), "rb");
+        std::string base = root;
+        if (base.back() != '/') base += '/';
+
+        std::string pExact = base + relativePath;
+        f = fopen(pExact.c_str(), "rb");
         if (f) return f;
 
-        std::string path3 = altStorage + lowerRel;
-        f = fopen(path3.c_str(), "rb");
+        std::string pLower = base + lowerRel;
+        f = fopen(pLower.c_str(), "rb");
         if (f) return f;
     }
 
@@ -1453,6 +1494,24 @@ stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
     {
         sprintf(path, "%sdata/popcycle.dat", g_pszStorage);
         FLog("Loading popcycle.dat..");
+    }
+
+    if (!strncasecmp(r1, "MODELS/PARTICLE.TXD", 19) || !strncasecmp(r1, "TEXDB/PARTICLE/PARTICLE.TXD", 27))
+    {
+        FILE* fP = try_fopen_fallbacks(path, "models/particle.txd");
+        if (!fP) fP = try_fopen_fallbacks(path, "texdb/particle/particle.txd");
+        if (!fP) fP = try_fopen_fallbacks(path, "texdb/particle.txd");
+        if (!fP) fP = try_fopen_fallbacks(path, "SAMP/particle.txd");
+        if (fP) {
+#if VER_x32
+            auto *stP = (stFile*)malloc(8);
+#else
+            auto *stP = (stFile*)malloc(0x10);
+#endif
+            stP->isFileExist = true;
+            stP->f = fP;
+            return stP;
+        }
     }
 
 #if VER_x32

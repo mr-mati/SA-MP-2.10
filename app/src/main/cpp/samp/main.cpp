@@ -4,6 +4,8 @@
 
 #include "main.h"
 #include "game/game.h"
+#include "game/pad.h"
+#include "game/Camera.h"
 #include "net/netgame.h"
 #include "gui/gui.h"
 #include "playertags.h"
@@ -217,7 +219,7 @@ void DoInitStuff()
 
 		pUI->splashscreen()->setVisible(false);
 		pUI->chat()->setVisible(true);
-		pUI->buttonpanel()->setVisible(true);
+		pUI->buttonpanel()->setVisible(false);
 
 		pGame->Initialize();
 		pGame->SetMaxStats();
@@ -297,6 +299,62 @@ extern "C" {
 		}
 
 		pEnv->ReleaseByteArrayElements(str, pMsg, JNI_ABORT);
+	}
+
+	extern bool bNeedEnterVehicle;
+
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_sendKeyPress(JNIEnv *pEnv, jobject thiz, jint keyId)
+	{
+		switch (keyId) {
+			case 0: // TAB
+				if (pUI) pUI->playertablist()->show();
+				break;
+			case 1: // ESC
+				if (pNetGame && pNetGame->GetTextDrawPool()) {
+					pNetGame->GetTextDrawPool()->SetSelectState(false, 0);
+				}
+				break;
+			case 2: // ALT
+				LocalPlayerKeys.bKeys[ePadKeys::KEY_WALK] = true;
+				break;
+			case 3: // H
+				LocalPlayerKeys.bKeys[ePadKeys::KEY_CTRL_BACK] = true;
+				break;
+			case 4: // F
+				LocalPlayerKeys.bKeys[ePadKeys::KEY_SECONDARY_ATTACK] = true;
+				break;
+			case 5: // Y
+				LocalPlayerKeys.bKeys[ePadKeys::KEY_YES] = true;
+				break;
+			case 6: // N
+				LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true;
+				break;
+			case 7: // G / Passenger
+				bNeedEnterVehicle = true;
+				break;
+			case 8: // 2
+				LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true;
+				break;
+			case 10: // Camera Toggle (First Person <-> Third Person)
+				{
+					static bool isFirstPerson = false;
+					isFirstPerson = !isFirstPerson;
+					CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
+					if (isFirstPerson) {
+						TheCamera.m_aCams[TheCamera.m_nActiveCam].m_nMode = static_cast<eCamMode>(53); // First Person
+					} else {
+						TheCamera.m_aCams[TheCamera.m_nActiveCam].m_nMode = static_cast<eCamMode>(4);  // Third Person
+					}
+				}
+				break;
+			default:
+				break;
+		}
+	}
+
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_sendPassengerEnter(JNIEnv *pEnv, jobject thiz)
+	{
+		bNeedEnterVehicle = true;
 	}
 }
 

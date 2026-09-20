@@ -127,7 +127,7 @@ fun GameOverlayControls(
                         modifier = Modifier.padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        val row1 = listOf("TAB" to 0, "ESC" to 1, "ALT" to 2, "H" to 3, "F" to 4)
+                        val row1 = listOf("TAB" to 0, "ESC" to 1, "ALT" to 2, "H" to 3, "F" to 4, "📷 CAM" to 10)
                         val row2 = listOf("Y" to 5, "N" to 6, "G" to 7, "2" to 8, "⚙ SET" to 9)
 
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -135,7 +135,7 @@ fun GameOverlayControls(
                                 GlassHudButton(
                                     text = label,
                                     onClick = { onKeyPress(keyId) },
-                                    modifier = Modifier.size(width = 60.dp, height = 42.dp)
+                                    modifier = Modifier.size(width = 58.dp, height = 42.dp)
                                 )
                             }
                         }
@@ -144,7 +144,7 @@ fun GameOverlayControls(
                                 GlassHudButton(
                                     text = label,
                                     onClick = { onKeyPress(keyId) },
-                                    modifier = Modifier.size(width = 60.dp, height = 42.dp)
+                                    modifier = Modifier.size(width = 58.dp, height = 42.dp)
                                 )
                             }
                         }

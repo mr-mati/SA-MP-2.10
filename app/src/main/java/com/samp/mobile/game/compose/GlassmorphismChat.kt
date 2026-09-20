@@ -1,16 +1,15 @@
 package com.samp.mobile.game.ui.compose
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -19,6 +18,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,46 +33,39 @@ data class ChatMessageItem(
 
 /**
  * Advanced SAMP color code parser.
- * Handles {RRGGBB} format and nested punctuation/brackets correctly.
+ * Handles {RRGGBB} format correctly and applies SpanStyle colors.
  */
 fun parseSampMessage(text: String, defaultColor: Color): AnnotatedString {
     return buildAnnotatedString {
-        var currentIndex = 0
         val regex = Regex("\\{([A-Fa-f0-9]{6})\\}")
-        val matches = regex.findAll(text).toList()
+        var lastIndex = 0
+        var currentColor = defaultColor
 
-        if (matches.isEmpty()) {
-            append(text)
-            addStyle(SpanStyle(color = defaultColor), 0, text.length)
-            return@buildAnnotatedString
-        }
-
-        var lastColor = defaultColor
-
-        matches.forEach { match ->
+        for (match in regex.findAll(text)) {
             val start = match.range.first
-            if (start > currentIndex) {
-                val segment = text.substring(currentIndex, start)
-                val startStyle = length
-                append(segment)
-                addStyle(SpanStyle(color = lastColor), startStyle, length)
+            if (start > lastIndex) {
+                val textPart = text.substring(lastIndex, start)
+                withStyle(SpanStyle(color = currentColor)) {
+                    append(textPart)
+                }
             }
 
             try {
                 val hexColor = match.groupValues[1]
                 val colorInt = android.graphics.Color.parseColor("#$hexColor")
-                lastColor = Color(colorInt)
-            } catch (e: Exception) {
-                // Keep lastColor if parse fails
+                currentColor = Color(colorInt)
+            } catch (_: Exception) {
+                // Keep currentColor if parse fails
             }
-            currentIndex = match.range.last + 1
+
+            lastIndex = match.range.last + 1
         }
 
-        if (currentIndex < text.length) {
-            val remaining = text.substring(currentIndex)
-            val startStyle = length
-            append(remaining)
-            addStyle(SpanStyle(color = lastColor), startStyle, length)
+        if (lastIndex < text.length) {
+            val remainingText = text.substring(lastIndex)
+            withStyle(SpanStyle(color = currentColor)) {
+                append(remainingText)
+            }
         }
     }
 }
@@ -81,9 +74,17 @@ fun parseSampMessage(text: String, defaultColor: Color): AnnotatedString {
 fun GlassmorphismChatBox(
     messages: List<ChatMessageItem>,
     onChatClick: () -> Unit,
+    isChatBackground: Boolean = true,
+    chatFontWeight: Int = 1, // 0 = Normal, 1 = Medium, 2 = Bold
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
+
+    val targetFontWeight = when (chatFontWeight) {
+        0 -> FontWeight.Normal
+        2 -> FontWeight.Bold
+        else -> FontWeight.Medium
+    }
 
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) {
@@ -97,8 +98,8 @@ fun GlassmorphismChatBox(
             .height(150.dp)
             .clickable { onChatClick() },
         shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 4.dp),
-        backgroundColor = Color(0x1A0F172A), 
-        borderColor = Color(0x15FFFFFF)
+        backgroundColor = if (isChatBackground) Color(0x1A0F172A) else Color.Transparent, 
+        borderColor = if (isChatBackground) Color(0x15FFFFFF) else Color.Transparent
     ) {
         LazyColumn(
             state = listState,
@@ -107,32 +108,29 @@ fun GlassmorphismChatBox(
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            items(messages, key = { it.id }) { chatMsg ->
+            itemsIndexed(messages, key = { index, chatMsg -> "${chatMsg.id}_$index" }) { index, chatMsg ->
                 val msgText = buildAnnotatedString {
                     if (!chatMsg.sender.isNullOrBlank()) {
-                        val senderTag = "${chatMsg.sender}: "
-                        val start = length
-                        append(senderTag)
-                        addStyle(
+                        withStyle(
                             style = SpanStyle(
                                 color = chatMsg.senderColor,
                                 fontWeight = FontWeight.Bold
-                            ),
-                            start = start,
-                            end = length
-                        )
+                            )
+                        ) {
+                            append("${chatMsg.sender}: ")
+                        }
                     }
                     append(parseSampMessage(chatMsg.message, chatMsg.textColor))
                 }
 
                 Text(
                     text = msgText,
-                    color = Color.White,
+                    color = Color.Unspecified,
                     fontSize = 11.sp,
+                    fontWeight = targetFontWeight,
                     fontFamily = FontFamily.SansSerif,
                     lineHeight = 15.sp,
                     style = androidx.compose.ui.text.TextStyle(
-                        // ContentOrLtr handles RTL (Persian) inside LTR flow better
                         textDirection = TextDirection.ContentOrLtr 
                     ),
                     modifier = Modifier.fillMaxWidth()

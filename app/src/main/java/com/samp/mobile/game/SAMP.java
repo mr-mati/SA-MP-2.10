@@ -61,6 +61,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
+    public void setInVehicle(boolean inVeh) {
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.setInVehicle(inVeh);
+            }
+        });
+    }
+
     private void showTab()
     {
         runOnUiThread(() -> {
@@ -105,14 +113,20 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     private void showLoadingScreen()
     {
-
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.isLoadingVisible.setValue(true);
+            }
+        });
     }
 
     private void hideLoadingScreen()
     {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.isLoadingVisible.setValue(false);
+            }
+            if (mLoadingScreen != null) {
                 mLoadingScreen.hide();
             }
         });
@@ -148,22 +162,25 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         final String content = new String(bArr2, StandardCharsets.UTF_8);
         final String leftBtnText = new String(bArr3, StandardCharsets.UTF_8);
         final String rightBtnText = new String(bArr4, StandardCharsets.UTF_8);
-        runOnUiThread(() -> { this.mDialog.show(dialogId, dialogTypeId, caption, content, leftBtnText, rightBtnText); });
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.showDialog(dialogId, dialogTypeId, caption, content, leftBtnText, rightBtnText);
+            }
+        });
+    }
+
+    public void sendDialogResponseCompose(int dialogId, int buttonId, int listItem, String inputText) {
+        byte[] strBytes = inputText.getBytes(StandardCharsets.UTF_8);
+        if (mDialog != null) {
+            mDialog.sendDialogResponse(buttonId, dialogId, listItem, strBytes);
+        }
     }
 
     private native void onInputEnd(byte[] str);
     @Override
     public void OnInputEnd(String str)
     {
-        byte[] toReturn = null;
-        try
-        {
-            toReturn = str.getBytes("windows-1256");
-        }
-        catch(UnsupportedEncodingException e)
-        {
-            toReturn = str.getBytes(StandardCharsets.UTF_8);
-        }
+        byte[] toReturn = str.getBytes(StandardCharsets.UTF_8);
 
         try {
             onInputEnd(toReturn);

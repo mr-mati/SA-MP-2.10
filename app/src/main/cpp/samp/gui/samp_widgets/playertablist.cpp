@@ -40,6 +40,7 @@ void PlayerTabList::show()
 	pGame->EnableGameInput(false);
 	pUI->keyboard()->setVisible(false);
 
+	if (pJavaWrapper) pJavaWrapper->ShowTab();
 
 	setVisible(true);
 }
@@ -58,6 +59,8 @@ void PlayerTabList::hide()
 	if (m_lTotalPlayers != nullptr) {
 		this->removeChild(m_lTotalPlayers);
 	}
+
+	if (pJavaWrapper) pJavaWrapper->HideTab();
 
 	pGame->EnableGameInput(true);
 	setVisible(false);
@@ -185,10 +188,8 @@ void PlayerTabList::performLayout()
 
 void PlayerTabList::draw(ImGuiRenderer* renderer)
 {
-	renderer->pushClipRect(absolutePosition(), absolutePosition() + size(), true);
-	renderer->drawRect(absolutePosition(), absolutePosition() + size(), UISettings::dialogBackgroundColor(), true);
-	Widget::draw(renderer);
-	renderer->popClipRect();
+	// Rendered by Compose GlassmorphismScoreboard
+	return;
 }
 
 void PlayerTabList::activateEvent(bool active)

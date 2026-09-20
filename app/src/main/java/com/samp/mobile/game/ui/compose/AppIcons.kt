@@ -101,6 +101,115 @@ object AppIcons {
         }.build()
     }
 
+    val Engine: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Engine",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(7f, 4f)
+            lineTo(10f, 4f)
+            lineTo(10f, 6f)
+            lineTo(14f, 6f)
+            lineTo(14f, 4f)
+            lineTo(17f, 4f)
+            lineTo(17f, 7f)
+            lineTo(20f, 7f)
+            lineTo(20f, 10f)
+            lineTo(22f, 10f)
+            lineTo(22f, 15f)
+            lineTo(20f, 15f)
+            lineTo(20f, 19f)
+            lineTo(17f, 19f)
+            lineTo(17f, 21f)
+            lineTo(7f, 21f)
+            lineTo(7f, 19f)
+            lineTo(4f, 19f)
+            lineTo(4f, 15f)
+            lineTo(2f, 15f)
+            lineTo(2f, 10f)
+            lineTo(4f, 10f)
+            lineTo(4f, 7f)
+            lineTo(7f, 7f)
+            close()
+            moveTo(9f, 9f)
+            lineTo(15f, 9f)
+            lineTo(15f, 16f)
+            lineTo(9f, 16f)
+            close()
+        }.build()
+    }
+
+    val Light: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Light",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(12f, 2f)
+            curveTo(8.14f, 2f, 5f, 5.14f, 5f, 9f)
+            curveTo(5f, 11.38f, 6.19f, 13.47f, 8f, 14.74f)
+            lineTo(8f, 17f)
+            curveTo(8f, 17.55f, 8.45f, 18f, 9f, 18f)
+            lineTo(15f, 18f)
+            curveTo(15.55f, 18f, 16f, 17.55f, 16f, 17f)
+            lineTo(16f, 14.74f)
+            curveTo(17.81f, 13.47f, 19f, 11.38f, 19f, 9f)
+            curveTo(19f, 5.14f, 15.86f, 2f, 12f, 2f)
+            close()
+            moveTo(9f, 20f)
+            lineTo(15f, 20f)
+            lineTo(15f, 21f)
+            curveTo(15f, 21.55f, 14.55f, 22f, 14f, 22f)
+            lineTo(10f, 22f)
+            curveTo(9.45f, 22f, 9f, 21.55f, 9f, 21f)
+            close()
+        }.build()
+    }
+
+    val Key: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Key",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(12.65f, 10f)
+            curveTo(11.83f, 7.67f, 9.61f, 6f, 7f, 6f)
+            curveTo(3.69f, 6f, 1f, 8.69f, 1f, 12f)
+            curveTo(1f, 15.31f, 3.69f, 18f, 7f, 18f)
+            curveTo(9.61f, 18f, 11.83f, 16.33f, 12.65f, 14f)
+            lineTo(17f, 14f)
+            lineTo(17f, 18f)
+            lineTo(21f, 18f)
+            lineTo(21f, 14f)
+            lineTo(23f, 14f)
+            lineTo(23f, 10f)
+            lineTo(12.65f, 10f)
+            close()
+            moveTo(7f, 14f)
+            curveTo(5.9f, 14f, 5f, 13.1f, 5f, 12f)
+            curveTo(5f, 10.9f, 5.9f, 10f, 7f, 10f)
+            curveTo(8.1f, 10f, 9f, 10.9f, 9f, 12f)
+            curveTo(9f, 13.1f, 8.1f, 14f, 7f, 14f)
+            close()
+        }.build()
+    }
+
     val Mic: ImageVector by lazy {
         ImageVector.Builder(
             name = "Mic",

@@ -35,6 +35,7 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
 
     s_addChatMessage = env->GetMethodID(clas, "addChatMessage", "(Ljava/lang/String;Ljava/lang/String;)V");
     s_setNearVehicle = env->GetMethodID(clas, "setNearVehicle", "(Z)V");
+    s_setInVehicle = env->GetMethodID(clas, "setInVehicle", "(Z)V");
 
     env->DeleteLocalRef(clas);
 }
@@ -219,6 +220,17 @@ void CJavaWrapper::SetNearVehicle(bool nearVehicle)
     if (!env || !activity || !s_setNearVehicle) return;
 
     env->CallVoidMethod(activity, s_setNearVehicle, nearVehicle);
+
+    EXCEPTION_CHECK(env);
+}
+
+void CJavaWrapper::SetInVehicle(bool inVehicle)
+{
+    JNIEnv* env;
+    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    if (!env || !activity || !s_setInVehicle) return;
+
+    env->CallVoidMethod(activity, s_setInVehicle, inVehicle);
 
     EXCEPTION_CHECK(env);
 }

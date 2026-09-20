@@ -13,12 +13,31 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+fun isRtlText(text: String): Boolean {
+    if (text.isEmpty()) return true
+    for (char in text) {
+        val type = Character.getDirectionality(char).toInt()
+        if (type == Character.DIRECTIONALITY_RIGHT_TO_LEFT.toInt() ||
+            type == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC.toInt()
+        ) {
+            return true
+        }
+        if (type == Character.DIRECTIONALITY_LEFT_TO_RIGHT.toInt()) {
+            return false
+        }
+    }
+    return true
+}
 
 @Composable
 fun GlassmorphismChatInputBox(
@@ -34,10 +53,15 @@ fun GlassmorphismChatInputBox(
     if (!isVisible) return
 
     val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val isRtl = remember(inputText) { isRtlText(inputText) }
 
     LaunchedEffect(isVisible) {
         if (isVisible) {
             focusRequester.requestFocus()
+            keyboardController?.show()
+        } else {
+            keyboardController?.hide()
         }
     }
 
@@ -47,13 +71,17 @@ fun GlassmorphismChatInputBox(
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         GlassCard(
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
             shape = RoundedCornerShape(18.dp),
             backgroundColor = Color(0xEE0F172A), 
             borderColor = Color(0x60FFFFFF)
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -79,14 +107,16 @@ fun GlassmorphismChatInputBox(
                         .weight(1f)
                         .height(36.dp)
                         .padding(horizontal = 6.dp),
-                    contentAlignment = Alignment.CenterStart
+                    contentAlignment = if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
                 ) {
                     if (inputText.isEmpty()) {
                         Text(
                             text = "برای نوشتن ضربه بزنید...",
                             color = Color.White.copy(alpha = 0.45f),
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = FontFamily.SansSerif,
+                            textAlign = TextAlign.Right,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                     BasicTextField(
@@ -97,18 +127,22 @@ fun GlassmorphismChatInputBox(
                             color = Color.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = FontFamily.SansSerif,
+                            textAlign = if (isRtl) TextAlign.Right else TextAlign.Left,
+                            textDirection = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
                         ),
                         cursorBrush = SolidColor(Color(0xFF38BDF8)),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(
                             onSend = {
                                 if (inputText.isNotBlank()) {
+                                    keyboardController?.hide()
                                     onSend(inputText)
                                 }
                             },
                             onDone = {
                                 if (inputText.isNotBlank()) {
+                                    keyboardController?.hide()
                                     onSend(inputText)
                                 }
                             }
@@ -131,6 +165,7 @@ fun GlassmorphismChatInputBox(
                         text = "SEND",
                         onClick = {
                             if (inputText.isNotBlank()) {
+                                keyboardController?.hide()
                                 onSend(inputText)
                             }
                         },

@@ -101,7 +101,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char *szPlayerName, 
     if(pSettings)
         sampVer = pSettings->Get().szVersion;
 
-	if (pUI) pUI->chat()->addDebugMessage("{FFFFFF}2.1 Client started", sampVer);
+	if (pUI) pUI->chat()->addDebugMessage("{7DF527}Dev: {7DF527}Mr_Mati", sampVer);
 }
 // 0.3.7
 CNetGame::~CNetGame()

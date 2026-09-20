@@ -1,11 +1,13 @@
 #include "../../main.h"
 #include "../gui.h"
 #include "../../game/game.h"
+#include "../../net/netgame.h"
 #include "../../log.h"
 #include "../settings.h"
 #include "../java/jniutil.h"
 
 extern CGame* pGame;
+extern CNetGame* pNetGame;
 extern UI* pUI;
 extern CSettings* pSettings;
 extern CJavaWrapper* pJavaWrapper;
@@ -16,7 +18,6 @@ Keyboard::Keyboard()
 {
 	m_input = new KeyboardInput();
 	this->addChild(m_input);
-
 
 	m_layoutLowerENG = new KeyboardLayoutLowerENG();
 	this->addChild(m_layoutLowerENG);
@@ -41,7 +42,6 @@ Keyboard::Keyboard()
 	m_layoutUpperRU->setPadding(0.0f);
 	m_layoutUpperRU->setSpacing(0.0f);
 	m_layoutUpperRU->setVisible(false);
-
 
 	m_layoutNUM = new KeyboardLayoutNUM();
 	this->addChild(m_layoutNUM);
@@ -139,8 +139,6 @@ void Keyboard::changeCase(KeyboardLayout::KeyCase key_case)
 
 			break;
 	}
-
-
 }
 
 void Keyboard::show(Widget* caller)
@@ -173,7 +171,6 @@ void Keyboard::hide()
 
 void Keyboard::send()
 {
-	//if (m_caller) m_caller->keyboardEvent(this->input()->inputString());
 	const std::string input = this->input()->inputString();
 
 	m_history->add(input);
@@ -183,16 +180,32 @@ void Keyboard::send()
 
 void Keyboard::sendForGB(JNIEnv *pEnv, jobject thiz, jbyteArray str)
 {
-	std::string::size_type v8; // r0
-	v8 = pEnv->functions->GetArrayLength(pEnv, (jarray)str);
-	char* buffer = (char*)malloc(v8 + 1);
+	if (!pEnv || !str) return;
+
+	jsize length = pEnv->GetArrayLength(str);
+	if (length <= 0) return;
+
 	jbyte* elements = pEnv->GetByteArrayElements(str, NULL);
-	memcpy(buffer, elements, v8);
-	buffer[v8] = 0;
-	std::string input = std::string(buffer);
-	if (m_caller) m_caller->keyboardEvent(input);
-	hide();
+	if (!elements) return;
+
+	std::string input((char*)elements, length);
 	pEnv->ReleaseByteArrayElements(str, elements, JNI_ABORT);
+
+	if (m_caller)
+	{
+		m_caller->keyboardEvent(input);
+	}
+	else if (pUI && pUI->chat())
+	{
+		pUI->chat()->keyboardEvent(input);
+	}
+	else if (pNetGame && !input.empty())
+	{
+		if (input[0] == '/') pNetGame->SendChatCommand(input.c_str());
+		else pNetGame->SendChatMessage(input.c_str());
+	}
+
+	hide();
 }
 
 void Keyboard::activateEvent(bool active)
@@ -226,7 +239,6 @@ KeyboardInput::KeyboardInput()
 
 	m_buttonTub->setCallback([]()
 							 {
-								 //std::string text = pUI->keyboard()->history()->prev();
 								 pUI->keyboard()->input()->setInputString("/");
 							 }
 	);
@@ -307,7 +319,7 @@ KeyboardLayout::Row::Row()
 
 }
 
-KeyboardLayout::Row::Key* KeyboardLayout::Row::addKey(const std::string&  caption, char value)
+KeyboardLayout::Row::Key* KeyboardLayout::Row::addKey(const std::string& caption, char value)
 {
 	Key* key = new Key(caption, value);
 	this->addChild(key);
@@ -511,9 +523,6 @@ void KeyboardLayoutLowerENG::performLayout()
 
 	m_rows[3]->setPadding(0.0f);
 	m_rows[3]->setSpacing(0.0f);
-	/*m_rows[4]->addKey(std::string ("/", '/')->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
-	m_rows[4]->addKey(ExtendedKey::NUM);
-	m_rows[4]->addKey(ExtendedKey::LANG_RU);*/
 	m_rows[3]->addKey(ExtendedKey::NUM);
 	m_rows[3]->addKey(ExtendedKey::LANG_ENG);
 	m_rows[3]->addKey(ExtendedKey::LANG_RU);
@@ -579,11 +588,11 @@ void KeyboardLayoutUpperENG::performLayout()
 
 	m_rows[3]->setPadding(0.0f);
 	m_rows[3]->setSpacing(0.0f);
-	m_rows[3]->addKey(ExtendedKey::NUM);//m_rows[4]->addKey(std::string ("/", '/')->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
+	m_rows[3]->addKey(ExtendedKey::NUM);
 	m_rows[3]->addKey(ExtendedKey::LANG_ENG);
 	m_rows[3]->addKey(ExtendedKey::LANG_RU);
 	m_rows[3]->addKey(ExtendedKey::SPACE)->setFixedSize(ImVec2(keySize.x * 3, 0.0f));
-	m_rows[3]->addKey(std::string ("/"), '/');//m_rows[4]->addKey(std::string (",", ',');
+	m_rows[3]->addKey(std::string ("/"), '/');
 	m_rows[3]->addKey(std::string ("?"), '?');
 	m_rows[3]->addKey(std::string ("."), '.');
 	m_rows[3]->addKey(ExtendedKey::SEND)->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
@@ -603,57 +612,54 @@ void KeyboardLayoutLowerRU::performLayout()
 {
 	m_rows[0]->setPadding(0.0f);
 	m_rows[0]->setSpacing(0.0f);
-	m_rows[0]->addKey(Encoding::cp2utf("é"), 'é');
-	m_rows[0]->addKey(Encoding::cp2utf("ö"), 'ö');
-	m_rows[0]->addKey(Encoding::cp2utf("ó"), 'ó');
-	m_rows[0]->addKey(Encoding::cp2utf("ê"), 'ê');
-	m_rows[0]->addKey(Encoding::cp2utf("å"), 'å');
-	m_rows[0]->addKey(Encoding::cp2utf("í"), 'í');
-	m_rows[0]->addKey(Encoding::cp2utf("ã"), 'ã');
-	m_rows[0]->addKey(Encoding::cp2utf("ø"), 'ø');
-	m_rows[0]->addKey(Encoding::cp2utf("ù"), 'ù');
-	m_rows[0]->addKey(Encoding::cp2utf("ç"), 'ç');
-	m_rows[0]->addKey(Encoding::cp2utf("õ"), 'õ');
+	m_rows[0]->addKey(Encoding::cp2utf("\xE9"), (char)0xE9);
+	m_rows[0]->addKey(Encoding::cp2utf("\xF6"), (char)0xF6);
+	m_rows[0]->addKey(Encoding::cp2utf("\xF3"), (char)0xF3);
+	m_rows[0]->addKey(Encoding::cp2utf("\xEA"), (char)0xEA);
+	m_rows[0]->addKey(Encoding::cp2utf("\xE5"), (char)0xE5);
+	m_rows[0]->addKey(Encoding::cp2utf("\xED"), (char)0xED);
+	m_rows[0]->addKey(Encoding::cp2utf("\xE3"), (char)0xE3);
+	m_rows[0]->addKey(Encoding::cp2utf("\xF8"), (char)0xF8);
+	m_rows[0]->addKey(Encoding::cp2utf("\xF9"), (char)0xF9);
+	m_rows[0]->addKey(Encoding::cp2utf("\xE7"), (char)0xE7);
+	m_rows[0]->addKey(Encoding::cp2utf("\xF5"), (char)0xF5);
 
 	m_rows[1]->setPadding(0.0f);
 	m_rows[1]->setSpacing(0.0f);
-	m_rows[1]->addKey(Encoding::cp2utf("ô"), 'ô');
-	m_rows[1]->addKey(Encoding::cp2utf("û"), 'û');
-	m_rows[1]->addKey(Encoding::cp2utf("â"), 'â');
-	m_rows[1]->addKey(Encoding::cp2utf("à"), 'à');
-	m_rows[1]->addKey(Encoding::cp2utf("ï"), 'ï');
-	m_rows[1]->addKey(Encoding::cp2utf("ð"), 'ð');
-	m_rows[1]->addKey(Encoding::cp2utf("î"), 'î');
-	m_rows[1]->addKey(Encoding::cp2utf("ë"), 'ë');
-	m_rows[1]->addKey(Encoding::cp2utf("ä"), 'ä');
-	m_rows[1]->addKey(Encoding::cp2utf("æ"), 'æ');
-	m_rows[1]->addKey(Encoding::cp2utf("ý"), 'ý');
+	m_rows[1]->addKey(Encoding::cp2utf("\xF4"), (char)0xF4);
+	m_rows[1]->addKey(Encoding::cp2utf("\xF1"), (char)0xF1);
+	m_rows[1]->addKey(Encoding::cp2utf("\xE2"), (char)0xE2);
+	m_rows[1]->addKey(Encoding::cp2utf("\xE0"), (char)0xE0);
+	m_rows[1]->addKey(Encoding::cp2utf("\xEF"), (char)0xEF);
+	m_rows[1]->addKey(Encoding::cp2utf("\xF0"), (char)0xF0);
+	m_rows[1]->addKey(Encoding::cp2utf("\xEE"), (char)0xEE);
+	m_rows[1]->addKey(Encoding::cp2utf("\xEB"), (char)0xEB);
+	m_rows[1]->addKey(Encoding::cp2utf("\xE4"), (char)0xE4);
+	m_rows[1]->addKey(Encoding::cp2utf("\xE6"), (char)0xE6);
+	m_rows[1]->addKey(Encoding::cp2utf("\xFD"), (char)0xFD);
 
 	ImVec2 keySize = ImVec2(width() / 11, UISettings::keyboardRowHeight());
 	m_rows[2]->setPadding(0.0f);
 	m_rows[2]->setSpacing(0.0f);
 	m_rows[2]->addKey(ExtendedKey::SHIFT_ON)->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
-	m_rows[2]->addKey(Encoding::cp2utf("ÿ"), 'ÿ');
-	m_rows[2]->addKey(Encoding::cp2utf("÷"), '÷');
-	m_rows[2]->addKey(Encoding::cp2utf("ñ"), 'ñ');
-	m_rows[2]->addKey(Encoding::cp2utf("ì"), 'ì');
-	m_rows[2]->addKey(Encoding::cp2utf("è"), 'è');
-	m_rows[2]->addKey(Encoding::cp2utf("ò"), 'ò');
-	m_rows[2]->addKey(Encoding::cp2utf("ü"), 'ü');
-	m_rows[2]->addKey(Encoding::cp2utf("á"), 'á');
-	m_rows[2]->addKey(Encoding::cp2utf("þ"), 'þ');
+	m_rows[2]->addKey(Encoding::cp2utf("\xFF"), (char)0xFF);
+	m_rows[2]->addKey(Encoding::cp2utf("\xF7"), (char)0xF7);
+	m_rows[2]->addKey(Encoding::cp2utf("\xF1"), (char)0xF1);
+	m_rows[2]->addKey(Encoding::cp2utf("\xEC"), (char)0xEC);
+	m_rows[2]->addKey(Encoding::cp2utf("\xE8"), (char)0xE8);
+	m_rows[2]->addKey(Encoding::cp2utf("\xF2"), (char)0xF2);
+	m_rows[2]->addKey(Encoding::cp2utf("\xFC"), (char)0xFC);
+	m_rows[2]->addKey(Encoding::cp2utf("\xE1"), (char)0xE1);
+	m_rows[2]->addKey(Encoding::cp2utf("\xFE"), (char)0xFE);
 	m_rows[2]->addKey(ExtendedKey::BACKSPACE)->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
 
 	m_rows[3]->setPadding(0.0f);
 	m_rows[3]->setSpacing(0.0f);
-	//m_rows[4]->addKey(std::string ("/", '/')->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
-	//m_rows[4]->addKey(ExtendedKey::NUM);
-	//m_rows[4]->addKey(ExtendedKey::LANG_ENG);
 	m_rows[3]->addKey(ExtendedKey::NUM);
 	m_rows[3]->addKey(ExtendedKey::LANG_ENG);
 	m_rows[3]->addKey(ExtendedKey::LANG_RU);
 	m_rows[3]->addKey(ExtendedKey::SPACE)->setFixedSize(ImVec2(keySize.x * 3, 0.0f));
-	m_rows[3]->addKey(std::string ("/"), '/'); //m_rows[4]->addKey(std::string (",", ',');
+	m_rows[3]->addKey(std::string ("/"), '/');
 	m_rows[3]->addKey(std::string ("?"), '?');
 	m_rows[3]->addKey(std::string ("."), '.');
 	m_rows[3]->addKey(ExtendedKey::SEND)->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
@@ -673,57 +679,54 @@ void KeyboardLayoutUpperRU::performLayout()
 {
 	m_rows[0]->setPadding(0.0f);
 	m_rows[0]->setSpacing(0.0f);
-	m_rows[0]->addKey(Encoding::cp2utf("É"), 'É');
-	m_rows[0]->addKey(Encoding::cp2utf("Ö"), 'Ö');
-	m_rows[0]->addKey(Encoding::cp2utf("Ó"), 'Ó');
-	m_rows[0]->addKey(Encoding::cp2utf("Ê"), 'Ê');
-	m_rows[0]->addKey(Encoding::cp2utf("Å"), 'Å');
-	m_rows[0]->addKey(Encoding::cp2utf("Í"), 'Í');
-	m_rows[0]->addKey(Encoding::cp2utf("Ã"), 'Ã');
-	m_rows[0]->addKey(Encoding::cp2utf("Ø"), 'Ø');
-	m_rows[0]->addKey(Encoding::cp2utf("Ù"), 'Ù');
-	m_rows[0]->addKey(Encoding::cp2utf("Ç"), 'Ç');
-	m_rows[0]->addKey(Encoding::cp2utf("Õ"), 'Õ');
+	m_rows[0]->addKey(Encoding::cp2utf("\xC9"), (char)0xC9);
+	m_rows[0]->addKey(Encoding::cp2utf("\xD6"), (char)0xD6);
+	m_rows[0]->addKey(Encoding::cp2utf("\xD3"), (char)0xD3);
+	m_rows[0]->addKey(Encoding::cp2utf("\xCA"), (char)0xCA);
+	m_rows[0]->addKey(Encoding::cp2utf("\xC5"), (char)0xC5);
+	m_rows[0]->addKey(Encoding::cp2utf("\xCD"), (char)0xCD);
+	m_rows[0]->addKey(Encoding::cp2utf("\xC3"), (char)0xC3);
+	m_rows[0]->addKey(Encoding::cp2utf("\xD8"), (char)0xD8);
+	m_rows[0]->addKey(Encoding::cp2utf("\xD9"), (char)0xD9);
+	m_rows[0]->addKey(Encoding::cp2utf("\xC7"), (char)0xC7);
+	m_rows[0]->addKey(Encoding::cp2utf("\xD5"), (char)0xD5);
 
 	m_rows[1]->setPadding(0.0f);
 	m_rows[1]->setSpacing(0.0f);
-	m_rows[1]->addKey(Encoding::cp2utf("Ô"), 'Ô');
-	m_rows[1]->addKey(Encoding::cp2utf("Û"), 'Û');
-	m_rows[1]->addKey(Encoding::cp2utf("Â"), 'Â');
-	m_rows[1]->addKey(Encoding::cp2utf("À"), 'À');
-	m_rows[1]->addKey(Encoding::cp2utf("Ï"), 'Ï');
-	m_rows[1]->addKey(Encoding::cp2utf("Ð"), 'Ð');
-	m_rows[1]->addKey(Encoding::cp2utf("Î"), 'Î');
-	m_rows[1]->addKey(Encoding::cp2utf("Ë"), 'Ë');
-	m_rows[1]->addKey(Encoding::cp2utf("Ä"), 'Ä');
-	m_rows[1]->addKey(Encoding::cp2utf("Æ"), 'Æ');
-	m_rows[1]->addKey(Encoding::cp2utf("Ý"), 'Ý');
+	m_rows[1]->addKey(Encoding::cp2utf("\xD4"), (char)0xD4);
+	m_rows[1]->addKey(Encoding::cp2utf("\xD1"), (char)0xD1);
+	m_rows[1]->addKey(Encoding::cp2utf("\xC2"), (char)0xC2);
+	m_rows[1]->addKey(Encoding::cp2utf("\xC0"), (char)0xC0);
+	m_rows[1]->addKey(Encoding::cp2utf("\xCF"), (char)0xCF);
+	m_rows[1]->addKey(Encoding::cp2utf("\xD0"), (char)0xD0);
+	m_rows[1]->addKey(Encoding::cp2utf("\xCE"), (char)0xCE);
+	m_rows[1]->addKey(Encoding::cp2utf("\xCB"), (char)0xCB);
+	m_rows[1]->addKey(Encoding::cp2utf("\xC4"), (char)0xC4);
+	m_rows[1]->addKey(Encoding::cp2utf("\xC6"), (char)0xC6);
+	m_rows[1]->addKey(Encoding::cp2utf("\xDD"), (char)0xDD);
 
 	ImVec2 keySize = ImVec2(width() / 11, UISettings::keyboardRowHeight());
 	m_rows[2]->setPadding(0.0f);
 	m_rows[2]->setSpacing(0.0f);
 	m_rows[2]->addKey(ExtendedKey::SHIFT_ON)->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
-	m_rows[2]->addKey(Encoding::cp2utf("ß"), 'ß');
-	m_rows[2]->addKey(Encoding::cp2utf("×"), '×');
-	m_rows[2]->addKey(Encoding::cp2utf("Ñ"), 'Ñ');
-	m_rows[2]->addKey(Encoding::cp2utf("Ì"), 'Ì');
-	m_rows[2]->addKey(Encoding::cp2utf("È"), 'È');
-	m_rows[2]->addKey(Encoding::cp2utf("Ò"), 'Ò');
-	m_rows[2]->addKey(Encoding::cp2utf("Ü"), 'Ü');
-	m_rows[2]->addKey(Encoding::cp2utf("Á"), 'Á');
-	m_rows[2]->addKey(Encoding::cp2utf("Þ"), 'Þ');
+	m_rows[2]->addKey(Encoding::cp2utf("\xDF"), (char)0xDF);
+	m_rows[2]->addKey(Encoding::cp2utf("\xD7"), (char)0xD7);
+	m_rows[2]->addKey(Encoding::cp2utf("\xD1"), (char)0xD1);
+	m_rows[2]->addKey(Encoding::cp2utf("\xCC"), (char)0xCC);
+	m_rows[2]->addKey(Encoding::cp2utf("\xC8"), (char)0xC8);
+	m_rows[2]->addKey(Encoding::cp2utf("\xD2"), (char)0xD2);
+	m_rows[2]->addKey(Encoding::cp2utf("\xDC"), (char)0xDC);
+	m_rows[2]->addKey(Encoding::cp2utf("\xC1"), (char)0xC1);
+	m_rows[2]->addKey(Encoding::cp2utf("\xDE"), (char)0xDE);
 	m_rows[2]->addKey(ExtendedKey::BACKSPACE)->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
 
 	m_rows[3]->setPadding(0.0f);
 	m_rows[3]->setSpacing(0.0f);
-	//m_rows[4]->addKey(std::string ("/", '/')->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
-	//m_rows[4]->addKey(ExtendedKey::NUM);
-	//m_rows[4]->addKey(ExtendedKey::LANG_ENG);
 	m_rows[3]->addKey(ExtendedKey::NUM);
 	m_rows[3]->addKey(ExtendedKey::LANG_ENG);
 	m_rows[3]->addKey(ExtendedKey::LANG_RU);
 	m_rows[3]->addKey(ExtendedKey::SPACE)->setFixedSize(ImVec2(keySize.x * 3, 0.0f));
-	m_rows[3]->addKey(std::string ("/"), '/'); //m_rows[4]->addKey(std::string (",", ',');
+	m_rows[3]->addKey(std::string ("/"), '/');
 	m_rows[3]->addKey(std::string ("?"), '?');
 	m_rows[3]->addKey(std::string ("."), '.');
 	m_rows[3]->addKey(ExtendedKey::SEND)->setFixedSize(ImVec2(keySize.x * 1.5f, 0.0f));
@@ -784,14 +787,11 @@ void KeyboardLayoutNUM::performLayout()
 
 	m_rows[3]->setPadding(0.0f);
 	m_rows[3]->setSpacing(0.0f);
-	//m_rows[4]->addKey(std::string ("/", '/');
-	//m_rows[4]->addKey(ExtendedKey::LANG_ENG);
-	//m_rows[4]->addKey(std::string (",", ',');
 	m_rows[3]->addKey(ExtendedKey::NUM);
 	m_rows[3]->addKey(ExtendedKey::LANG_ENG);
 	m_rows[3]->addKey(ExtendedKey::LANG_RU);
 	m_rows[3]->addKey(ExtendedKey::SPACE)->setFixedSize(ImVec2(keySize.x * 4, 0.0f));
-	m_rows[3]->addKey(std::string ("/"), '/');//m_rows[4]->addKey(std::string ("?", '?');
+	m_rows[3]->addKey(std::string ("/"), '/');
 	m_rows[3]->addKey(std::string ("?"), '?');
 	m_rows[3]->addKey(std::string ("!"), '!');
 	m_rows[3]->addKey(ExtendedKey::SEND);

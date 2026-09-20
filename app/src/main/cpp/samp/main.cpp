@@ -371,19 +371,23 @@ void MainLoop()
 		if (pGame && pGame->FindPlayerPed() && pJavaWrapper) {
 			CPlayerPed* pLocalPed = pGame->FindPlayerPed();
 			bool isNearVeh = false;
-			if (pLocalPed && !pLocalPed->IsInVehicle()) {
-				CVehiclePool* pVehPool = pNetGame->GetVehiclePool();
-				if (pVehPool) {
-					VEHICLEID nearestId = pVehPool->FindNearestToLocalPlayerPed();
-					if (nearestId != INVALID_VEHICLE_ID) {
-						CVehicle* pVeh = pVehPool->GetAt(nearestId);
-						if (pVeh && pVeh->m_pVehicle && pLocalPed->m_pPed) {
-							float dist = pLocalPed->m_pPed->GetDistanceFromPoint(
-								pVeh->m_pVehicle->GetPosition().x,
-								pVeh->m_pVehicle->GetPosition().y,
-								pVeh->m_pVehicle->GetPosition().z
-							);
-							if (dist < 4.5f) isNearVeh = true;
+			bool isInVeh = false;
+			if (pLocalPed) {
+				isInVeh = pLocalPed->IsInVehicle();
+				if (!isInVeh) {
+					CVehiclePool* pVehPool = pNetGame ? pNetGame->GetVehiclePool() : nullptr;
+					if (pVehPool) {
+						VEHICLEID nearestId = pVehPool->FindNearestToLocalPlayerPed();
+						if (nearestId != INVALID_VEHICLE_ID) {
+							CVehicle* pVeh = pVehPool->GetAt(nearestId);
+							if (pVeh && pVeh->m_pVehicle && pLocalPed->m_pPed) {
+								float dist = pLocalPed->m_pPed->GetDistanceFromPoint(
+									pVeh->m_pVehicle->GetPosition().x,
+									pVeh->m_pVehicle->GetPosition().y,
+									pVeh->m_pVehicle->GetPosition().z
+								);
+								if (dist < 4.5f) isNearVeh = true;
+							}
 						}
 					}
 				}
@@ -392,6 +396,11 @@ void MainLoop()
 			if (s_lastNearState != isNearVeh) {
 				s_lastNearState = isNearVeh;
 				pJavaWrapper->SetNearVehicle(isNearVeh);
+			}
+			static bool s_lastInVehState = false;
+			if (s_lastInVehState != isInVeh) {
+				s_lastInVehState = isInVeh;
+				pJavaWrapper->SetInVehicle(isInVeh);
 			}
 		}
 	}

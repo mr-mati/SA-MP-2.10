@@ -45,6 +45,7 @@ public:
 
     void AddChatMessage(const char* nick, const char* message);
     void SetNearVehicle(bool nearVehicle);
+    void SetInVehicle(bool inVehicle);
 
     jobject activity;
     jmethodID s_setPauseState;
@@ -62,4 +63,5 @@ public:
 	jmethodID s_hideEditObject;
     jmethodID s_addChatMessage;
     jmethodID s_setNearVehicle;
+    jmethodID s_setInVehicle;
 };

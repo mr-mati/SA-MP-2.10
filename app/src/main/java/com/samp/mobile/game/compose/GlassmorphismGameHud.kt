@@ -10,14 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -109,8 +101,17 @@ fun GlassHudButton(
 fun GameOverlayControls(
     isVoiceActive: Boolean,
     isNearVehicle: Boolean,
+    isInVehicle: Boolean = false,
+    isVoiceButtonVisible: Boolean = true,
+    isVehiclePanelVisible: Boolean = true,
+    isEngineBtnVisible: Boolean = true,
+    isLightBtnVisible: Boolean = true,
+    isLockBtnVisible: Boolean = true,
     onVoicePressChanged: (Boolean) -> Unit,
     onPassengerClick: () -> Unit,
+    onEngineClick: () -> Unit = {},
+    onLightClick: () -> Unit = {},
+    onKeyClick: () -> Unit = {},
     onKeyPress: (Int) -> Unit,
     // Individual Position & Scale States
     sampMenuPosX: Float = 0f,
@@ -122,6 +123,9 @@ fun GameOverlayControls(
     passengerPosX: Float = 0f,
     passengerPosY: Float = 0f,
     passengerScale: Float = 1f,
+    vehiclePanelPosX: Float = 0f,
+    vehiclePanelPosY: Float = 0f,
+    vehiclePanelScale: Float = 1f,
     modifier: Modifier = Modifier
 ) {
     var isActionBarExpanded by remember { mutableStateOf(false) }
@@ -188,39 +192,93 @@ fun GameOverlayControls(
         }
 
         // Voice Chat Button
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .offset(x = voicePosX.dp, y = voicePosY.dp)
-                .scale(voiceScale)
-                .padding(end = 20.dp)
-        ) {
-            GlassHudButton(
-                text = if (isVoiceActive) "REC..." else "VOICE",
-                imageVector = if (isVoiceActive) AppIcons.Mic else AppIcons.MicOff,
-                isPressed = isVoiceActive,
-                onPressChanged = onVoicePressChanged,
-                modifier = Modifier.size(width = 110.dp, height = 56.dp)
-            )
+        if (isVoiceButtonVisible) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .offset(x = voicePosX.dp, y = voicePosY.dp)
+                    .scale(voiceScale)
+                    .padding(end = 20.dp)
+            ) {
+                GlassHudButton(
+                    text = if (isVoiceActive) "REC..." else "VOICE",
+                    imageVector = if (isVoiceActive) AppIcons.Mic else AppIcons.MicOff,
+                    isPressed = isVoiceActive,
+                    onPressChanged = onVoicePressChanged,
+                    modifier = Modifier.size(width = 110.dp, height = 56.dp)
+                )
+            }
         }
 
-        // Passenger Enter Button (Only displayed when near vehicle!)
-        if (isNearVehicle) {
+        // Passenger Enter Button (Displayed when near a vehicle and NOT inside)
+        if (isNearVehicle && !isInVehicle) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .offset(x = passengerPosX.dp, y = passengerPosY.dp)
                     .scale(passengerScale)
-                    .padding(bottom = 160.dp, start = 300.dp)
+                    .padding(bottom = 150.dp, start = 220.dp)
             ) {
                 GlassHudButton(
-                    text = "PASSENGER",
+                    text = "سرنشین",
                     imageVector = AppIcons.Car,
                     onClick = onPassengerClick,
-                    modifier = Modifier.size(width = 145.dp, height = 50.dp),
+                    modifier = Modifier.size(width = 110.dp, height = 48.dp),
                     backgroundColor = Color(0xB3D97706),
                     borderColor = Color(0x80FFFFFF)
                 )
+            }
+        }
+
+        // Vehicle Quick Actions Panel (Engine, Light, Key buttons - Displayed when INSIDE vehicle!)
+        if (isInVehicle && isVehiclePanelVisible) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(x = vehiclePanelPosX.dp, y = vehiclePanelPosY.dp)
+                    .scale(vehiclePanelScale)
+                    .padding(bottom = 150.dp, start = 200.dp)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (isEngineBtnVisible) {
+                        // Engine Button
+                        GlassHudButton(
+                            text = "موتور",
+                            imageVector = AppIcons.Engine,
+                            onClick = onEngineClick,
+                            modifier = Modifier.size(width = 90.dp, height = 48.dp),
+                            backgroundColor = Color(0x800EA5E9),
+                            borderColor = Color(0x6038BDF8)
+                        )
+                    }
+
+                    if (isLightBtnVisible) {
+                        // Lights Button
+                        GlassHudButton(
+                            text = "چراغ",
+                            imageVector = AppIcons.Light,
+                            onClick = onLightClick,
+                            modifier = Modifier.size(width = 85.dp, height = 48.dp),
+                            backgroundColor = Color(0x80EAB308),
+                            borderColor = Color(0x60FACC15)
+                        )
+                    }
+
+                    if (isLockBtnVisible) {
+                        // Key/Lock Button
+                        GlassHudButton(
+                            text = "قفل",
+                            imageVector = AppIcons.Key,
+                            onClick = onKeyClick,
+                            modifier = Modifier.size(width = 85.dp, height = 48.dp),
+                            backgroundColor = Color(0x8010B981),
+                            borderColor = Color(0x6034D399)
+                        )
+                    }
+                }
             }
         }
     }
@@ -232,7 +290,8 @@ fun PreviewHud() {
     Box(modifier = Modifier.fillMaxSize().background(Color.DarkGray)) {
         GameOverlayControls(
             isVoiceActive = false,
-            isNearVehicle = true,
+            isNearVehicle = false,
+            isInVehicle = true,
             onVoicePressChanged = {},
             onPassengerClick = {},
             onKeyPress = {}

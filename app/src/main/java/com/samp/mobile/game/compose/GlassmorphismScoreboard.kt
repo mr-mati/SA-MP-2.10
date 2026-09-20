@@ -10,14 +10,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,11 +40,14 @@ fun GlassmorphismScoreboard(
     if (!isVisible) return
 
     var searchQuery by remember { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
     val filteredPlayers = remember(searchQuery, players) {
         if (searchQuery.isBlank()) players
         else players.filter {
             it.name.contains(searchQuery, ignoreCase = true) ||
-                    it.id.toString() == searchQuery
+                    it.id.toString().contains(searchQuery)
         }
     }
 
@@ -87,7 +96,11 @@ fun GlassmorphismScoreboard(
                     GlassCard(
                         modifier = Modifier
                             .width(240.dp)
-                            .height(44.dp),
+                            .height(44.dp)
+                            .clickable {
+                                focusRequester.requestFocus()
+                                keyboardController?.show()
+                            },
                         shape = RoundedCornerShape(12.dp),
                         backgroundColor = Color(0x22FFFFFF),
                         borderColor = Color(0x30FFFFFF)
@@ -114,7 +127,13 @@ fun GlassmorphismScoreboard(
                                     fontSize = 13.sp
                                 ),
                                 cursorBrush = SolidColor(GlassAccentCyan),
-                                modifier = Modifier.fillMaxWidth()
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(
+                                    onSearch = { keyboardController?.hide() }
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(focusRequester)
                             )
                         }
                     }
@@ -170,7 +189,7 @@ fun GlassmorphismScoreboard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    items(filteredPlayers) { player ->
+                    items(filteredPlayers, key = { player -> "${player.id}_${player.name}" }) { player ->
                         PlayerRow(player = player)
                     }
                 }

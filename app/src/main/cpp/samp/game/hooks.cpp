@@ -1339,6 +1339,46 @@ struct stFile
 
 char lastFile[123];
 
+static FILE* try_fopen_fallbacks(const char* primaryPath, const char* relativePath)
+{
+    FILE* f = fopen(primaryPath, "rb");
+    if (f) return f;
+
+    if (!relativePath) return nullptr;
+
+    // Fallback 1: Lowercase relative path
+    std::string lowerRel = relativePath;
+    for (auto &c : lowerRel) c = tolower((unsigned char)c);
+
+    std::string path1 = std::string(g_pszStorage) + lowerRel;
+    f = fopen(path1.c_str(), "rb");
+    if (f) return f;
+
+    // Fallback 2: Alternate between /GTA/ and /SAMP/ storage root
+    std::string altStorage = g_pszStorage;
+    size_t gtaPos = altStorage.find("/GTA/");
+    if (gtaPos != std::string::npos) {
+        altStorage.replace(gtaPos, 5, "/SAMP/");
+    } else {
+        size_t sampPos = altStorage.find("/SAMP/");
+        if (sampPos != std::string::npos) {
+            altStorage.replace(sampPos, 6, "/GTA/");
+        }
+    }
+
+    if (altStorage != g_pszStorage) {
+        std::string path2 = altStorage + relativePath;
+        f = fopen(path2.c_str(), "rb");
+        if (f) return f;
+
+        std::string path3 = altStorage + lowerRel;
+        f = fopen(path3.c_str(), "rb");
+        if (f) return f;
+    }
+
+    return nullptr;
+}
+
 stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
 {
     strcpy(lastFile, r1);
@@ -1422,7 +1462,7 @@ stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
 #endif
     st->isFileExist = false;
 
-    FILE *f  = fopen(path, "rb");
+    FILE *f = try_fopen_fallbacks(path, r1);
 
     if(f)
     {
@@ -1613,6 +1653,8 @@ static uint32_t dwRLEDecompressSourceSize = 0;
 size_t (*OS_FileRead)(OSFile a1, void *buffer, size_t numBytes);
 size_t OS_FileRead_hook(OSFile a1, void *buffer, size_t numBytes)
 {
+    if (!a1 || !buffer || numBytes == 0) return 0;
+
     dwRLEDecompressSourceSize = numBytes;
 
     return OS_FileRead(a1, buffer, numBytes);

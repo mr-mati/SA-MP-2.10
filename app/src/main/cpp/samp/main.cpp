@@ -339,21 +339,8 @@ extern "C" {
 				{
 					static bool isFirstPerson = false;
 					isFirstPerson = !isFirstPerson;
-					CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
-
-					CPlayerPed* pLocalPed = pGame ? pGame->FindPlayerPed() : nullptr;
-					if (pLocalPed && pLocalPed->m_pPed) {
-						CVector headPos;
-						pLocalPed->GetBonePosition(8, &headPos);
-						CVector camPos = TheCamera.GetPosition();
-
-						if (isFirstPerson) {
-							ScriptCommand(&set_camera_pos_time_smooth, camPos.x, camPos.y, camPos.z, headPos.x, headPos.y, headPos.z, 350, 2);
-							TheCamera.m_aCams[TheCamera.m_nActiveCam].m_nMode = static_cast<eCamMode>(53);
-						} else {
-							TheCamera.m_aCams[TheCamera.m_nActiveCam].m_nMode = static_cast<eCamMode>(4);
-							CCamera::SetBehindPlayer();
-						}
+					if (pGame && pGame->FindPlayerPed()) {
+						pGame->FindPlayerPed()->SetCameraMode(isFirstPerson ? 53 : 4);
 					}
 				}
 				break;

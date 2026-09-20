@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun GlassmorphismKeyboardBox(
+fun GlassmorphismChatInputBox(
     isVisible: Boolean,
     inputText: String,
     onValueChange: (String) -> Unit,

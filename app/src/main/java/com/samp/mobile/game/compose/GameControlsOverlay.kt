@@ -119,7 +119,7 @@ fun GameControlsContent(
                 enter = fadeIn() + slideInVertically(initialOffsetY = { it }),
                 exit = fadeOut() + slideOutVertically(targetOffsetY = { it })
             ) {
-                GlassmorphismKeyboardBox(
+                GlassmorphismChatInputBox(
                     isVisible = true,
                     inputText = inputText.value,
                     onValueChange = { inputText.value = it },

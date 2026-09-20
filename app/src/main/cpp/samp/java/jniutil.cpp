@@ -201,8 +201,8 @@ void CJavaWrapper::AddChatMessage(const char* nick, const char* message)
     javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
     if (!env || !activity || !s_addChatMessage) return;
 
-    jstring jNick = nick ? env->NewStringUTF(nick) : nullptr;
-    jstring jMsg = message ? env->NewStringUTF(message) : env->NewStringUTF("");
+    jstring jNick = (nick && strlen(nick) > 0) ? env->NewStringUTF(nick) : env->NewStringUTF("");
+    jstring jMsg = (message && strlen(message) > 0) ? env->NewStringUTF(message) : env->NewStringUTF("");
 
     env->CallVoidMethod(activity, s_addChatMessage, jNick, jMsg);
 

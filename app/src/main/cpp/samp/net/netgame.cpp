@@ -993,9 +993,17 @@ void CNetGame::SendChatMessage(const char* szMsg)
 
 void CNetGame::SendChatCommand(const char* szCommand)
 {
+	if (!szCommand) return;
+
+	std::string cmdToSend = szCommand;
+	if (cmdToSend == "/reconnect" || cmdToSend == "/rec" || cmdToSend == "/qrec")
+	{
+		Packet_ConnectionLost(nullptr);
+		return;
+	}
+
 	if (GetGameState() != GAMESTATE_CONNECTED) return;
 
-	std::string cmdToSend = szCommand ? szCommand : "";
 	cmdToSend = Encoding::utf2cp(cmdToSend);
 
 	RakNet::BitStream bsParams;

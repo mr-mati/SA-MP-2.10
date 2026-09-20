@@ -9,6 +9,11 @@ extern CGame *pGame;
 
 CSettings::CSettings()
 {
+	Reload();
+}
+
+void CSettings::Reload()
+{
 	FLog("Loading settings..");	
 
 	char buff[0x7F];
@@ -91,6 +96,8 @@ CSettings::CSettings()
 	m_Settings.iCutout = reader.GetBoolean("gui", "cutout", false);
 	m_Settings.iFPSCounter = reader.GetBoolean("gui", "fps", false);
 	m_Settings.iFPSCount = reader.GetInteger("gui", "FPSLimit", 60);
+	m_Settings.iDrawDistance = reader.GetInteger("gui", "draw_distance", 1);
+	m_Settings.iShadowQuality = reader.GetInteger("gui", "shadow_quality", 1);
 	m_Settings.iHPArmourText = reader.GetBoolean("gui", "hparmourtext", false);
 	m_Settings.iOutfitGuns = reader.GetBoolean("gui", "outfitguns", false);
 	m_Settings.iPCMoney = reader.GetBoolean("gui", "pcmoney", false);

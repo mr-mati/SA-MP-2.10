@@ -55,6 +55,8 @@ struct stSettings
 	bool iFirstPerson;
 
 	int iFPSCount;
+	int iDrawDistance;
+	int iShadowQuality;
 
 	bool iDialog;
 };
@@ -64,6 +66,8 @@ class CSettings
 public:
 	CSettings();
 	~CSettings();
+
+	void Reload();
 
 	stSettings& Get() { return m_Settings; }
 

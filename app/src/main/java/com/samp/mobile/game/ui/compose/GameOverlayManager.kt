@@ -69,8 +69,14 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val vehiclePanelPosY = mutableStateOf(0f)
     @JvmField val vehiclePanelScale = mutableStateOf(1f)
 
+    // System & Performance Settings
     @JvmField val isFpsCounter = mutableStateOf(true)
     @JvmField val isPCMoney = mutableStateOf(false)
+    @JvmField val fpsLimit = mutableStateOf(60) // 30, 60, 90
+    @JvmField val drawDistance = mutableStateOf(1) // 0=Low, 1=Medium, 2=High
+    @JvmField val shadowQuality = mutableStateOf(1) // 0=Off, 1=Medium, 2=High
+
+    private var nextChatMessageId = 100L
 
     private val composeView: ComposeView = ComposeView(activity)
 
@@ -133,6 +139,9 @@ class GameOverlayManager(private val activity: Activity) {
                 vehiclePanelScale = vehiclePanelScale,
                 isFpsCounter = isFpsCounter,
                 isPCMoney = isPCMoney,
+                fpsLimit = fpsLimit,
+                drawDistance = drawDistance,
+                shadowQuality = shadowQuality,
                 isVoiceActive = isVoiceActive,
                 isNearVehicle = isNearVehicle,
                 isInVehicle = isInVehicle,
@@ -283,6 +292,15 @@ class GameOverlayManager(private val activity: Activity) {
 
                 val pcm = wini.get("hud", "pc_money", Boolean::class.java)
                 if (pcm != null) isPCMoney.value = pcm
+
+                val fpsL = wini.get("gui", "FPSLimit", Int::class.java)
+                if (fpsL != null) fpsLimit.value = fpsL
+
+                val drawD = wini.get("gui", "draw_distance", Int::class.java)
+                if (drawD != null) drawDistance.value = drawD
+
+                val shdQ = wini.get("gui", "shadow_quality", Int::class.java)
+                if (shdQ != null) shadowQuality.value = shdQ
             }
         } catch (e: Exception) {
             Log.e("GameOverlayManager", "loadSettings error: " + e.message)
@@ -330,13 +348,18 @@ class GameOverlayManager(private val activity: Activity) {
             wini.put("hud", "fps_counter", isFpsCounter.value)
             wini.put("hud", "pc_money", isPCMoney.value)
 
+            wini.put("gui", "FPSLimit", fpsLimit.value)
+            wini.put("gui", "draw_distance", drawDistance.value)
+            wini.put("gui", "shadow_quality", shadowQuality.value)
+
             wini.store()
+
+            val samp = SAMP.getInstance()
+            samp?.reloadSettings()
         } catch (e: Exception) {
             Log.e("GameOverlayManager", "saveSettings error: " + e.message)
         }
     }
-
-    private var nextChatMessageId = 100L
 
     fun addChatMessage(id: Long, sender: String?, message: String) {
         val uniqueId = System.currentTimeMillis() * 1000L + (nextChatMessageId++ % 1000L)

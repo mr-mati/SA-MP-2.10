@@ -753,6 +753,21 @@ void CGame::Process() {
     if(bIsGameExiting)return;
 
     MainLoop();
+
+    // Dynamic Camera FarClip / Draw Distance Optimization based on User Settings
+    if (Scene.m_pRwCamera && pSettings) {
+        float fFarClip = 400.0f;
+        int drawDistSetting = pSettings->Get().iDrawDistance; // 0=Low, 1=Medium, 2=High
+        if (drawDistSetting == 0) {
+            fFarClip = 180.0f; // Minimal distance for Low graphics (close sight only, 0 lag!)
+        } else if (drawDistSetting == 1) {
+            fFarClip = 400.0f; // Medium distance
+        } else if (drawDistSetting == 2) {
+            fFarClip = 750.0f; // High distance
+        }
+        RwCameraSetFarClipPlane(Scene.m_pRwCamera, fFarClip);
+    }
+
     if (pNetGame)
     {
         if(pGame && pGame->FindPlayerPed() && pUI && pUI->buttonpanel() && pUI->buttonpanel()->m_bH)

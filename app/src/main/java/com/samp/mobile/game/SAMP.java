@@ -39,6 +39,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public native void sendDialogResponse(int i, int i2, int i3, byte[] str);
     public native void sendKeyPress(int keyId);
     public native void sendPassengerEnter();
+    public native void reloadSettings();
 
     public static SAMP getInstance() {
         return instance;

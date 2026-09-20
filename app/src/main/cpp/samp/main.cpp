@@ -276,6 +276,12 @@ extern "C" {
 			pUI->keyboard()->sendForGB(pEnv, thiz, str);
 		}
 	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_reloadSettings(JNIEnv *pEnv, jobject thiz)
+	{
+		if (pSettings) {
+			pSettings->Reload();
+		}
+	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
 	{
 		if(pSettings)

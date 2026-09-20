@@ -57,14 +57,17 @@ fun GlassmorphismSettingsScreen(
     vehiclePanelPosX: MutableState<Float>,
     vehiclePanelPosY: MutableState<Float>,
     vehiclePanelScale: MutableState<Float>,
-    // System Settings
+    // System & Performance Settings
     isFpsCounter: MutableState<Boolean>,
-    isPCMoney: MutableState<Boolean>
+    isPCMoney: MutableState<Boolean>,
+    fpsLimit: MutableState<Int>,
+    drawDistance: MutableState<Int>,
+    shadowQuality: MutableState<Int>
 ) {
     if (!isVisible) return
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabTitles = listOf("عمومی", "چت", "رابط کاربری (HUD)", "ماشین")
+    val tabTitles = listOf("عمومی و عملکرد", "چت", "رابط کاربری (HUD)", "ماشین")
 
     Box(
         modifier = Modifier
@@ -94,7 +97,7 @@ fun GlassmorphismSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "تنظیمات بازی (Settings)",
+                        text = "تنظیمات بازی و عملکرد (Settings)",
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -150,8 +153,83 @@ fun GlassmorphismSettingsScreen(
                 ) {
                     when (selectedTab) {
                         0 -> {
-                            // 0. General Tab
-                            SettingsSection(title = "تنظیمات عمومی (General)") {
+                            // 0. General & Performance Tab
+                            SettingsSection(title = "تنظیمات عملکرد و بهینه‌سازی (Performance & FPS)") {
+                                Text(
+                                    text = "جهت جلوگیری از داغ شدن گوشی و افت فریم، حد فریم 30 یا 60 را انتخاب کنید.",
+                                    color = Color.White.copy(alpha = 0.6f),
+                                    fontSize = 11.sp
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                // FPS Limit Option
+                                Column {
+                                    Text(text = "حد فریم (FPS Limit):", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        val fpsOpts = listOf(30 to "30 FPS (خنک و خنثی)", 60 to "60 FPS (عادی)", 90 to "90 FPS (حداکثر)")
+                                        fpsOpts.forEach { (fpsVal, fpsName) ->
+                                            val isSelected = (fpsLimit.value == fpsVal)
+                                            GlassHudButton(
+                                                text = fpsName,
+                                                onClick = { fpsLimit.value = fpsVal },
+                                                modifier = Modifier.weight(1f).height(38.dp),
+                                                backgroundColor = if (isSelected) Color(0x8010B981) else Color(0x25FFFFFF)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                // Draw Distance Option
+                                Column {
+                                    Text(text = "فاصله رندر اشیاء (Draw Distance):", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        val drawOpts = listOf(0 to "پایین (بدون لگ)", 1 to "متوسط", 2 to "زیاد")
+                                        drawOpts.forEach { (dVal, dName) ->
+                                            val isSelected = (drawDistance.value == dVal)
+                                            GlassHudButton(
+                                                text = dName,
+                                                onClick = { drawDistance.value = dVal },
+                                                modifier = Modifier.weight(1f).height(38.dp),
+                                                backgroundColor = if (isSelected) Color(0x8010B981) else Color(0x25FFFFFF)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                // Shadow Quality Option
+                                Column {
+                                    Text(text = "کیفیت سایه‌ها (Shadow Quality):", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        val shdOpts = listOf(0 to "خاموش (روان‌تر)", 1 to "متوسط", 2 to "زیاد")
+                                        shdOpts.forEach { (sVal, sName) ->
+                                            val isSelected = (shadowQuality.value == sVal)
+                                            GlassHudButton(
+                                                text = sName,
+                                                onClick = { shadowQuality.value = sVal },
+                                                modifier = Modifier.weight(1f).height(38.dp),
+                                                backgroundColor = if (isSelected) Color(0x8010B981) else Color(0x25FFFFFF)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(14.dp))
                                 SettingsToggle(
                                     label = "نمایش فریم‌ریت (FPS Counter)",
                                     checked = isFpsCounter.value,
@@ -422,6 +500,9 @@ fun PreviewSettings() {
         vehiclePanelPosY = remember { mutableStateOf(0f) },
         vehiclePanelScale = remember { mutableStateOf(1f) },
         isFpsCounter = remember { mutableStateOf(true) },
-        isPCMoney = remember { mutableStateOf(false) }
+        isPCMoney = remember { mutableStateOf(false) },
+        fpsLimit = remember { mutableStateOf(60) },
+        drawDistance = remember { mutableStateOf(1) },
+        shadowQuality = remember { mutableStateOf(1) }
     )
 }

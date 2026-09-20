@@ -64,6 +64,9 @@ fun GameControlsContent(
     vehiclePanelScale: MutableState<Float> = remember { mutableStateOf(1f) },
     isFpsCounter: MutableState<Boolean>,
     isPCMoney: MutableState<Boolean>,
+    fpsLimit: MutableState<Int>,
+    drawDistance: MutableState<Int>,
+    shadowQuality: MutableState<Int>,
 
     // App State
     isVoiceActive: MutableState<Boolean>,
@@ -213,7 +216,10 @@ fun GameControlsContent(
                 vehiclePanelPosY = vehiclePanelPosY,
                 vehiclePanelScale = vehiclePanelScale,
                 isFpsCounter = isFpsCounter,
-                isPCMoney = isPCMoney
+                isPCMoney = isPCMoney,
+                fpsLimit = fpsLimit,
+                drawDistance = drawDistance,
+                shadowQuality = shadowQuality
             )
 
             // 6. Dialogs

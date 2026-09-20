@@ -1,0 +1,181 @@
+package com.samp.mobile.game.ui.compose
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+object AppIcons {
+
+    val Menu = Icons.Default.Menu
+    val Close = Icons.Default.Close
+    val Settings = Icons.Default.Settings
+
+    val Camera: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Camera",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(9f, 2f)
+            lineTo(7.17f, 4f)
+            lineTo(4f, 4f)
+            curveTo(2.9f, 4f, 2f, 4.9f, 2f, 6f)
+            lineTo(2f, 18f)
+            curveTo(2f, 19.1f, 2.9f, 20f, 4f, 20f)
+            lineTo(20f, 20f)
+            curveTo(21.1f, 20f, 22f, 19.1f, 22f, 18f)
+            lineTo(22f, 6f)
+            curveTo(22f, 4.9f, 21.1f, 4f, 20f, 4f)
+            lineTo(16.83f, 4f)
+            lineTo(15f, 2f)
+            lineTo(9f, 2f)
+            close()
+            moveTo(12f, 17f)
+            curveTo(9.24f, 17f, 7f, 14.76f, 7f, 12f)
+            curveTo(7f, 9.24f, 9.24f, 7f, 12f, 7f)
+            curveTo(14.76f, 7f, 17f, 9.24f, 17f, 12f)
+            curveTo(17f, 14.76f, 14.76f, 17f, 12f, 17f)
+            close()
+        }.build()
+    }
+
+    val Car: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Car",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(18.92f, 6.01f)
+            curveTo(18.72f, 5.42f, 18.16f, 5f, 17.5f, 5f)
+            lineTo(6.5f, 5f)
+            curveTo(5.84f, 5f, 5.28f, 5.42f, 5.08f, 6.01f)
+            lineTo(3f, 12f)
+            lineTo(3f, 20f)
+            curveTo(3f, 20.55f, 3.45f, 21f, 4f, 21f)
+            lineTo(5f, 21f)
+            curveTo(5.55f, 21f, 6f, 20.55f, 6f, 20f)
+            lineTo(6f, 19f)
+            lineTo(18f, 19f)
+            lineTo(18f, 20f)
+            curveTo(18f, 20.55f, 18.45f, 21f, 19f, 21f)
+            lineTo(20f, 21f)
+            curveTo(20.55f, 21f, 21f, 20.55f, 21f, 20f)
+            lineTo(21f, 12f)
+            lineTo(18.92f, 6.01f)
+            close()
+            moveTo(6.5f, 16f)
+            curveTo(5.67f, 16f, 5f, 15.33f, 5f, 14.5f)
+            curveTo(5f, 13.67f, 5.67f, 13f, 6.5f, 13f)
+            curveTo(7.33f, 13f, 8f, 13.67f, 8f, 14.5f)
+            curveTo(8f, 15.33f, 7.33f, 16f, 6.5f, 16f)
+            close()
+            moveTo(17.5f, 16f)
+            curveTo(16.67f, 16f, 16f, 15.33f, 16f, 14.5f)
+            curveTo(16f, 13.67f, 16.67f, 13f, 17.5f, 13f)
+            curveTo(18.33f, 13f, 19f, 13.67f, 19f, 14.5f)
+            curveTo(19f, 15.33f, 18.33f, 16f, 17.5f, 16f)
+            close()
+            moveTo(5f, 11f)
+            lineTo(6.5f, 6.5f)
+            lineTo(17.5f, 6.5f)
+            lineTo(19f, 11f)
+            lineTo(5f, 11f)
+            close()
+        }.build()
+    }
+
+    val Mic: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Mic",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(12f, 14f)
+            curveTo(13.66f, 14f, 15f, 12.66f, 15f, 11f)
+            lineTo(15f, 5f)
+            curveTo(15f, 3.34f, 13.66f, 2f, 12f, 2f)
+            curveTo(10.34f, 2f, 9f, 3.34f, 9f, 5f)
+            lineTo(9f, 11f)
+            curveTo(9f, 12.66f, 10.34f, 14f, 12f, 14f)
+            close()
+            moveTo(17f, 11f)
+            curveTo(17f, 13.76f, 14.76f, 16f, 12f, 16f)
+            curveTo(9.24f, 16f, 7f, 13.76f, 7f, 11f)
+            lineTo(5f, 11f)
+            curveTo(5f, 14.42f, 7.72f, 17.23f, 11f, 17.72f)
+            lineTo(11f, 21f)
+            lineTo(13f, 21f)
+            lineTo(13f, 17.72f)
+            curveTo(16.28f, 17.23f, 19f, 14.42f, 19f, 11f)
+            lineTo(17f, 11f)
+            close()
+        }.build()
+    }
+
+    val MicOff: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "MicOff",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(19f, 11f)
+            lineTo(17.3f, 11f)
+            curveTo(17.3f, 11.74f, 17.12f, 12.43f, 16.8f, 13.05f)
+            lineTo(18.27f, 14.52f)
+            curveTo(18.73f, 13.46f, 19f, 12.26f, 19f, 11f)
+            close()
+            moveTo(12f, 14f)
+            curveTo(12.38f, 14f, 12.74f, 13.93f, 13.08f, 13.8f)
+            lineTo(9.2f, 9.92f)
+            curveTo(9.07f, 10.26f, 9f, 10.62f, 9f, 11f)
+            curveTo(9f, 12.66f, 10.34f, 14f, 12f, 14f)
+            close()
+            moveTo(4.27f, 3f)
+            lineTo(3f, 4.27f)
+            lineTo(9.01f, 10.28f)
+            lineTo(9.01f, 11f)
+            curveTo(9.01f, 12.65f, 10.35f, 13.99f, 12f, 13.99f)
+            curveTo(12.35f, 13.99f, 12.69f, 13.93f, 13f, 13.82f)
+            lineTo(15.73f, 16.55f)
+            curveTo(14.65f, 17.46f, 13.38f, 18f, 12f, 18f)
+            curveTo(8.13f, 18f, 5f, 14.87f, 5f, 11f)
+            lineTo(3.3f, 11f)
+            curveTo(3.3f, 15.34f, 6.43f, 18.89f, 10.5f, 19.59f)
+            lineTo(10.5f, 22f)
+            lineTo(13.5f, 22f)
+            lineTo(13.5f, 19.59f)
+            curveTo(14.73f, 19.38f, 15.89f, 18.87f, 16.91f, 18.13f)
+            lineTo(19.73f, 20.95f)
+            lineTo(21f, 19.68f)
+            lineTo(4.27f, 3f)
+            close()
+        }.build()
+    }
+}

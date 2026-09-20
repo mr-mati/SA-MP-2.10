@@ -27,8 +27,19 @@ fun GlassmorphismSettingsScreen(
     chatPosX: MutableState<Float>,
     chatPosY: MutableState<Float>,
     chatScale: MutableState<Float>,
-    // HUD Settings
-    hudScale: MutableState<Float>,
+    // SAMP MENU Positioning & Scale
+    sampMenuPosX: MutableState<Float>,
+    sampMenuPosY: MutableState<Float>,
+    sampMenuScale: MutableState<Float>,
+    // VOICE Button Positioning & Scale
+    voicePosX: MutableState<Float>,
+    voicePosY: MutableState<Float>,
+    voiceScale: MutableState<Float>,
+    // PASSENGER Button Positioning & Scale
+    passengerPosX: MutableState<Float>,
+    passengerPosY: MutableState<Float>,
+    passengerScale: MutableState<Float>,
+    // System Settings
     isFpsCounter: MutableState<Boolean>,
     isPCMoney: MutableState<Boolean>
 ) {
@@ -43,8 +54,8 @@ fun GlassmorphismSettingsScreen(
     ) {
         GlassCard(
             modifier = Modifier
-                .fillMaxWidth(0.85f)
-                .fillMaxHeight(0.85f)
+                .fillMaxWidth(0.88f)
+                .fillMaxHeight(0.88f)
                 .clickable(enabled = false) {},
             shape = RoundedCornerShape(28.dp),
             backgroundColor = Color(0xEE0F172A),
@@ -62,9 +73,9 @@ fun GlassmorphismSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "تنظیمات پیشرفته (Advanced Settings)",
+                        text = "تنظیمات پیشرفته (Advanced HUD Settings)",
                         color = Color.White,
-                        fontSize = 22.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     IconButton(onClick = onClose) {
@@ -72,9 +83,9 @@ fun GlassmorphismSettingsScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 HorizontalDivider(color = Color(0x20FFFFFF))
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Settings Content
                 val scrollState = rememberScrollState()
@@ -82,52 +93,44 @@ fun GlassmorphismSettingsScreen(
                     modifier = Modifier
                         .weight(1f)
                         .verticalScroll(scrollState),
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Chat Section
-                    SettingsSection(title = "تنظیمات چت (Chat Settings)") {
-                        SettingsSlider(
-                            label = "موقعیت افقی چت (X)",
-                            value = chatPosX.value,
-                            onValueChange = { chatPosX.value = it },
-                            valueRange = 0f..2000f
-                        )
-                        SettingsSlider(
-                            label = "موقعیت عمودی چت (Y)",
-                            value = chatPosY.value,
-                            onValueChange = { chatPosY.value = it },
-                            valueRange = 0f..1000f
-                        )
-                        SettingsSlider(
-                            label = "مقیاس چت (Scale)",
-                            value = chatScale.value,
-                            onValueChange = { chatScale.value = it },
-                            valueRange = 0.5f..1.5f
-                        )
+                    // 1. SAMP MENU Settings
+                    SettingsSection(title = "تنظیمات منوی اصلی (SAMP MENU)") {
+                        SettingsSlider(label = "موقعیت افقی (X)", value = sampMenuPosX.value, onValueChange = { sampMenuPosX.value = it }, valueRange = -500f..500f)
+                        SettingsSlider(label = "موقعیت عمودی (Y)", value = sampMenuPosY.value, onValueChange = { sampMenuPosY.value = it }, valueRange = -500f..500f)
+                        SettingsSlider(label = "اندازه (Scale)", value = sampMenuScale.value, onValueChange = { sampMenuScale.value = it }, valueRange = 0.5f..1.8f)
                     }
 
-                    // HUD Section
+                    // 2. Voice Button Settings
+                    SettingsSection(title = "تنظیمات دکمه ویس (VOICE Button)") {
+                        SettingsSlider(label = "موقعیت افقی (X)", value = voicePosX.value, onValueChange = { voicePosX.value = it }, valueRange = -500f..500f)
+                        SettingsSlider(label = "موقعیت عمودی (Y)", value = voicePosY.value, onValueChange = { voicePosY.value = it }, valueRange = -500f..500f)
+                        SettingsSlider(label = "اندازه (Scale)", value = voiceScale.value, onValueChange = { voiceScale.value = it }, valueRange = 0.5f..1.8f)
+                    }
+
+                    // 3. Passenger Button Settings
+                    SettingsSection(title = "تنظیمات دکمه سوار شدن (PASSENGER Button)") {
+                        SettingsSlider(label = "موقعیت افقی (X)", value = passengerPosX.value, onValueChange = { passengerPosX.value = it }, valueRange = -500f..500f)
+                        SettingsSlider(label = "موقعیت عمودی (Y)", value = passengerPosY.value, onValueChange = { passengerPosY.value = it }, valueRange = -500f..500f)
+                        SettingsSlider(label = "اندازه (Scale)", value = passengerScale.value, onValueChange = { passengerScale.value = it }, valueRange = 0.5f..1.8f)
+                    }
+
+                    // 4. Chat Section
+                    SettingsSection(title = "تنظیمات چت (Chat Settings)") {
+                        SettingsSlider(label = "موقعیت افقی چت (X)", value = chatPosX.value, onValueChange = { chatPosX.value = it }, valueRange = 0f..1000f)
+                        SettingsSlider(label = "موقعیت عمودی چت (Y)", value = chatPosY.value, onValueChange = { chatPosY.value = it }, valueRange = 0f..600f)
+                        SettingsSlider(label = "مقیاس چت (Scale)", value = chatScale.value, onValueChange = { chatScale.value = it }, valueRange = 0.5f..1.8f)
+                    }
+
+                    // 5. System Section
                     SettingsSection(title = "رابط کاربری (Interface)") {
-                        SettingsSlider(
-                            label = "اندازه دکمه‌ها (HUD Scale)",
-                            value = hudScale.value,
-                            onValueChange = { hudScale.value = it },
-                            valueRange = 0.7f..1.5f
-                        )
-                        SettingsToggle(
-                            label = "نمایش فریم‌ریت (FPS Counter)",
-                            checked = isFpsCounter.value,
-                            onCheckedChange = { isFpsCounter.value = it }
-                        )
-                        SettingsToggle(
-                            label = "استایل پول کامپیوتر (PC Money)",
-                            checked = isPCMoney.value,
-                            onCheckedChange = { isPCMoney.value = it }
-                        )
+                        SettingsToggle(label = "نمایش فریم‌ریت (FPS Counter)", checked = isFpsCounter.value, onCheckedChange = { isFpsCounter.value = it })
+                        SettingsToggle(label = "استایل پول کامپیوتر (PC Money)", checked = isPCMoney.value, onCheckedChange = { isPCMoney.value = it })
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 
                 // Actions
                 Row(
@@ -135,9 +138,9 @@ fun GlassmorphismSettingsScreen(
                     horizontalArrangement = Arrangement.End
                 ) {
                     GlassHudButton(
-                        text = "ذخیره تغییرات (Save Changes)",
+                        text = "ذخیره تغییرات (Save)",
                         onClick = onClose,
-                        modifier = Modifier.width(220.dp).height(48.dp),
+                        modifier = Modifier.width(180.dp).height(44.dp),
                         backgroundColor = Color(0x8010B981)
                     )
                 }
@@ -149,8 +152,8 @@ fun GlassmorphismSettingsScreen(
 @Composable
 fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column {
-        Text(text = title, color = Color(0xFF38BDF8), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Spacer(modifier = Modifier.height(12.dp))
+        Text(text = title, color = Color(0xFF38BDF8), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(8.dp))
         content()
     }
 }
@@ -159,8 +162,8 @@ fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) 
 fun SettingsSlider(label: String, value: Float, onValueChange: (Float) -> Unit, valueRange: ClosedFloatingPointRange<Float>) {
     Column {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = label, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
-            Text(text = "%.2f".format(value), color = Color.White, fontSize = 14.sp)
+            Text(text = label, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+            Text(text = "%.2f".format(value), color = Color.White, fontSize = 13.sp)
         }
         Slider(
             value = value,
@@ -178,7 +181,7 @@ fun SettingsToggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+        Text(text = label, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
@@ -193,10 +196,18 @@ fun PreviewSettings() {
     GlassmorphismSettingsScreen(
         isVisible = true,
         onClose = {},
-        chatPosX = remember { mutableStateOf(100f) },
-        chatPosY = remember { mutableStateOf(50f) },
+        chatPosX = remember { mutableStateOf(10f) },
+        chatPosY = remember { mutableStateOf(10f) },
         chatScale = remember { mutableStateOf(1f) },
-        hudScale = remember { mutableStateOf(1f) },
+        sampMenuPosX = remember { mutableStateOf(0f) },
+        sampMenuPosY = remember { mutableStateOf(0f) },
+        sampMenuScale = remember { mutableStateOf(1f) },
+        voicePosX = remember { mutableStateOf(0f) },
+        voicePosY = remember { mutableStateOf(0f) },
+        voiceScale = remember { mutableStateOf(1f) },
+        passengerPosX = remember { mutableStateOf(0f) },
+        passengerPosY = remember { mutableStateOf(0f) },
+        passengerScale = remember { mutableStateOf(1f) },
         isFpsCounter = remember { mutableStateOf(true) },
         isPCMoney = remember { mutableStateOf(false) }
     )

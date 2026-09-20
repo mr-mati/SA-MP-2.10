@@ -2,13 +2,14 @@
 #include "../../game/game.h"
 #include "../../net/netgame.h"
 #include "../../main.h"
-
+#include "../../java/jniutil.h"
 
 #include <iomanip>
 
 extern UI* pUI;
 extern CGame* pGame;
 extern CNetGame* pNetGame;
+extern CJavaWrapper* pJavaWrapper;
 
 PlayerTabList::PlayerTabList()
 {
@@ -72,7 +73,32 @@ std::string int_to_hex(int val)
 void PlayerTabList::assemble()
 {
 	CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
+	if (!pPlayerPool) return;
 	CLocalPlayer* pLocalPlayer = pPlayerPool->GetLocalPlayer();
+
+	if (pJavaWrapper) {
+		pJavaWrapper->ClearTab();
+
+		if (pLocalPlayer) {
+			pJavaWrapper->SetTab(
+				pPlayerPool->GetLocalPlayerID(),
+				(char*)pPlayerPool->GetLocalPlayerName(),
+				pPlayerPool->GetLocalPlayerScore(),
+				pPlayerPool->GetLocalPlayerPing()
+			);
+		}
+
+		for (int i = 0; i < MAX_PLAYERS; i++) {
+			if (pPlayerPool->GetAt(i) && !pPlayerPool->IsPlayerNPC(i)) {
+				pJavaWrapper->SetTab(
+					i,
+					(char*)pPlayerPool->GetPlayerName(i),
+					pPlayerPool->GetPlayerScore(i),
+					pPlayerPool->GetPlayerPing(i)
+				);
+			}
+		}
+	}
 
 	std::stringstream ss;
 	ss << "Players: " << pPlayerPool->GetTotalPlayers();

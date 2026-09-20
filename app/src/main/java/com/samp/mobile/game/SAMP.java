@@ -17,6 +17,8 @@ import com.samp.mobile.launcher.util.SignatureChecker;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
+import com.samp.mobile.game.ui.compose.GameOverlayManager;
+
 @Obfuscate
 public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightProvider.HeightListener {
     private static final String TAG = "SAMP";
@@ -28,6 +30,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     private AttachEdit mAttachEdit;
     private LoadingScreen mLoadingScreen;
+    private GameOverlayManager mGameOverlayManager;
+
+    public GameOverlayManager getGameOverlayManager() {
+        return mGameOverlayManager;
+    }
 
     public native void sendDialogResponse(int i, int i2, int i3, byte[] str);
     public native void sendKeyPress(int keyId);
@@ -37,25 +44,64 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         return instance;
     }
 
+    public void addChatMessage(String nick, String message) {
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                long id = System.currentTimeMillis() + (long)(Math.random() * 10000);
+                mGameOverlayManager.addChatMessage(id, nick, message);
+            }
+        });
+    }
+
+    public void setNearVehicle(boolean near) {
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.setNearVehicle(near);
+            }
+        });
+    }
+
     private void showTab()
     {
-
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.isScoreboardVisible.setValue(true);
+            }
+        });
     }
 
     private void hideTab()
     {
-
-    }
-
-    private void setTab(int id, String name, int score, int ping)
-    {
-
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.isScoreboardVisible.setValue(false);
+            }
+        });
     }
 
     private void clearTab()
     {
-
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.playersList.setValue(new java.util.ArrayList<com.samp.mobile.game.ui.compose.PlayerScoreItem>());
+            }
+        });
     }
+
+    private void setTab(int id, String name, int score, int ping)
+    {
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                com.samp.mobile.game.ui.compose.PlayerScoreItem item = new com.samp.mobile.game.ui.compose.PlayerScoreItem(id, name, score, ping, false);
+                java.util.List<com.samp.mobile.game.ui.compose.PlayerScoreItem> currentList = mGameOverlayManager.playersList.getValue();
+                java.util.List<com.samp.mobile.game.ui.compose.PlayerScoreItem> newList = new java.util.ArrayList<>(currentList);
+                newList.add(item);
+                mGameOverlayManager.playersList.setValue(newList);
+            }
+        });
+    }
+
+
 
     private void showLoadingScreen()
     {
@@ -129,21 +175,18 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     private void showKeyboard()
     {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                Log.d("AXL", "showKeyboard()");
-                mKeyboard.ShowInputLayout();
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.isKeyboardVisible.setValue(true);
             }
         });
     }
 
     private void hideKeyboard()
     {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                mKeyboard.HideInputLayout();
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.isKeyboardVisible.setValue(false);
             }
         });
     }
@@ -171,6 +214,33 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     @Override
     public void onCreate(Bundle savedInstanceState) {
         Log.i(TAG, "**** onCreate");
+
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                getWindow().getAttributes().layoutInDisplayCutoutMode =
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            }
+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                getWindow().setDecorFitsSystemWindows(false);
+                android.view.WindowInsetsController controller = getWindow().getInsetsController();
+                if (controller != null) {
+                    controller.hide(android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.navigationBars());
+                    controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                }
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(
+                    android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                );
+            }
+            getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        } catch (Exception ignored) {}
 
         try {
             java.io.File gtaDir = new java.io.File("/storage/emulated/0/GTA/SAMP");
@@ -237,6 +307,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         mAttachEdit = new AttachEdit(this);
 
         mLoadingScreen = new LoadingScreen(this);
+
+        mGameOverlayManager = new GameOverlayManager(this);
 
         instance = this;
 

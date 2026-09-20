@@ -10,6 +10,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -17,17 +25,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.samp.mobile.R
 
 @Composable
 fun GlassHudButton(
     text: String,
+    imageVector: ImageVector? = null,
     iconResId: Int? = null,
     isPressed: Boolean = false,
     onClick: (() -> Unit)? = null,
@@ -38,7 +47,6 @@ fun GlassHudButton(
 ) {
     val scale by animateFloatAsState(targetValue = if (isPressed) 0.90f else 1.0f, label = "btnScale")
     
-    // Smooth uniform background for the button card
     val bg = backgroundColor ?: if (isPressed) Color(0x9010B981) else Color(0x401E293B)
     val border = borderColor ?: if (isPressed) Color(0xCC10B981) else Color(0x35FFFFFF)
 
@@ -60,30 +68,39 @@ fun GlassHudButton(
         shape = RoundedCornerShape(12.dp),
         backgroundColor = bg,
         borderColor = border,
-        elevation = 0.dp // Flatter and cleaner
+        elevation = 0.dp
     ) {
         Row(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            if (iconResId != null) {
+            if (imageVector != null) {
+                Icon(
+                    imageVector = imageVector,
+                    contentDescription = text,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+                if (text.isNotEmpty()) Spacer(modifier = Modifier.width(4.dp))
+            } else if (iconResId != null) {
                 Icon(
                     painter = painterResource(id = iconResId),
                     contentDescription = text,
                     tint = Color.White,
                     modifier = Modifier.size(18.dp)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                if (text.isNotEmpty()) Spacer(modifier = Modifier.width(4.dp))
             }
-            Text(
-                text = text,
-                color = Color.White,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.ExtraBold,
-                // Explicitly transparent background for text to avoid "white box" effect
-                modifier = Modifier.background(Color.Transparent) 
-            )
+            if (text.isNotEmpty()) {
+                Text(
+                    text = text,
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.background(Color.Transparent)
+                )
+            }
         }
     }
 }
@@ -95,6 +112,16 @@ fun GameOverlayControls(
     onVoicePressChanged: (Boolean) -> Unit,
     onPassengerClick: () -> Unit,
     onKeyPress: (Int) -> Unit,
+    // Individual Position & Scale States
+    sampMenuPosX: Float = 0f,
+    sampMenuPosY: Float = 0f,
+    sampMenuScale: Float = 1f,
+    voicePosX: Float = 0f,
+    voicePosY: Float = 0f,
+    voiceScale: Float = 1f,
+    passengerPosX: Float = 0f,
+    passengerPosY: Float = 0f,
+    passengerScale: Float = 1f,
     modifier: Modifier = Modifier
 ) {
     var isActionBarExpanded by remember { mutableStateOf(false) }
@@ -102,10 +129,12 @@ fun GameOverlayControls(
     Box(
         modifier = modifier.fillMaxSize()
     ) {
-        // Bottom Center SAMP Action Bar (One piece, clean design)
+        // Bottom Center SAMP Action Bar
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .offset(x = sampMenuPosX.dp, y = sampMenuPosY.dp)
+                .scale(sampMenuScale)
                 .padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -127,26 +156,20 @@ fun GameOverlayControls(
                         modifier = Modifier.padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        val row1 = listOf("TAB" to 0, "ESC" to 1, "ALT" to 2, "H" to 3, "F" to 4, "📷 CAM" to 10)
-                        val row2 = listOf("Y" to 5, "N" to 6, "G" to 7, "2" to 8, "⚙ SET" to 9)
-
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row1.forEach { (label, keyId) ->
-                                GlassHudButton(
-                                    text = label,
-                                    onClick = { onKeyPress(keyId) },
-                                    modifier = Modifier.size(width = 58.dp, height = 42.dp)
-                                )
-                            }
+                            GlassHudButton(text = "TAB", onClick = { onKeyPress(0) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "ESC", onClick = { onKeyPress(1) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "ALT", onClick = { onKeyPress(2) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "H", onClick = { onKeyPress(3) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "F", onClick = { onKeyPress(4) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "CAM", imageVector = AppIcons.Camera, onClick = { onKeyPress(10) }, modifier = Modifier.size(width = 68.dp, height = 42.dp))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row2.forEach { (label, keyId) ->
-                                GlassHudButton(
-                                    text = label,
-                                    onClick = { onKeyPress(keyId) },
-                                    modifier = Modifier.size(width = 58.dp, height = 42.dp)
-                                )
-                            }
+                            GlassHudButton(text = "Y", onClick = { onKeyPress(5) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "N", onClick = { onKeyPress(6) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "G", onClick = { onKeyPress(7) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "2", onClick = { onKeyPress(8) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                            GlassHudButton(text = "SET", imageVector = AppIcons.Settings, onClick = { onKeyPress(9) }, modifier = Modifier.size(width = 68.dp, height = 42.dp))
                         }
                     }
                 }
@@ -154,7 +177,7 @@ fun GameOverlayControls(
 
             GlassHudButton(
                 text = if (isActionBarExpanded) "CLOSE MENU" else "SAMP MENU",
-                iconResId = if (isActionBarExpanded) null else R.drawable.ic_launcher_foreground,
+                imageVector = if (isActionBarExpanded) AppIcons.Close else AppIcons.Menu,
                 onClick = { 
                     isActionBarExpanded = !isActionBarExpanded 
                     if (isActionBarExpanded) onKeyPress(-1) 
@@ -168,30 +191,34 @@ fun GameOverlayControls(
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
+                .offset(x = voicePosX.dp, y = voicePosY.dp)
+                .scale(voiceScale)
                 .padding(end = 20.dp)
         ) {
             GlassHudButton(
                 text = if (isVoiceActive) "REC..." else "VOICE",
-                iconResId = null,
+                imageVector = if (isVoiceActive) AppIcons.Mic else AppIcons.MicOff,
                 isPressed = isVoiceActive,
                 onPressChanged = onVoicePressChanged,
-                modifier = Modifier.size(width = 100.dp, height = 56.dp)
+                modifier = Modifier.size(width = 110.dp, height = 56.dp)
             )
         }
 
-        // Passenger Enter Button
+        // Passenger Enter Button (Only displayed when near vehicle!)
         if (isNearVehicle) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 160.dp, start = 300.dp) // Adjusted for more professional HUD look
+                    .offset(x = passengerPosX.dp, y = passengerPosY.dp)
+                    .scale(passengerScale)
+                    .padding(bottom = 160.dp, start = 300.dp)
             ) {
                 GlassHudButton(
                     text = "PASSENGER",
-                    iconResId = null,
+                    imageVector = AppIcons.Car,
                     onClick = onPassengerClick,
-                    modifier = Modifier.size(width = 135.dp, height = 50.dp),
-                    backgroundColor = Color(0xB3D97706), // Vivid Orange
+                    modifier = Modifier.size(width = 145.dp, height = 50.dp),
+                    backgroundColor = Color(0xB3D97706),
                     borderColor = Color(0x80FFFFFF)
                 )
             }

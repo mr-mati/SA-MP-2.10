@@ -62,6 +62,8 @@ void Chat::addMessage(const std::string& message, const ImColor& color)
 	MessageItem* item = new MessageItem(message, color);
 	this->addItem(item);
 	/*if(!active())*/ this->setScrollY(1.0f);
+
+	if (pJavaWrapper) pJavaWrapper->AddChatMessage(nullptr, Encoding::cp2utf(message).c_str());
 }
 
 void Chat::addPlayerMessage(const std::string& message, const std::string& nick, const ImColor& nick_color)
@@ -74,11 +76,14 @@ void Chat::addPlayerMessage(const std::string& message, const std::string& nick,
 	PlayerMessageItem* item = new PlayerMessageItem(message, nick, nick_color);
 	this->addItem(item);
 	/*if(!active())*/ this->setScrollY(1.0f);
+
+	if (pJavaWrapper) pJavaWrapper->AddChatMessage(nick.c_str(), Encoding::cp2utf(message).c_str());
 }
 
 void Chat::draw(ImGuiRenderer* renderer)
 {
-	ListBox::draw(renderer);
+	// Old C++ ImGui Chat is replaced by Glassmorphism Compose Chat
+	return;
 }
 
 void Chat::activateEvent(bool active)

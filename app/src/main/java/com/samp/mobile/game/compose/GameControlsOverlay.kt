@@ -31,11 +31,19 @@ fun GameControlsContent(
     dialogRightBtn: MutableState<String>,
     dialogShowInput: MutableState<Boolean>,
     
-    // Settings States
+    // Settings States (Individual Element Positioning & Scale)
     chatPosX: MutableState<Float>,
     chatPosY: MutableState<Float>,
     chatScale: MutableState<Float>,
-    hudScale: MutableState<Float>,
+    sampMenuPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    sampMenuPosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    sampMenuScale: MutableState<Float> = remember { mutableStateOf(1f) },
+    voicePosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    voicePosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    voiceScale: MutableState<Float> = remember { mutableStateOf(1f) },
+    passengerPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    passengerPosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    passengerScale: MutableState<Float> = remember { mutableStateOf(1f) },
     isFpsCounter: MutableState<Boolean>,
     isPCMoney: MutableState<Boolean>,
 
@@ -56,7 +64,7 @@ fun GameControlsContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .imePadding() // Moves everything up when keyboard is shown
+            .windowInsetsPadding(WindowInsets.ime)
     ) {
         
         // 1. Chat Box - Positioned at Top Left
@@ -89,14 +97,23 @@ fun GameControlsContent(
                     else -> onKeyPress(keyId)
                 }
             },
-            modifier = Modifier.scale(hudScale.value)
+            sampMenuPosX = sampMenuPosX.value,
+            sampMenuPosY = sampMenuPosY.value,
+            sampMenuScale = sampMenuScale.value,
+            voicePosX = voicePosX.value,
+            voicePosY = voicePosY.value,
+            voiceScale = voiceScale.value,
+            passengerPosX = passengerPosX.value,
+            passengerPosY = passengerPosY.value,
+            passengerScale = passengerScale.value
         )
 
-        // 3. Keyboard Input - Bottom Center
+        // 3. Keyboard Input - Bottom Center (Sticks to Soft Keyboard)
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.ime)
         ) {
             AnimatedVisibility(
                 visible = isKeyboardVisible.value,
@@ -125,14 +142,22 @@ fun GameControlsContent(
             onClose = { isScoreboardVisible.value = false }
         )
 
-        // 5. Settings Screen
+        // 5. Settings Screen with Individual Element Control
         GlassmorphismSettingsScreen(
             isVisible = isSettingsVisible.value,
             onClose = { isSettingsVisible.value = false },
             chatPosX = chatPosX,
             chatPosY = chatPosY,
             chatScale = chatScale,
-            hudScale = hudScale,
+            sampMenuPosX = sampMenuPosX,
+            sampMenuPosY = sampMenuPosY,
+            sampMenuScale = sampMenuScale,
+            voicePosX = voicePosX,
+            voicePosY = voicePosY,
+            voiceScale = voiceScale,
+            passengerPosX = passengerPosX,
+            passengerPosY = passengerPosY,
+            passengerScale = passengerScale,
             isFpsCounter = isFpsCounter,
             isPCMoney = isPCMoney
         )

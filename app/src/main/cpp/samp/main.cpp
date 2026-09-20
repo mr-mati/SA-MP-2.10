@@ -340,10 +340,20 @@ extern "C" {
 					static bool isFirstPerson = false;
 					isFirstPerson = !isFirstPerson;
 					CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
-					if (isFirstPerson) {
-						TheCamera.m_aCams[TheCamera.m_nActiveCam].m_nMode = static_cast<eCamMode>(53); // First Person
-					} else {
-						TheCamera.m_aCams[TheCamera.m_nActiveCam].m_nMode = static_cast<eCamMode>(4);  // Third Person
+
+					CPlayerPed* pLocalPed = pGame ? pGame->FindPlayerPed() : nullptr;
+					if (pLocalPed && pLocalPed->m_pPed) {
+						CVector headPos;
+						pLocalPed->GetBonePosition(8, &headPos);
+						CVector camPos = TheCamera.GetPosition();
+
+						if (isFirstPerson) {
+							ScriptCommand(&set_camera_pos_time_smooth, camPos.x, camPos.y, camPos.z, headPos.x, headPos.y, headPos.z, 350, 2);
+							TheCamera.m_aCams[TheCamera.m_nActiveCam].m_nMode = static_cast<eCamMode>(53);
+						} else {
+							TheCamera.m_aCams[TheCamera.m_nActiveCam].m_nMode = static_cast<eCamMode>(4);
+							CCamera::SetBehindPlayer();
+						}
 					}
 				}
 				break;
@@ -370,6 +380,33 @@ void MainLoop()
 
 	if (pNetGame) {
 		pNetGame->Process();
+
+		if (pGame && pGame->FindPlayerPed() && pJavaWrapper) {
+			CPlayerPed* pLocalPed = pGame->FindPlayerPed();
+			bool isNearVeh = false;
+			if (pLocalPed && !pLocalPed->IsInVehicle()) {
+				CVehiclePool* pVehPool = pNetGame->GetVehiclePool();
+				if (pVehPool) {
+					VEHICLEID nearestId = pVehPool->FindNearestToLocalPlayerPed();
+					if (nearestId != INVALID_VEHICLE_ID) {
+						CVehicle* pVeh = pVehPool->GetAt(nearestId);
+						if (pVeh && pVeh->m_pVehicle && pLocalPed->m_pPed) {
+							float dist = pLocalPed->m_pPed->GetDistanceFromPoint(
+								pVeh->m_pVehicle->GetPosition().x,
+								pVeh->m_pVehicle->GetPosition().y,
+								pVeh->m_pVehicle->GetPosition().z
+							);
+							if (dist < 4.5f) isNearVeh = true;
+						}
+					}
+				}
+			}
+			static bool s_lastNearState = false;
+			if (s_lastNearState != isNearVeh) {
+				s_lastNearState = isNearVeh;
+				pJavaWrapper->SetNearVehicle(isNearVeh);
+			}
+		}
 	}
 
 	if (pAudioStream) {

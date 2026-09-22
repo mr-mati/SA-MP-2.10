@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
@@ -216,7 +216,7 @@
 						app:layout_constraintStart_toStartOf="parent"
 						app:layout_constraintTop_toBottomOf="@+id/dialog_tablist_row">
 
-						<com.samp.mobile.launcher.util.CustomRecyclerView
+						<xyz.mr_mati.MegaCity.launcher.util.CustomRecyclerView
 							android:id="@+id/dialog_list_recycler"
 							android:layout_width="0dp"
 							android:layout_height="0dp"

@@ -6,6 +6,7 @@
 -keep class com.wardrumstudios.utils.* { *; }
 
 -keep class com.samp.mobile.game.* { *; }
+-keep class xyz.mr_mati.MegaCity.game.* { *; }
 
 -dontwarn javax.servlet.**
 -dontwarn org.conscrypt.**

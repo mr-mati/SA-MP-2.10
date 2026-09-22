@@ -53,7 +53,7 @@ import android.widget.FrameLayout;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.joom.paranoid.Obfuscate;
-import com.samp.mobile.R;
+import xyz.mr_mati.MegaCity.R;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -1217,3 +1217,4 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         }
     }
 }
+

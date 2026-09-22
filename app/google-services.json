@@ -9,7 +9,26 @@
       "client_info": {
         "mobilesdk_app_id": "1:384675259373:android:f3f8e21ddafb7bf16a3de4",
         "android_client_info": {
-          "package_name": "com.samp.mobile"
+          "package_name": "xyz.mr-mati.MegaCity"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC64iePRG-COuNFYXgrCbWUs6UR8wpgkJs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384675259373:android:f3f8e21ddafb7bf16a3de4",
+        "android_client_info": {
+          "package_name": "xyz.mr_mati.MegaCity"
         }
       },
       "oauth_client": [],
@@ -29,6 +48,25 @@
         "mobilesdk_app_id": "1:384675259373:android:f3f8e21ddafb7bf16a3de4",
         "android_client_info": {
           "package_name": "xyz.mrmati.MegaCity"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC64iePRG-COuNFYXgrCbWUs6UR8wpgkJs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384675259373:android:f3f8e21ddafb7bf16a3de4",
+        "android_client_info": {
+          "package_name": "com.samp.mobile"
         }
       },
       "oauth_client": [],

@@ -264,25 +264,39 @@ void DoInitStuff()
 }
 
 extern "C" {
-	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
 	{
 		pJavaWrapper = new CJavaWrapper(pEnv, thiz);
-
 	}
-	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_onInputEnd(JNIEnv *pEnv, jobject thiz, jbyteArray str)
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_initializeSAMP(pEnv, thiz);
+	}
+
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_onInputEnd(JNIEnv *pEnv, jobject thiz, jbyteArray str)
 	{
 		if(pUI)
 		{
 			pUI->keyboard()->sendForGB(pEnv, thiz, str);
 		}
 	}
-	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_reloadSettings(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_onInputEnd(JNIEnv *pEnv, jobject thiz, jbyteArray str)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_onInputEnd(pEnv, thiz, str);
+	}
+
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_reloadSettings(JNIEnv *pEnv, jobject thiz)
 	{
 		if (pSettings) {
 			pSettings->Reload();
 		}
 	}
-	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_reloadSettings(JNIEnv *pEnv, jobject thiz)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_reloadSettings(pEnv, thiz);
+	}
+
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
 	{
 		if(pSettings)
 		{
@@ -290,7 +304,12 @@ extern "C" {
 				pJavaWrapper->HideKeyboard();
 		}
 	}
-	JNIEXPORT void JNICALL Java_com_samp_mobile_game_ui_dialog_DialogManager_sendDialogResponse(JNIEnv* pEnv, jobject thiz, jint i3, jint i, jint i2, jbyteArray str)
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_onEventBackPressed(pEnv, thiz);
+	}
+
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_ui_dialog_DialogManager_sendDialogResponse(JNIEnv* pEnv, jobject thiz, jint i3, jint i, jint i2, jbyteArray str)
 	{
 		jboolean isCopy = true;
 
@@ -301,15 +320,18 @@ extern "C" {
 		
 		if(pNetGame) {
 			pNetGame->SendDialogResponse(i, i3, i2, (char*)szStr.c_str());
-			//pGame->FindPlayerPed()->TogglePlayerControllableWithoutLock(true);
 		}
 
 		pEnv->ReleaseByteArrayElements(str, pMsg, JNI_ABORT);
 	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_ui_dialog_DialogManager_sendDialogResponse(JNIEnv* pEnv, jobject thiz, jint i3, jint i, jint i2, jbyteArray str)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_ui_dialog_DialogManager_sendDialogResponse(pEnv, thiz, i3, i, i2, str);
+	}
 
 	extern bool bNeedEnterVehicle;
 
-	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_sendKeyPress(JNIEnv *pEnv, jobject thiz, jint keyId)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_sendKeyPress(JNIEnv *pEnv, jobject thiz, jint keyId)
 	{
 		switch (keyId) {
 			case 0: // TAB
@@ -341,7 +363,7 @@ extern "C" {
 			case 8: // 2
 				LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true;
 				break;
-			case 10: // Camera Toggle (Cycles Close -> Medium -> Far -> First Person)
+			case 10: // Camera Toggle
 				{
 					CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
 					if (pGame && pGame->FindPlayerPed()) {
@@ -357,10 +379,18 @@ extern "C" {
 				break;
 		}
 	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_sendKeyPress(JNIEnv *pEnv, jobject thiz, jint keyId)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_sendKeyPress(pEnv, thiz, keyId);
+	}
 
-	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_sendPassengerEnter(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_sendPassengerEnter(JNIEnv *pEnv, jobject thiz)
 	{
 		bNeedEnterVehicle = true;
+	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_sendPassengerEnter(JNIEnv *pEnv, jobject thiz)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_sendPassengerEnter(pEnv, thiz);
 	}
 }
 

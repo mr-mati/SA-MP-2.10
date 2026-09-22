@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.samp.mobile"
+    namespace = "xyz.mr_mati.MegaCity"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.samp.mobile"
+        applicationId = "xyz.mr_mati.MegaCity"
         minSdk = 24
         targetSdk = 35
         versionCode = 105

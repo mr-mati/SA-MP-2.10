@@ -24,8 +24,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import xyz.mr_mati.MegaCity.R;
 import xyz.mr_mati.MegaCity.launcher.MainActivity;
 import xyz.mr_mati.MegaCity.launcher.config.Config;
-import xyz.mr_mati.MegaCity.launcher.fragments.ServerPagesItemFragment;
-import xyz.mr_mati.MegaCity.launcher.fragments.ServersFragment;
 
 import java.io.BufferedReader;
 import java.io.File;

@@ -1,0 +1,281 @@
+package xyz.mr_mati.MegaCity.launcher
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.*
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
+import org.ini4j.Wini
+import xyz.mr_mati.MegaCity.game.SAMP
+import xyz.mr_mati.MegaCity.launcher.config.Config
+import xyz.mr_mati.MegaCity.launcher.ui.downloadScreen.DownloadScreen
+import xyz.mr_mati.MegaCity.launcher.ui.downloadScreen.DownloadViewModel
+import xyz.mr_mati.MegaCity.launcher.ui.launcherScreen.MainLauncherScreen
+import xyz.mr_mati.MegaCity.launcher.ui.settingsScreen.SettingsScreen
+import xyz.mr_mati.MegaCity.launcher.ui.settingsScreen.SettingsUiEvent
+import xyz.mr_mati.MegaCity.launcher.ui.settingsScreen.SettingsViewModel
+import xyz.mr_mati.MegaCity.launcher.ui.supportScreen.SupportScreen
+import xyz.mr_mati.MegaCity.launcher.ui.theme.LauncherTheme
+import xyz.mr_mati.MegaCity.launcher.util.ConfigValidator
+import xyz.mr_mati.MegaCity.launcher.util.SAMPServerInfo
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var settingsViewModel: SettingsViewModel
+    private lateinit var downloadViewModel: DownloadViewModel
+
+    private var isPermissionsGrantedState by mutableStateOf(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Enable edge-to-edge support for transparent status and navigation bars
+        enableEdgeToEdge()
+
+        Config.currentContext = this
+        try {
+            ConfigValidator.validateConfigFiles(this)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        try {
+            val updateFile = File(getExternalFilesDir(null), "download/update.apk")
+            if (updateFile.exists()) {
+                updateFile.delete()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        settingsViewModel = SettingsViewModel(applicationContext)
+        downloadViewModel = DownloadViewModel(applicationContext)
+
+        isPermissionsGrantedState = checkLauncherPermissionsGranted()
+
+        setContent {
+            LauncherTheme {
+                var currentScreen by remember { mutableIntStateOf(0) } // 0=Home, 1=Settings, 2=Downloads, 3=Support
+                var isOnlineState by remember { mutableStateOf(true) }
+
+                val settingsState = settingsViewModel.uiState
+                val downloadState = downloadViewModel.uiState
+
+                // Periodically check active internet connection and Google server reachability
+                LaunchedEffect(Unit) {
+                    while (isActive) {
+                        isOnlineState = checkInternetAndGoogleConnection(applicationContext)
+                        delay(5000)
+                    }
+                }
+
+                when (currentScreen) {
+                    0 -> MainLauncherScreen(
+                        nickname = settingsState.nickname,
+                        onNicknameChange = { newNick ->
+                            settingsViewModel.onEvent(SettingsUiEvent.ChangeNickname(newNick))
+                        },
+                        onPlayClicked = {
+                            startGame()
+                        },
+                        onNavigateToSettings = { currentScreen = 1 },
+                        onNavigateToDownloads = {
+                            downloadViewModel.checkGameDataPresence()
+                            currentScreen = 2
+                        },
+                        onNavigateToSupport = { currentScreen = 3 },
+                        onRequestPermissions = { requestLauncherPermissions() },
+                        isPermissionsGranted = isPermissionsGrantedState,
+                        isOnline = isOnlineState
+                    )
+
+                    1 -> SettingsScreen(
+                        state = settingsState,
+                        onEvent = { event -> settingsViewModel.onEvent(event) },
+                        onBack = { currentScreen = 0 }
+                    )
+
+                    2 -> DownloadScreen(
+                        state = downloadState,
+                        onCheckUpdateClicked = { downloadViewModel.checkForLauncherUpdates() },
+                        onStartDataDownloadClicked = { downloadViewModel.startDownloadGameData() },
+                        onCancelDownloadClicked = { downloadViewModel.cancelDownload() },
+                        onBack = { currentScreen = 0 }
+                    )
+
+                    3 -> SupportScreen()
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        isPermissionsGrantedState = checkLauncherPermissionsGranted()
+    }
+
+    private suspend fun checkInternetAndGoogleConnection(context: Context): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            if (cm != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    val activeNetwork = cm.activeNetwork ?: return@withContext false
+                    val capabilities = cm.getNetworkCapabilities(activeNetwork) ?: return@withContext false
+                    if (!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                        return@withContext false
+                    }
+                } else {
+                    @Suppress("DEPRECATION")
+                    val activeNetworkInfo = cm.activeNetworkInfo
+                    @Suppress("DEPRECATION")
+                    if (activeNetworkInfo == null || !activeNetworkInfo.isConnected) {
+                        return@withContext false
+                    }
+                }
+            } else {
+                return@withContext false
+            }
+
+            // Active HTTP GET request to Google's 204 endpoint to verify real internet access
+            val url = URL("https://clients3.google.com/generate_204")
+            val connection = url.openConnection() as HttpURLConnection
+            connection.connectTimeout = 2500
+            connection.readTimeout = 2500
+            connection.useCaches = false
+            connection.connect()
+            val responseCode = connection.responseCode
+            connection.disconnect()
+            return@withContext (responseCode == 204 || responseCode == 200)
+        } catch (e: Exception) {
+            return@withContext false
+        }
+    }
+
+    private fun checkLauncherPermissionsGranted(): Boolean {
+        val audio = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val storage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        }
+        return audio && storage
+    }
+
+    private fun requestLauncherPermissions() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (!Environment.isExternalStorageManager()) {
+                    try {
+                        val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+                        intent.data = Uri.parse("package:$packageName")
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                        startActivity(intent)
+                    }
+                }
+            }
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(
+                    Manifest.permission.RECORD_AUDIO,
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                ),
+                1001
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        isPermissionsGrantedState = checkLauncherPermissionsGranted()
+    }
+
+    private fun startGame() {
+        try {
+            val nick = settingsViewModel.uiState.nickname
+            val targetFiles = listOfNotNull(
+                File("/storage/emulated/0/Android/data/$packageName/files/SAMP/settings.ini"),
+                File("/storage/emulated/0/GTA/SAMP/settings.ini"),
+                File("/storage/emulated/0/SAMP/settings.ini"),
+                getExternalFilesDir(null)?.let { File(it, "SAMP/settings.ini") }
+            )
+
+            for (file in targetFiles) {
+                try {
+                    file.parentFile?.let {
+                        if (!it.exists()) it.mkdirs()
+                    }
+                    if (!file.exists()) {
+                        file.createNewFile()
+                    }
+                    val wini = Wini(file)
+                    wini.put("client", "version", "0.8.2.1")
+                    if (nick.isNotBlank()) {
+                        wini.put("client", "name", nick)
+                    }
+                    wini.store()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+
+            val sampIntent = Intent(this, SAMP::class.java)
+            startActivity(sampIntent)
+            finish()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "خطا در اجرای بازی: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    companion object {
+        @JvmField
+        var mServersList: ArrayList<SAMPServerInfo> = ArrayList()
+
+        @JvmField
+        var mFavoriteServersList: ArrayList<SAMPServerInfo> = ArrayList()
+
+        @JvmStatic
+        fun hideKeyboard(activity: Activity?) {
+            if (activity == null) return
+            val inputManager = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            val currentFocusedView = activity.currentFocus
+            if (currentFocusedView != null) {
+                inputManager?.hideSoftInputFromWindow(currentFocusedView.windowToken, InputMethodManager.HIDE_NOT_ALWAYS)
+            }
+        }
+    }
+
+    fun getServerList(): ArrayList<SAMPServerInfo> = mServersList
+
+    fun getFavoriteServerList(): ArrayList<SAMPServerInfo> = mFavoriteServersList
+
+    fun refreshFavoriteServers() {}
+}

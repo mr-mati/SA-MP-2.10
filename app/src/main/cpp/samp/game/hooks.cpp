@@ -1331,6 +1331,8 @@ static void DetectAndSetValidStorageRoot()
     if (!g_pszStorage) return;
 
     const char* candidates[] = {
+        "/storage/emulated/0/Android/data/xyz.mr-mati.MegaCity/files/",
+        "/storage/emulated/0/Android/data/xyz.mr-mati.MegaCity/",
         "/storage/emulated/0/Android/data/com.samp.mobile/files/",
         "/storage/emulated/0/Android/data/com.samp.mobile/",
         "/storage/emulated/0/GTA/",
@@ -1396,6 +1398,8 @@ static FILE* try_fopen_fallbacks(const char* primaryPath, const char* relativePa
 
     const char* rootCandidates[] = {
         g_pszStorage,
+        "/storage/emulated/0/Android/data/xyz.mr-mati.MegaCity/files/",
+        "/storage/emulated/0/Android/data/xyz.mr-mati.MegaCity/",
         "/storage/emulated/0/Android/data/com.samp.mobile/files/",
         "/storage/emulated/0/Android/data/com.samp.mobile/",
         "/storage/emulated/0/GTA/",

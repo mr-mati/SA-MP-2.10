@@ -82,7 +82,7 @@ public class SplashActivity extends AppCompatActivity {
         else {
             Config.currentContext = this;
 
-            prefs = getSharedPreferences("com.samp.mobile", MODE_PRIVATE);
+            prefs = getSharedPreferences(getPackageName(), MODE_PRIVATE);
 
             builder = new AlertDialog.Builder(this);
 

@@ -341,12 +341,15 @@ extern "C" {
 			case 8: // 2
 				LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true;
 				break;
-			case 10: // Camera Toggle (First Person <-> Third Person)
+			case 10: // Camera Toggle (Cycles Close -> Medium -> Far -> First Person)
 				{
-					static bool isFirstPerson = false;
-					isFirstPerson = !isFirstPerson;
+					CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
 					if (pGame && pGame->FindPlayerPed()) {
-						pGame->FindPlayerPed()->SetCameraMode(isFirstPerson ? 53 : 4);
+						if (pGame->FindPlayerPed()->IsInVehicle()) {
+							TheCamera.m_nCarZoom = (TheCamera.m_nCarZoom + 1) % 4;
+						} else {
+							TheCamera.m_nPedZoom = (TheCamera.m_nPedZoom + 1) % 4;
+						}
 					}
 				}
 				break;

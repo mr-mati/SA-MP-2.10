@@ -63,12 +63,7 @@ fun GlassmorphismDialog(
     val needsInput = (dialogStyle == 1 || dialogStyle == 3 || showInput)
     val isRtlInput = remember(inputValue) { isRtlText(inputValue) }
 
-    LaunchedEffect(isVisible, dialogStyle, showInput) {
-        if (isVisible && needsInput) {
-            focusRequester.requestFocus()
-            keyboardController?.show()
-        }
-    }
+    // Do not auto-show keyboard on dialog open; keyboard opens only when user clicks the input field
 
     AnimatedVisibility(
         visible = isVisible,
@@ -79,7 +74,7 @@ fun GlassmorphismDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0x88000000))
-                .clickable { onDismiss() },
+                .clickable(enabled = false) {},
             contentAlignment = Alignment.Center
         ) {
             GlassCard(

@@ -144,7 +144,7 @@ public class FavouriteServerInformationFragment extends Dialog {
 
                 if(new SharedPreferenceCore().getBoolean(getContext(), "MLOADER"))
                 {
-                    String data = Environment.getExternalStorageDirectory() + "/Android/media/com.samp.mobile";
+                    String data = Environment.getExternalStorageDirectory() + "/Android/media/" + getContext().getPackageName();
                     File file4 = new File(data + "/monetloader/compat/profile.json");
                     Log.d("AXL", data + "/monetloader/compat/profile.json");
                     if(file4.isDirectory() || !file4.exists())

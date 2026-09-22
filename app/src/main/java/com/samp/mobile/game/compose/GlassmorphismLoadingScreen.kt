@@ -1,10 +1,13 @@
 package com.samp.mobile.game.ui.compose
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -13,265 +16,141 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.samp.mobile.R
-import kotlinx.coroutines.delay
 
 @Composable
 fun LoadingScreen(
     progress: Float, // 0.0 to 1.0
     modifier: Modifier = Modifier,
-    statusText: String = "در حال بارگذاری دیتای بازی...",
-    serverName: String = "MEGA CITY ROLEPLAY",
+    statusText: String = "L O A D I N G . . .",
+    serverName: String = "MEGACITY SA-MP",
     subStatusText: String? = null
 ) {
-    val percentageInt = (progress.coerceIn(0f, 1f) * 100).toInt()
+    // Smooth progress animation from 0% upwards
+    val simulatedProgress = remember { Animatable(0.01f) }
 
-    // Rotating Game Tips
-    val tips = remember {
-        listOf(
-            "💡 نکته: برای خرید وسایل نقلیه و خانه به شعبه اصلی بانک مگا سیتی سر بزنید.",
-            "💡 نکته: قوانین سرور و چت را همیشه رعایت کنید تا تجربه بهتری داشته باشید.",
-            "💡 نکته: جهت دیدن لیست بازیکنان آنلاین و پینگ، دکمه TAB را فشار دهید.",
-            "💡 نکته: برای ارتباط با تیم پشتیبانی سرور از دستور /report استفاده کنید.",
-            "💡 نکته: تنظیمات گرافیک و FPS بازی در منوی تنظیمات لانچر قابل تغییر است."
-        )
-    }
-    var currentTipIndex by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(5000)
-            currentTipIndex = (currentTipIndex + 1) % tips.size
+    LaunchedEffect(progress) {
+        if (progress > 0f) {
+            simulatedProgress.animateTo(
+                targetValue = progress.coerceIn(0f, 1f),
+                animationSpec = tween(durationMillis = 400, easing = LinearEasing)
+            )
+        } else {
+            // Smoothly progress from 1% up to 95% over time
+            simulatedProgress.snapTo(0.01f)
+            simulatedProgress.animateTo(
+                targetValue = 0.95f,
+                animationSpec = tween(durationMillis = 5000, easing = FastOutSlowInEasing)
+            )
         }
     }
 
+    val currentProgress = simulatedProgress.value.coerceIn(0.01f, 1f)
+
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF060913),
-                        Color(0xFF0F172A),
-                        Color(0xFF0A0F1D)
+        modifier = modifier.fillMaxSize()
+    ) {
+        // Background Image (Dark Green City Artwork - Image 1)
+        Image(
+            painter = painterResource(id = R.drawable.bg_loading),
+            contentDescription = "Loading Background",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Dark overlay gradient for crisp text contrast
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0x33000000),
+                            Color(0x55000000),
+                            Color(0x88000000)
+                        )
                     )
                 )
-            )
-    ) {
-        // Main Content Container (Landscape Horizontal Layout)
+        )
+
+        // Center Content - "MEGA CITY", "SAMP MOBILE ROLEPLAY", "L O A D I N G . . .", Progress Bar
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            // Top Bar: Server Name Badge & Server Status Info
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Server Badge
-                GlassCard(
-                    shape = RoundedCornerShape(12.dp),
-                    backgroundColor = Color(0x33000000),
-                    borderColor = Color(0x4006B6D4),
-                    elevation = 4.dp,
-                    modifier = Modifier.padding(2.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF10B981))
-                        )
-                        Text(
-                            text = serverName,
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-                    }
-                }
+            // Main Title
+            Text(
+                text = "MEGA CITY",
+                color = Color.White,
+                fontSize = 38.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 4.sp,
+                textAlign = TextAlign.Center
+            )
 
-                // Status info pill
-                GlassCard(
-                    shape = RoundedCornerShape(12.dp),
-                    backgroundColor = Color(0x33000000),
-                    borderColor = Color(0x30FFFFFF),
-                    elevation = 4.dp
-                ) {
-                    Text(
-                        text = "SAMP Mobile v2.10 x64 | 54.37.206.216:7777",
-                        color = Color.White.copy(alpha = 0.7f),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            }
+            Spacer(modifier = Modifier.height(2.dp))
 
-            // Center Area: Logo + Server Branding & Rotating Game Tip
-            Row(
+            // Subtitle
+            Text(
+                text = "SAMP MOBILE ROLEPLAY",
+                color = Color(0xFF00E676), // Vibrant Neon Green
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.5.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            // Loading Status Text
+            Text(
+                text = subStatusText ?: if (statusText.isNotBlank()) statusText else "L O A D I N G . . .",
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 3.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Custom Progress Bar Capsule
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .width(280.dp)
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(Color(0x50000000))
+                    .border(
+                        width = 1.dp,
+                        color = Color(0x30FFFFFF),
+                        shape = RoundedCornerShape(5.dp)
+                    )
             ) {
-                // Left Side: Glowing Logo & Title
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(110.dp)
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.mipmap.ic_launcher_foreground),
-                            contentDescription = "Logo",
-                            modifier = Modifier.size(100.dp)
-                        )
-                    }
-
-                    Column(
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "MEGA CITY",
-                            color = Color.White,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 2.sp
-                        )
-                        Text(
-                            text = "OFFICIAL ROLEPLAY CLIENT",
-                            color = Color(0xFF06B6D4),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.5.sp
-                        )
-                    }
-                }
-
-                // Right Side: Tips Card
-                GlassCard(
-                    shape = RoundedCornerShape(16.dp),
-                    backgroundColor = Color(0x22000000),
-                    borderColor = Color(0x25FFFFFF),
-                    elevation = 6.dp,
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = tips[currentTipIndex],
-                            color = Color(0xFFE2E8F0),
-                            fontSize = 12.sp,
-                            lineHeight = 18.sp,
-                            fontWeight = FontWeight.Normal,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
-            // Bottom Area: Progress Card with Percentage
-            GlassCard(
-                shape = RoundedCornerShape(16.dp),
-                backgroundColor = Color(0x440B132B),
-                borderColor = Color(0x3506B6D4),
-                elevation = 10.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                ) {
-                    // Header inside progress card: Status text & Percentage Counter
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = subStatusText ?: statusText,
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Text(
-                            text = "$percentageInt%",
-                            color = Color(0xFF38BDF8),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 0.5.sp
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Progress Bar Container
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(14.dp)
-                            .clip(RoundedCornerShape(7.dp))
-                            .background(Color(0x66000000))
-                            .border(
-                                width = 1.dp,
-                                brush = Brush.horizontalGradient(
-                                    colors = listOf(Color(0x30FFFFFF), Color(0x10FFFFFF))
-                                ),
-                                shape = RoundedCornerShape(7.dp)
+                        .fillMaxWidth(currentProgress)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color(0xFF00F2FE),
+                                    Color(0xFF00E676),
+                                    Color(0xFF10B981)
+                                )
                             )
-                    ) {
-                        if (progress > 0f) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(progress.coerceIn(0f, 1f))
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(7.dp))
-                                    .background(
-                                        brush = Brush.horizontalGradient(
-                                            colors = listOf(
-                                                Color(0xFF00F2FE),
-                                                Color(0xFF4FACFE),
-                                                Color(0xFF10B981)
-                                            )
-                                        )
-                                    )
-                            )
-                        }
-                    }
-                }
+                        )
+                )
             }
         }
     }
@@ -281,8 +160,8 @@ fun LoadingScreen(
 fun GlassmorphismLoadingScreen(
     progress: Float,
     modifier: Modifier = Modifier,
-    statusText: String = "در حال بارگذاری دیتای بازی...",
-    serverName: String = "MEGA CITY ROLEPLAY",
+    statusText: String = "L O A D I N G . . .",
+    serverName: String = "MEGACITY SA-MP",
     subStatusText: String? = null
 ) {
     LoadingScreen(

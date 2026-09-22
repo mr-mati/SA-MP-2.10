@@ -191,21 +191,14 @@ void Keyboard::sendForGB(JNIEnv *pEnv, jobject thiz, jbyteArray str)
 	std::string input((char*)elements, length);
 	pEnv->ReleaseByteArrayElements(str, elements, JNI_ABORT);
 
-	if (m_caller)
+	if (pNetGame && !input.empty())
 	{
-		m_caller->keyboardEvent(input);
+		if (input[0] == '/') {
+			pNetGame->SendChatCommand(input.c_str());
+		} else {
+			pNetGame->SendChatMessage(input.c_str());
+		}
 	}
-	else if (pUI && pUI->chat())
-	{
-		pUI->chat()->keyboardEvent(input);
-	}
-	else if (pNetGame && !input.empty())
-	{
-		if (input[0] == '/') pNetGame->SendChatCommand(input.c_str());
-		else pNetGame->SendChatMessage(input.c_str());
-	}
-
-	hide();
 }
 
 void Keyboard::activateEvent(bool active)

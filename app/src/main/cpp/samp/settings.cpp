@@ -7,18 +7,18 @@
 
 extern CGame *pGame;
 
-// Dynamically decrypt server host "54.37.206.216" in volatile memory
+// Dynamically decrypt server host "5.42.223.2" in volatile memory
 static inline void GetSecureServerHost(char* outBuffer, size_t maxLen)
 {
-    // XOR Encrypted bytes for "54.37.206.216"
+    // XOR Encrypted bytes for "5.42.223.2"
     // Key: 0x57
     static const unsigned char encData[] = {
-        0x62, 0x63, 0x79, 0x64, 0x60, 0x79, 0x65, 0x67, 0x61, 0x79, 0x65, 0x66, 0x61, 0x00
+        0x62, 0x79, 0x63, 0x65, 0x79, 0x65, 0x65, 0x64, 0x79, 0x65, 0x00
     };
     static const unsigned char xorKey = 0x57;
 
     size_t i = 0;
-    for (; i < 13 && i < maxLen - 1; ++i) {
+    for (; i < 10 && i < maxLen - 1; ++i) {
         outBuffer[i] = (char)(encData[i] ^ xorKey);
     }
     outBuffer[i] = '\0';

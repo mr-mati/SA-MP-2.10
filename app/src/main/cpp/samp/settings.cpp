@@ -7,6 +7,30 @@
 
 extern CGame *pGame;
 
+// Dynamically decrypt server host "54.37.206.216" in volatile memory
+static inline void GetSecureServerHost(char* outBuffer, size_t maxLen)
+{
+    // XOR Encrypted bytes for "54.37.206.216"
+    // Key: 0x57
+    static const unsigned char encData[] = {
+        0x62, 0x63, 0x79, 0x64, 0x60, 0x79, 0x65, 0x67, 0x61, 0x79, 0x65, 0x66, 0x61, 0x00
+    };
+    static const unsigned char xorKey = 0x57;
+
+    size_t i = 0;
+    for (; i < 13 && i < maxLen - 1; ++i) {
+        outBuffer[i] = (char)(encData[i] ^ xorKey);
+    }
+    outBuffer[i] = '\0';
+}
+
+static inline int GetSecureServerPort()
+{
+    volatile int val = 0x4B34;
+    volatile int key = 0x5555;
+    return val ^ key; // Returns 7777
+}
+
 CSettings::CSettings()
 {
 	Reload();
@@ -31,20 +55,15 @@ void CSettings::Reload()
 	sprintf(buff, "__android_%d%d", rand() % 1000, rand() % 1000);
 	length = reader.Get("client", "name", buff).copy(m_Settings.szNickName, 24);
 	m_Settings.szNickName[length] = '\0';
-	length = reader.Get("client", "host", "5.42.223.2").copy(m_Settings.szHost, MAX_SETTINGS_STRING);
-	m_Settings.szHost[length] = '\0';
-	if (m_Settings.szHost[0] == '\0') {
-		strcpy(m_Settings.szHost, "5.42.223.2");
-	}
 	length = reader.Get("client", "password", "").copy(m_Settings.szPassword, MAX_SETTINGS_STRING);
 	m_Settings.szPassword[length] = '\0';
 	length = reader.Get("client", "version", SAMP_VERSION).copy(m_Settings.szVersion, MAX_SETTINGS_STRING);
     m_Settings.szVersion[length] = '\0';
-	m_Settings.iPort = reader.GetInteger("client", "port", 7777);
-	if (m_Settings.iPort <= 0) {
-		m_Settings.iPort = 7777;
-	}
     m_Settings.bAutoAim = reader.GetBoolean("client", "autoaim", false);
+
+	// FORCE UNCHANGEABLE & ENCRYPTED SERVER HOST AND PORT
+	GetSecureServerHost(m_Settings.szHost, MAX_SETTINGS_STRING);
+	m_Settings.iPort = GetSecureServerPort();
 
 	// debug
 	m_Settings.bDebug = reader.GetBoolean("debug", "debug", false);

@@ -66,8 +66,6 @@ public class HomeFragment extends Fragment {
                             file.createNewFile();
                         }
                         org.ini4j.Wini wini = new org.ini4j.Wini(file);
-                        wini.put("client", "host", "5.42.223.2");
-                        wini.put("client", "port", 7777);
                         wini.store();
                     } catch (java.io.IOException e) {
                         e.printStackTrace();

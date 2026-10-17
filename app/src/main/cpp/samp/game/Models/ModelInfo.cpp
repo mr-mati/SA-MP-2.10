@@ -9,7 +9,10 @@
 
 CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
 {
-    if (index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
+    if (!ms_modelInfoPtrs) {
+        ms_modelInfoPtrs = reinterpret_cast<CBaseModelInfo**>(g_libGTASA + (VER_x32 ? 0x6796CC : 0x850DB8));
+    }
+    if (ms_modelInfoPtrs && index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
         return reinterpret_cast<CVehicleModelInfo*>(ms_modelInfoPtrs[index]);
     }
 
@@ -19,7 +22,7 @@ CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
 
     pInfo.vtable = g_libGTASA + (VER_x32 ? 0x006676A8 : 0x82F3B0);
 
-    ((void(*)(CVehicleModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x1C*2))))(&pInfo);
+    ((void(*)(CVehicleModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x18))))(&pInfo);
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;
@@ -27,7 +30,10 @@ CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
 
 CPedModelInfo* CModelInfo::AddPedModel(int index)
 {
-    if (index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
+    if (!ms_modelInfoPtrs) {
+        ms_modelInfoPtrs = reinterpret_cast<CBaseModelInfo**>(g_libGTASA + (VER_x32 ? 0x6796CC : 0x850DB8));
+    }
+    if (ms_modelInfoPtrs && index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
         return reinterpret_cast<CPedModelInfo*>(ms_modelInfoPtrs[index]);
     }
 
@@ -37,7 +43,7 @@ CPedModelInfo* CModelInfo::AddPedModel(int index)
 
     pInfo.vtable = g_libGTASA + (VER_x32 ? 0x00667658 : 0x82F310);
 
-    ((void(*)(CPedModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x1C*2))))(&pInfo);
+    ((void(*)(CPedModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x18))))(&pInfo);
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;
@@ -50,7 +56,10 @@ CDamageAtomicModelInfo* CModelInfo::AddDamageAtomicModel(int32 index)
 
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
 {
-    if (index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
+    if (!ms_modelInfoPtrs) {
+        ms_modelInfoPtrs = reinterpret_cast<CBaseModelInfo**>(g_libGTASA + (VER_x32 ? 0x6796CC : 0x850DB8));
+    }
+    if (ms_modelInfoPtrs && index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
         return reinterpret_cast<CAtomicModelInfo*>(ms_modelInfoPtrs[index]);
     }
 
@@ -60,7 +69,7 @@ CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
 
     pInfo.vtable = g_libGTASA + (VER_x32 ? 0x00667444 : 0x82EEE8);
 
-    ((void(*)(CAtomicModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x1C*2))))(&pInfo);
+    ((void(*)(CAtomicModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x18))))(&pInfo);
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;

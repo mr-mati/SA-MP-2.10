@@ -17,12 +17,13 @@ CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
     }
 
     auto& pInfo = CModelInfo::ms_vehicleModelInfoStore.AddItem();
+    memset(&pInfo, 0, sizeof(CVehicleModelInfo));
 
-    ((void(*)(CVehicleModelInfo*))(g_libGTASA + (VER_x32 ? 0x386E98 + 1 : 0x45DF50)))(&pInfo); // CBaseModelInfo::CBaseModelInfo();
+    ((void(*)(CVehicleModelInfo*))(g_libGTASA + (VER_x32 ? 0x386E98 + 1 : 0x45DF50)))(&pInfo); // CVehicleModelInfo::CVehicleModelInfo();
 
     pInfo.vtable = g_libGTASA + (VER_x32 ? 0x006676A8 : 0x82F3B0);
 
-    ((void(*)(CVehicleModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x18))))(&pInfo);
+    ((void(*)(CVehicleModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x38))))(&pInfo); // Init()
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;
@@ -38,12 +39,13 @@ CPedModelInfo* CModelInfo::AddPedModel(int index)
     }
 
     auto& pInfo = CModelInfo::ms_pedModelInfoStore.AddItem();
+    memset(&pInfo, 0, sizeof(CPedModelInfo));
 
     ((void(*)(CPedModelInfo*))(g_libGTASA + (VER_x32 ? 0x00384FD8 + 1 : 0x45B3BC)))(&pInfo); // CBaseModelInfo::CBaseModelInfo();
 
     pInfo.vtable = g_libGTASA + (VER_x32 ? 0x00667658 : 0x82F310);
 
-    ((void(*)(CPedModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x18))))(&pInfo);
+    ((void(*)(CPedModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x38))))(&pInfo); // Init()
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;
@@ -64,12 +66,13 @@ CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
     }
 
     auto& pInfo = CModelInfo::ms_atomicModelInfoStore.AddItem();
+    memset(&pInfo, 0, sizeof(CAtomicModelInfo));
 
     ((void(*)(CAtomicModelInfo*))(g_libGTASA + (VER_x32 ? 0x00384FD8 + 1 : 0x45B3BC)))(&pInfo); // CBaseModelInfo::CBaseModelInfo();
 
     pInfo.vtable = g_libGTASA + (VER_x32 ? 0x00667444 : 0x82EEE8);
 
-    ((void(*)(CAtomicModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x18))))(&pInfo);
+    ((void(*)(CAtomicModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x38))))(&pInfo); // Init()
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;

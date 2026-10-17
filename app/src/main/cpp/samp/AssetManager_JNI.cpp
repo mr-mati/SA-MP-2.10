@@ -59,8 +59,7 @@ Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeSpawnMiladTower(
         jfloat y,
         jfloat z) {
 
-    FLog("JNI: SpawnMiladTower called at (%.2f, %.2f, %.2f)", x, y, z);
-    CustomAssetManager::GetInstance().SpawnMiladTower(x, y, z);
+    FLog("JNI: SpawnMiladTower disabled to prevent SIGSEGV crashes");
 }
 
 JNI_EXPORT jboolean JNICALL

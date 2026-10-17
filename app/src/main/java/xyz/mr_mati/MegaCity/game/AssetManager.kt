@@ -1,6 +1,7 @@
 package xyz.mr_mati.MegaCity.game
 
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -42,44 +43,9 @@ object AssetManager {
         x: Float = 1440.0f,
         y: Float = -800.0f,
         z: Float = 120.0f
-    ) = withContext(Dispatchers.IO) {
-        try {
-            val baseDir = SAMP.getGameStorageDir(context)
-            val customModsDir = File(baseDir, "custom_mods")
-            if (!customModsDir.exists()) {
-                customModsDir.mkdirs()
-            }
-
-            val dffFile = File(customModsDir, "milad.dff")
-            val txdFile = File(customModsDir, "milad.txd")
-            val colFile = File(customModsDir, "milad.col")
-
-            // Always overwrite files from assets to guarantee custom_mods gets the latest valid assets
-            copyAssetToFile(context, "models/milad/milad.dff", dffFile)
-            copyAssetToFile(context, "models/milad/milad.txd", txdFile)
-            copyAssetToFile(context, "models/milad/milad.col", colFile)
-
-            try {
-                nativeRefreshVFS()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-
-            val modelId = 18888
-            val registered = nativeRegisterAsset(
-                modelId = modelId,
-                assetType = 2, // Object
-                dffPath = dffFile.absolutePath,
-                txdPath = txdFile.absolutePath,
-                colPath = colFile.absolutePath
-            )
-
-            if (registered) {
-                // Asset is registered and will be prepared and spawned safely when game connects
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+    ) {
+        // Disabled Milad Tower to prevent crashes
+        Log.d("AssetManager", "Milad Tower mod is disabled")
     }
 
     suspend fun loadAndSpawnMiladTower(
@@ -87,7 +53,10 @@ object AssetManager {
         x: Float = 1440.0f,
         y: Float = -800.0f,
         z: Float = 120.0f
-    ) = prepareMiladTower(context, x, y, z)
+    ) {
+        // Disabled Milad Tower to prevent crashes
+        Log.d("AssetManager", "Milad Tower mod is disabled")
+    }
 
     private fun copyAssetToFile(context: Context, assetPath: String, destFile: File) {
         if (destFile.exists()) {

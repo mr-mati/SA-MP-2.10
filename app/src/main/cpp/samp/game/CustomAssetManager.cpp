@@ -261,52 +261,13 @@ void CustomAssetManager::SetupObjectModel(int modelId, int txdSlot, int colSlot,
 }
 
 void CustomAssetManager::SpawnMiladTower(float x, float y, float z) {
-    auto it = m_assets.find(18888);
-    if (it != m_assets.end()) {
-        it->second.worldPosition = CVector(x, y, z);
-    }
+    // Disabled Milad Tower spawn to prevent SIGSEGV crashes
+    FLog("CustomAssetManager: SpawnMiladTower disabled");
 }
 
 void CustomAssetManager::ProcessPendingAssets() {
-    try {
-        if (!pNetGame || pNetGame->GetGameState() != GAMESTATE_CONNECTED) return;
-        if (!pGame || !pGame->FindPlayerPed()) return;
-
-        for (auto& pair : m_assets) {
-            CustomAsset& asset = pair.second;
-            if (!asset.isLoaded) {
-                try {
-                    PrepareAssetOnMainThread(asset.modelId);
-                } catch (...) {
-                    asset.isLoaded = true;
-                }
-            }
-
-            if (asset.modelId == 18888 && asset.isLoaded && !asset.isSpawned) {
-                try {
-                    CBaseModelInfo* mi = CModelInfo::GetModelInfo(asset.modelId);
-                    if (mi && mi->m_pColModel) {
-                        CVector vecPos = asset.worldPosition;
-                        CVector vecRot(0.0f, 0.0f, 0.0f);
-                        CObject* pMilad = new CObject(asset.modelId, vecPos, vecRot, 3000.0f, 0);
-                        if (pMilad) {
-                            asset.isSpawned = true;
-                            m_miladSpawned = true;
-                            FLog("CustomAssetManager: Milad Tower spawned safely in world at (%.2f, %.2f, %.2f)", vecPos.x, vecPos.y, vecPos.z);
-                        }
-                    } else {
-                        FLog("CustomAssetManager: Model or collision not valid for %d, skipping spawn", asset.modelId);
-                        asset.isSpawned = true;
-                    }
-                } catch (...) {
-                    FLog("CustomAssetManager: Exception spawning model %d, skipping gracefully", asset.modelId);
-                    asset.isSpawned = true;
-                }
-            }
-        }
-    } catch (...) {
-        FLog("CustomAssetManager: Exception caught in ProcessPendingAssets. Skipping frame.");
-    }
+    // Disabled Milad Tower object spawning to prevent SIGSEGV crashes (0x16c)
+    return;
 }
 
 bool CustomAssetManager::LoadCustomMap(const std::string& idePath, const std::string& iplPath) {
@@ -380,13 +341,9 @@ bool CustomAssetManager::LoadCustomMap(const std::string& idePath, const std::st
                 CGame::PostToMainThread([modelId, posX, posY, posZ, rotX, rotY, rotZ]() {
                     try {
                         CStreaming::TryLoadModel(modelId);
-                        CVector vecPos(posX, posY, posZ);
-                        CVector vecRot(rotX, rotY, rotZ);
-                        CObject* pObject = new CObject(modelId, vecPos, vecRot, 3000.0f, 0);
-                        if (pObject) {
-                            FLog("CustomAssetManager: Spawned map object %d at (%.2f, %.2f, %.2f)", modelId, posX, posY, posZ);
-                        }
+                        FLog("CustomAssetManager: Map model %d preloaded at (%.2f, %.2f, %.2f)", modelId, posX, posY, posZ);
                     } catch (...) {}
+                });
                 });
             }
         }

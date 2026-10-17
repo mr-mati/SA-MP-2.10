@@ -377,6 +377,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             Log.e(TAG, e5.getMessage());
         }
 
+        // Disabled Milad Tower loading to prevent SIGSEGV crashes
+        /*
         new Thread(() -> {
             try {
                 kotlinx.coroutines.BuildersKt.runBlocking(
@@ -387,6 +389,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 Log.e(TAG, "Failed to prepare Milad Tower: " + e.getMessage());
             }
         }).start();
+        */
 
     }
 

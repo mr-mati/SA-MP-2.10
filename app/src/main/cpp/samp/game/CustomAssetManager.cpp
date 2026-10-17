@@ -344,7 +344,6 @@ bool CustomAssetManager::LoadCustomMap(const std::string& idePath, const std::st
                         FLog("CustomAssetManager: Map model %d preloaded at (%.2f, %.2f, %.2f)", modelId, posX, posY, posZ);
                     } catch (...) {}
                 });
-                });
             }
         }
         iplFile.close();

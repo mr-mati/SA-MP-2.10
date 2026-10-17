@@ -9,10 +9,6 @@ int32 CTxdStore::GetNumRefs(int32 index){
     return CHook::CallFunction<int32>(g_libGTASA + (VER_x32 ? 0x5D3E34 + 1 : 0x6F8DF4), index);
 }
 
-uintptr_t CTxdStore::GetTxd(int32 index) {
-    return CHook::CallFunction<uintptr_t>(g_libGTASA + (VER_x32 ? 0x5D4180 + 1 : 0x6F9234), index);
-}
-
 void CTxdStore::RemoveTxd(int32 index) {
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x5D40B8 + 1 : 0x6F9130), index);
 }
@@ -47,27 +43,5 @@ void CTxdStore::PopCurrentTxd() {
 }
 
 void CTxdStore::SetCurrentTxd(int32 index) {
-    if (index < 0) return;
-    if (!ms_pTxdPool) {
-        ms_pTxdPool = *reinterpret_cast<CTxdPool**>(g_libGTASA + (VER_x32 ? 0x6790C0 : 0x850118));
-    }
-    if (ms_pTxdPool) {
-        TxdDef* txd = ms_pTxdPool->GetAt(index);
-        if (!txd) return;
-    }
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x5D4144 + 1 : 0x6F91EC), index, nullptr);
-}
-
-bool CTxdStore::LoadTxd(int32 index, const char* filename) {
-    if (!filename || filename[0] == '\0') return false;
-    return true;
-}
-
-void CTxdStore::AddRef(int32 index) {
-    if (CTxdStore::ms_pTxdPool) {
-        TxdDef* txd = CTxdStore::ms_pTxdPool->GetAt(index);
-        if (txd) {
-            txd->m_wRefsCount++;
-        }
-    }
 }

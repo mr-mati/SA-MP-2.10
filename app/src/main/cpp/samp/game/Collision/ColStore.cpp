@@ -33,3 +33,8 @@ void CColStore::Initialise()
 {
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2E20B0 + 1 : 0x3A50C8));
 }
+
+int32 CColStore::AddColSlot(const char* name)
+{
+    return CHook::CallFunction<int32>(g_libGTASA + (VER_x32 ? 0x2E2164 + 1 : 0x3A5190), name);
+}

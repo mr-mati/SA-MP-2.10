@@ -22,27 +22,47 @@
 extern UI *pUI;
 
 bool CStreaming::TryLoadModel(int modelId) {
-    FLog("TryLoadModel %d", modelId);
-    if(!CStreaming::GetInfo(modelId).IsLoaded()) {
-        FLog("TryLoadModel 1");
-        CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
-        FLog("TryLoadModel 11");
-        CStreaming::LoadAllRequestedModels(false);
-        FLog("TryLoadModel 2");
-        uint32 count = 0;
-        while (!CStreaming::GetInfo(modelId).IsLoaded()) {
-            count++;
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    if (CStreaming::GetInfo(modelId).IsLoaded()) {
+        return true;
+    }
 
-            if (count > 30) {
-                pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
-                return false;
+    if (IsModelDFF(modelId)) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
+        if (mi && mi->m_nTxdIndex != -1) {
+            int txdModelId = TXDToModelId(mi->m_nTxdIndex);
+            if (!CStreaming::GetInfo(txdModelId).IsLoaded()) {
+                CStreaming::RequestModel(txdModelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
             }
         }
-        FLog("TryLoadModel 3");
+
+        // Request default wheel models (1 & 11) for vehicles to avoid missing sub-components
+        if (mi && mi->GetModelType() == MODEL_INFO_VEHICLE) {
+            if (!CStreaming::GetInfo(1).IsLoaded()) {
+                CStreaming::RequestModel(1, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
+            }
+            if (!CStreaming::GetInfo(11).IsLoaded()) {
+                CStreaming::RequestModel(11, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
+            }
+        }
     }
-    FLog("TryLoadModel 4");
-    return true;
+
+    CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
+    CStreaming::LoadAllRequestedModels(false);
+    CStreaming::FlushChannels();
+    CStreaming::LoadAllRequestedModels(false);
+
+    if (CStreaming::GetInfo(modelId).IsLoaded()) {
+        return true;
+    }
+
+    int attempts = 0;
+    while (!CStreaming::GetInfo(modelId).IsLoaded() && attempts < 20) {
+        attempts++;
+        CStreaming::LoadAllRequestedModels(false);
+        CStreaming::FlushChannels();
+    }
+
+    return CStreaming::GetInfo(modelId).IsLoaded();
 }
 
 // Finishes loading all channels. (So both channels will be `IDLE` after it returns)
@@ -61,16 +81,19 @@ void CStreaming::ClearFlagForAll(uint32 streamingFlag) {
 bool CStreaming::AreAnimsUsedByRequestedModels(int32 animModelId) {
     for (auto info = ms_pStartRequestedList->GetNext(); info != ms_pEndRequestedList; info = info->GetNext()) {
         const auto modelId = GetModelFromInfo(info);
-        if (IsModelDFF(modelId) && CModelInfo::GetModelInfo(modelId)->GetAnimFileIndex() == animModelId)
-            return true;
+        if (IsModelDFF(modelId)) {
+            auto mi = CModelInfo::GetModelInfo(modelId);
+            if (mi && mi->GetAnimFileIndex() == animModelId)
+                return true;
+        }
     }
 
     for (auto & channel : ms_channel) {
         for (const auto& modelId : channel.modelIds) {
-            if (modelId != MODEL_INVALID && IsModelDFF(modelId) &&
-                CModelInfo::GetModelInfo(modelId)->GetAnimFileIndex() == animModelId
-                    ) {
-                return true;
+            if (modelId != MODEL_INVALID && IsModelDFF(modelId)) {
+                auto mi = CModelInfo::GetModelInfo(modelId);
+                if (mi && mi->GetAnimFileIndex() == animModelId)
+                    return true;
             }
         }
     }
@@ -84,10 +107,12 @@ void CStreaming::RemoveTxdModel(int32 modelId) {
 
 void CStreaming::RemoveModelIfNoRefs(int32 modelId) {
     CStreamingInfo& streamingInfo = GetInfo(modelId);
-    if(streamingInfo.IsLoaded() && !CModelInfo::GetModelInfo(modelId)->m_nRefCount) {
-        RemoveModel(modelId);
-
-        streamingInfo.ClearAllFlags();
+    if(streamingInfo.IsLoaded()) {
+        auto mi = CModelInfo::GetModelInfo(modelId);
+        if (!mi || !mi->m_nRefCount) {
+            RemoveModel(modelId);
+            streamingInfo.ClearAllFlags();
+        }
     }
 }
 
@@ -301,10 +326,13 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
             if (info.InList()) {
                 info.RemoveFromList();
                 if (IsModelDFF(modelId)) {
-                    switch (CModelInfo::GetModelInfo(modelId)->GetModelType()) {
-                        case MODEL_INFO_PED:
-                        case MODEL_INFO_VEHICLE: {
-                            return;
+                    auto mi = CModelInfo::GetModelInfo(modelId);
+                    if (mi) {
+                        switch (mi->GetModelType()) {
+                            case MODEL_INFO_PED:
+                            case MODEL_INFO_VEHICLE: {
+                                return;
+                            }
                         }
                     }
                 }
@@ -322,16 +350,20 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
         case eStreamingLoadState::LOADSTATE_NOT_LOADED: {
             switch (GetModelType(modelId)) {
                 case eModelType::TXD: { // Request parent (if any) TXD
-                    info.m_nLoadState = LOADSTATE_LOADED;
-                    return;
+                    int32 txdSlot = ModelIdToTXD(modelId);
+                    if (CTxdStore::GetTxd(txdSlot) != 0) {
+                        info.m_nLoadState = LOADSTATE_LOADED;
+                        return;
+                    }
+                    break;
                 }
                 case eModelType::DFF: { // Request TXD and (if any) IFP
                     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(modelId);
-                  //  RequestTxdModel(modelInfo->m_nTxdIndex, streamingFlags);
-
-                    const int32 animFileIndex = modelInfo->GetAnimFileIndex();
-                    if (animFileIndex != -1)
-                        RequestModel(IFPToModelId(animFileIndex), STREAMING_KEEP_IN_MEMORY);
+                    if (modelInfo) {
+                        const int32 animFileIndex = modelInfo->GetAnimFileIndex();
+                        if (animFileIndex != -1)
+                            RequestModel(IFPToModelId(animFileIndex), STREAMING_KEEP_IN_MEMORY);
+                    }
                     break;
                 }
             }
@@ -821,6 +853,7 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
             CStreamingInfo& info = GetInfo(modelId);
 
             if (!IsModelDFF(modelId)
+                || !baseModelInfo
                 || baseModelInfo->GetModelType() != MODEL_INFO_VEHICLE /* It's a DFF, check if its a vehicle */
               //  || ms_vehiclesLoaded.CountMembers() < desiredNumVehiclesLoaded /* It's a vehicle, so lets check if we can load more */
               //  || RemoveLoadedVehicle() /* no, so try to remove one, and load this in its place */
@@ -847,7 +880,7 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
                 // I think at this point it's guaranteed to be a vehicle (thus its a DFF),
                 // with `STREAMING_MISSION_REQUIRED` `STREAMING_GAME_REQUIRED` flags unset.
 
-                const int32 modelTxdIdx = baseModelInfo->m_nTxdIndex;
+                const int32 modelTxdIdx = baseModelInfo ? baseModelInfo->m_nTxdIndex : -1;
                 RemoveModel(modelId);
 
                 if (info.IsMissionOrGameRequired()) {
@@ -917,7 +950,8 @@ bool CStreaming::RemoveLeastUsedModel(int32 streamingFlags) {
         if (!streamingInfo->AreAnyFlagsSetOutOf(streamingFlags)) {
             switch (GetModelType(modelId)) {
                 case eModelType::DFF: {
-                    if (!CModelInfo::GetModelInfo(modelId)->m_nRefCount) {
+                    auto mi = CModelInfo::GetModelInfo(modelId);
+                    if (!mi || !mi->m_nRefCount) {
                         RemoveModel(modelId);
                         return true;
                     }

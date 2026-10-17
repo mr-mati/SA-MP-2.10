@@ -46,6 +46,7 @@ public:
     void AddChatMessage(const char* nick, const char* message);
     void SetNearVehicle(bool nearVehicle);
     void SetInVehicle(bool inVehicle);
+    void UpdatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, bool isHudVisible);
 
     jobject activity;
     jmethodID s_setPauseState;
@@ -64,4 +65,5 @@ public:
     jmethodID s_addChatMessage;
     jmethodID s_setNearVehicle;
     jmethodID s_setInVehicle;
+    jmethodID s_updatePlayerStats;
 };

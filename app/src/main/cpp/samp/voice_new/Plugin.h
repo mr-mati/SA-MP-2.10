@@ -18,6 +18,7 @@ class Plugin {
 public:
     static bool OnPluginLoad() noexcept;
     static bool OnSampLoad() noexcept;
+    static void SetVoiceRecording(bool active);
 
     //static bool recordStatus;
     static int MicRecord;

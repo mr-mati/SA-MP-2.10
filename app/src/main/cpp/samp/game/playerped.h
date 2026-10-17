@@ -88,6 +88,8 @@ public:
 	void ResetDamageEntity();
 	void GiveWeapon(int iWeaponId, int iAmmo);
 	void SetArmedWeapon(uint8_t weapon, bool unk);
+	void SetCurrentWeaponSlot(uint8_t slot);
+	void CycleNextWeapon();
 	void SetTargetRotation(float fRotation);
 	void SetImmunities(int BP, int FP, int EP, int CP, int MP);
 	void ShowMarker(int nIndex);

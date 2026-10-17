@@ -1,4 +1,9 @@
 #include <GLES2/gl2.h>
+#include <mutex>
+#include <unordered_set>
+#include <string>
+#include <algorithm>
+#include <dirent.h>
 #include "../main.h"
 #include "../vendor/armhook/patch.h"
 #include "game.h"
@@ -28,6 +33,7 @@
 #include "Renderer.h"
 #include "CrossHair.h"
 #include "World.h"
+#include "Widgets/TouchInterface.h"
 
 extern UI* pUI;
 extern CGame* pGame;
@@ -143,9 +149,25 @@ void Render2dStuff()
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, RWRSTATE(rwRENDERSTATENARENDERSTATE));
     RwRenderStateSet(rwRENDERSTATECULLMODE, RWRSTATE(rwCULLMODECULLNONE));
 
-    //((void (*)()) (g_libGTASA + (VER_x32 ? 0x00437B0C + 1 : 0x51CFF0)))(); // CHud::DrawRadar
-    //CHook::CallFunction<void>("_ZN4CHud14DrawScriptTextEh", true);
-    CHook::CallFunction<void>("_ZN4CHud4DrawEv");
+    if (g_bCustomHudEnabled)
+    {
+        *(uint8_t*)(g_libGTASA + (VER_x32 ? 0x819D88 : 0x9FF3A8)) = 0;
+        CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x00437B0C + 1 : 0x51CFF0)); // CHud::DrawRadar
+        CHook::CallFunction<void>("_ZN4CHud14DrawCrossHairsEv"); // CHud::DrawCrossHairs
+
+        if (CTouchInterface::m_pWidgets && CTouchInterface::m_pWidgets[WIDGET_SWAP_WEAPONS]) {
+            CTouchInterface::m_pWidgets[WIDGET_SWAP_WEAPONS]->m_bEnabled = false;
+        }
+    }
+    else
+    {
+        *(uint8_t*)(g_libGTASA + (VER_x32 ? 0x819D88 : 0x9FF3A8)) = 1;
+        CHook::CallFunction<void>("_ZN4CHud4DrawEv");
+
+        if (CTouchInterface::m_pWidgets && CTouchInterface::m_pWidgets[WIDGET_SWAP_WEAPONS]) {
+            CTouchInterface::m_pWidgets[WIDGET_SWAP_WEAPONS]->m_bEnabled = true;
+        }
+    }
     //	GPS::Draw();
     //
     ((void(*)(bool) )(g_libGTASA + (VER_x32 ? 0x002B0BD8 + 1 : 0x36FB00)) )(false); // CTouchInterface::DrawAll
@@ -392,8 +414,7 @@ int TaskEnterVehicleHook(uintptr_t a1, uintptr_t a2)
 void (*CTaskComplexLeaveCar)(uintptr_t** thiz, CVehicleGTA* pVehicle, int iTargetDoor, int iDelayTime, bool bSensibleLeaveCar, bool bForceGetOut);
 void CTaskComplexLeaveCar_hook(uintptr_t** thiz, CVehicleGTA* pVehicle, int iTargetDoor, int iDelayTime, bool bSensibleLeaveCar, bool bForceGetOut)
 {
-	uintptr_t dwRetAddr = 0;
-	__asm__ volatile ("mov %0, lr" : "=r" (dwRetAddr));
+	uintptr_t dwRetAddr = (uintptr_t)__builtin_return_address(0);
 	dwRetAddr -= g_libGTASA;
 
 	if (dwRetAddr == 0x409A42+1 || dwRetAddr == 0x40A818+1)
@@ -913,8 +934,7 @@ void DrawCrosshair_hook(uintptr_t* thiz)
 CVector& (*FindPlayerSpeed)(int a1);
 CVector& FindPlayerSpeed_hook(int a1)
 {
-	uintptr_t dwRetAddr = 0;
-	__asm__ volatile ("mov %0, lr":"=r" (dwRetAddr));
+	uintptr_t dwRetAddr = (uintptr_t)__builtin_return_address(0);
 	dwRetAddr -= g_libGTASA;
 
 	if(dwRetAddr == 0x43E1F6 + 1)
@@ -949,8 +969,7 @@ int iLastReleasedWidgetId = -1;
 int (*CTouchInterface__IsReleased)(int iWidgetId, int iUnk, int iEnableWidget);
 int CTouchInterface__IsReleased_hook(int iWidgetId, int iUnk, int iEnableWidget)
 {
-	uintptr_t dwRetAddr = 0;
-	__asm__ volatile ("mov %0, lr" : "=r" (dwRetAddr));
+	uintptr_t dwRetAddr = (uintptr_t)__builtin_return_address(0);
 	dwRetAddr -= g_libGTASA;
 
 	int iReleased = CTouchInterface__IsReleased(iWidgetId, iUnk, iEnableWidget);
@@ -975,18 +994,21 @@ int CTextureDatabaseRuntime__GetEntry_hook(uintptr_t thiz, const char* a2, bool*
 uintptr_t (*CTxdStore__TxdStoreFindCB)(const char *a1);
 uintptr_t CTxdStore__TxdStoreFindCB_hook(const char *a1)
 {
+	if (!a1 || a1[0] == '\0') {
+		return 0;
+	}
 	static char* texdbs[] = { "samp", "gta_int", "gta3" };
 	for(auto &texdb : texdbs)
 	{
 		// TextureDatabaseRuntime::GetDatabase
-		uintptr_t db_handle = ((uintptr_t (*)(const char *))(g_libGTASA+0x1EAC8C+1))(texdb);
+		uintptr_t db_handle = ((uintptr_t (*)(const char *))(g_libGTASA + (VER_x32 ? 0x1EAC8C + 1 : 0x287AF4)))(texdb);
 
 		// TextureDatabaseRuntime::registered
-		uint32_t unk_61B8D4 = *(uint32_t*)(g_libGTASA+0x6BD174+4);
+		uint32_t unk_61B8D4 = *(uint32_t*)(g_libGTASA + (VER_x32 ? 0x6BD174 + 4 : 0x850E24));
 		if(unk_61B8D4)
 		{
 			// TextureDatabaseRuntime::registered
-			uintptr_t dword_61B8D8 = *(uintptr_t*)(g_libGTASA+0x6BD174+8);
+			uintptr_t dword_61B8D8 = *(uintptr_t*)(g_libGTASA + (VER_x32 ? 0x6BD174 + 8 : 0x850E28));
 
 			int index = 0;
 			while(*(uint32_t*)(dword_61B8D8 + 4 * index) != db_handle)
@@ -1131,7 +1153,15 @@ void player_control_zelda_hook(unsigned int *a2, unsigned int *a3)
 int (*rxOpenGLDefaultAllInOneRenderCB)(RwResEntry* resEntry, uintptr_t object, uint8_t type, uint32_t flags);
 int rxOpenGLDefaultAllInOneRenderCB_hook(RwResEntry* resEntry, uintptr_t object, uint8_t type, uint32_t flags)
 {
-	if(!resEntry || !flags)
+	if (!resEntry || !flags || !object)
+		return 0;
+
+	uintptr_t objPtr = object;
+	if (objPtr < 0x10000 || (objPtr & 3) != 0)
+		return 0;
+
+	uintptr_t resPtr = reinterpret_cast<uintptr_t>(resEntry);
+	if (resPtr < 0x10000 || (resPtr & 3) != 0)
 		return 0;
 
 	return rxOpenGLDefaultAllInOneRenderCB(resEntry, object, type, flags);
@@ -1323,6 +1353,20 @@ static bool file_exists_at(const std::string& fullPath) {
         fclose(f);
         return true;
     }
+    std::string lowerPath = fullPath;
+    for (auto &c : lowerPath) c = tolower((unsigned char)c);
+    f = fopen(lowerPath.c_str(), "rb");
+    if (f) {
+        fclose(f);
+        return true;
+    }
+    std::string upperPath = fullPath;
+    for (auto &c : upperPath) c = toupper((unsigned char)c);
+    f = fopen(upperPath.c_str(), "rb");
+    if (f) {
+        fclose(f);
+        return true;
+    }
     return false;
 }
 
@@ -1331,13 +1375,11 @@ static void DetectAndSetValidStorageRoot()
     if (!g_pszStorage) return;
 
     const char* candidates[] = {
-        "/storage/emulated/0/Android/data/xyz.mr-mati.MegaCity/files/",
-        "/storage/emulated/0/Android/data/xyz.mr-mati.MegaCity/",
+        g_pszStorage,
+        "/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/files/",
+        "/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/",
         "/storage/emulated/0/Android/data/com.samp.mobile/files/",
-        "/storage/emulated/0/Android/data/com.samp.mobile/",
-        "/storage/emulated/0/GTA/",
-        "/storage/emulated/0/SAMP/",
-        g_pszStorage
+        "/storage/emulated/0/Android/data/com.samp.mobile/"
     };
 
     for (const char* candidate : candidates) {
@@ -1349,7 +1391,9 @@ static void DetectAndSetValidStorageRoot()
         if (file_exists_at(base + "TEXT/AMERICAN.GXT") ||
             file_exists_at(base + "text/american.gxt") ||
             file_exists_at(base + "data/gta.dat") ||
+            file_exists_at(base + "DATA/GTA.DAT") ||
             file_exists_at(base + "texdb/gta3.img") ||
+            file_exists_at(base + "TEXDB/GTA3.IMG") ||
             file_exists_at(base + "SAMP/settings.ini") ||
             file_exists_at(base + "SAMP/main.scm"))
         {
@@ -1396,14 +1440,15 @@ static FILE* try_fopen_fallbacks(const char* primaryPath, const char* relativePa
     std::string lowerRel = relativePath;
     for (auto &c : lowerRel) c = tolower((unsigned char)c);
 
+    std::string upperRel = relativePath;
+    for (auto &c : upperRel) c = toupper((unsigned char)c);
+
     const char* rootCandidates[] = {
         g_pszStorage,
-        "/storage/emulated/0/Android/data/xyz.mr-mati.MegaCity/files/",
-        "/storage/emulated/0/Android/data/xyz.mr-mati.MegaCity/",
+        "/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/files/",
+        "/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/",
         "/storage/emulated/0/Android/data/com.samp.mobile/files/",
-        "/storage/emulated/0/Android/data/com.samp.mobile/",
-        "/storage/emulated/0/GTA/",
-        "/storage/emulated/0/SAMP/"
+        "/storage/emulated/0/Android/data/com.samp.mobile/"
     };
 
     for (const char* root : rootCandidates) {
@@ -1418,6 +1463,10 @@ static FILE* try_fopen_fallbacks(const char* primaryPath, const char* relativePa
 
         std::string pLower = base + lowerRel;
         f = fopen(pLower.c_str(), "rb");
+        if (f) return f;
+
+        std::string pUpper = base + upperRel;
+        f = fopen(pUpper.c_str(), "rb");
         if (f) return f;
     }
 
@@ -1498,6 +1547,22 @@ stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
     {
         sprintf(path, "%sdata/popcycle.dat", g_pszStorage);
         FLog("Loading popcycle.dat..");
+    }
+
+    if (!strncasecmp(r1, "TEXT/AMERICAN.GXT", 17) || !strncasecmp(r1, "text/american.gxt", 17))
+    {
+        FILE* fTxt = try_fopen_fallbacks(path, "text/american.gxt");
+        if (!fTxt) fTxt = try_fopen_fallbacks(path, "TEXT/AMERICAN.GXT");
+        if (fTxt) {
+#if VER_x32
+            auto *stT = (stFile*)malloc(8);
+#else
+            auto *stT = (stFile*)malloc(0x10);
+#endif
+            stT->isFileExist = true;
+            stT->f = fTxt;
+            return stT;
+        }
     }
 
     if (!strncasecmp(r1, "MODELS/PARTICLE.TXD", 19) || !strncasecmp(r1, "TEXDB/PARTICLE/PARTICLE.TXD", 27))
@@ -1659,8 +1724,7 @@ RwFrame* CClumpModelInfo_GetFrameFromId_Post(RwFrame* pFrameResult, RpClump* pCl
     if (pFrameResult)
         return pFrameResult;
 
-    uintptr_t calledFrom = 0;
-    __asm__ volatile ("mov %0, lr" : "=r" (calledFrom));
+    uintptr_t calledFrom = (uintptr_t)__builtin_return_address(0);
     calledFrom -= g_libGTASA;
 
     if (calledFrom == 0x00515708                // CVehicle::SetWindowOpenFlag
@@ -1711,21 +1775,17 @@ bool RwResourcesFreeResEntry_hook(void* entry)
     return result;
 }
 
-static uint32_t dwRLEDecompressSourceSize = 0;
 
-size_t (*OS_FileRead)(OSFile a1, void *buffer, size_t numBytes);
-size_t OS_FileRead_hook(OSFile a1, void *buffer, size_t numBytes)
+
+int (*OS_FileRead)(OSFile a1, void *buffer, int numBytes);
+int OS_FileRead_hook(OSFile a1, void *buffer, int numBytes)
 {
     if (!a1 || !buffer || numBytes == 0) return 0;
-
-    dwRLEDecompressSourceSize = numBytes;
-
     return OS_FileRead(a1, buffer, numBytes);
 }
 
-void (*RLEDecompress)(uint8_t* pDest, size_t uiDestSize, uint8_t const* pSrc, size_t uiSegSize, uint32_t uiEscape);
-void RLEDecompress_hook(uint8_t* pDest, size_t uiDestSize, const uint8_t* pSrc, size_t uiSegSize, uint32_t uiEscape) {
-
+void (*RLEDecompress)(uint8_t* pDest, uint32_t uiDestSize, uint8_t const* pSrc, uint32_t uiSegSize, uint32_t uiEscape);
+void RLEDecompress_hook(uint8_t* pDest, uint32_t uiDestSize, const uint8_t* pSrc, uint32_t uiSegSize, uint32_t uiEscape) {
     if (!pDest || !pSrc || uiDestSize == 0 || uiSegSize == 0) {
         // Обработка некорректных входных данных или размеров
         // Здесь можно сгенерировать исключение или вернуть код ошибки
@@ -1734,40 +1794,39 @@ void RLEDecompress_hook(uint8_t* pDest, size_t uiDestSize, const uint8_t* pSrc, 
 
     const uint8_t* pTempSrc = pSrc;
     const uint8_t* const pEndOfDest = pDest + uiDestSize;
-    const uint8_t* const pEndOfSrc = pSrc + dwRLEDecompressSourceSize; // Предполагается, что dwRLEDecompressSourceSize определено правильно
 
-    try {
-        while (pDest < pEndOfDest && pTempSrc < pEndOfSrc) {
-            if (*pTempSrc == uiEscape) {
-                if (pTempSrc + 1 >= pEndOfSrc || pTempSrc[1] == 0 || pTempSrc + 2 + uiSegSize > pEndOfSrc) {
-                    // Обработка ошибки, неверное значение ucCurSeg или недостаточно данных в исходном буфере
-                    throw std::runtime_error("rled error 1");
-                }
-
-                uint8_t ucCurSeg = pTempSrc[1];
-                while (ucCurSeg--) {
-                    if (pDest + uiSegSize > pEndOfDest) {
-                        // Обработка ошибки, недостаточно места в целевом буфере
-                        throw std::runtime_error("rled error 2");
-                    }
-                    memcpy(pDest, pTempSrc + 2, uiSegSize);
-                    pDest += uiSegSize;
-                }
-                pTempSrc += 2 + uiSegSize;
-            } else {
-                if (pDest + uiSegSize > pEndOfDest || pTempSrc + uiSegSize > pEndOfSrc) {
-                    // Обработка ошибки, недостаточно данных в исходном буфере или недостаточно места в целевом буфере
-                    throw std::runtime_error("rled error 3");
-                }
-                memcpy(pDest, pTempSrc, uiSegSize);
-                pDest += uiSegSize;
-                pTempSrc += uiSegSize;
+    while (pDest < pEndOfDest) {
+        if (*pTempSrc == uiEscape) {
+            if (pTempSrc[1] == 0) {
+                FLog("rled error 1: invalid ucCurSeg");
+                break;
             }
-        }
 
-        dwRLEDecompressSourceSize = 0;
-    } catch (const std::exception& e) {
-        FLog("%s", e.what());
+            uint8_t ucCurSeg = pTempSrc[1];
+            while (ucCurSeg--) {
+                if (pDest + uiSegSize > pEndOfDest) {
+                    size_t remaining = pEndOfDest - pDest;
+                    if (remaining > 0) memcpy(pDest, pTempSrc + 2, remaining);
+                    pDest += remaining;
+                    FLog("rled error 2: buffer overflow prevented");
+                    break;
+                }
+                memcpy(pDest, pTempSrc + 2, uiSegSize);
+                pDest += uiSegSize;
+            }
+            pTempSrc += 2 + uiSegSize;
+        } else {
+            if (pDest + uiSegSize > pEndOfDest) {
+                size_t remaining = pEndOfDest - pDest;
+                if (remaining > 0) memcpy(pDest, pTempSrc, remaining);
+                pDest += remaining;
+                FLog("rled error 3: buffer overflow prevented");
+                break;
+            }
+            memcpy(pDest, pTempSrc, uiSegSize);
+            pDest += uiSegSize;
+            pTempSrc += uiSegSize;
+        }
     }
 }
 
@@ -1811,6 +1870,8 @@ float CDraw__SetFOV_hook(float thiz, float a2)
     *(float *)(g_libGTASA + (VER_x32 ? 0x006B1CB8 : 0x88E6BC)) = tmp;
     return thiz;
 }
+
+
 
 void(*CStreaming__Init2)();
 void CStreaming__Init2_hook()
@@ -1914,6 +1975,568 @@ void InstallUrezHooks()
     *(char*)(g_libGTASA + (VER_x32 ? 0x1E8C04 : 0x71406F) + 14) = 't';
 }
 
+// ============================================================================
+// Virtual File System (VFS) & On-The-Fly Asset Decryption (C++ Layer)
+// ============================================================================
+
+static std::unordered_set<void*> g_vfsAllocatedBuffers;
+static std::unordered_map<void*, RwStreamMemory*> g_vfsAllocatedMemStreams;
+static std::unordered_map<int32_t, void*> g_vfsCustomModelBuffers;
+static std::recursive_mutex g_vfsMutex;
+
+#include <unordered_map>
+static std::unordered_map<std::string, std::string> g_vfsModFileCache;
+static std::recursive_mutex g_vfsCacheMutex;
+static bool g_vfsCacheInitialized = false;
+
+// 16-byte Secret Cipher Key (Matching Python Admin Encryptor)
+static const uint8_t VFS_CIPHER_KEY[] = {
+    0x53, 0x41, 0x4D, 0x50, 0x5F, 0x53, 0x45, 0x43,
+    0x55, 0x52, 0x45, 0x5F, 0x4B, 0x45, 0x59, 0x32
+};
+static const size_t VFS_CIPHER_KEY_LEN = sizeof(VFS_CIPHER_KEY);
+
+// Fast rolling XOR decryption
+static void DecryptVFSBuffer(uint8_t* buffer, size_t size) {
+    if (!buffer || size == 0) return;
+    for (size_t i = 0; i < size; ++i) {
+        buffer[i] ^= VFS_CIPHER_KEY[i % VFS_CIPHER_KEY_LEN] ^ static_cast<uint8_t>(i & 0xFF);
+    }
+}
+
+// Validate RenderWare / Asset Chunk Header ID
+static bool IsValidRenderWareBuffer(const uint8_t* buffer, size_t size) {
+    if (!buffer || size < 12) return false;
+    uint32_t chunkType = *reinterpret_cast<const uint32_t*>(buffer);
+    // RenderWare Chunks: 0x0001..0x003A
+    if (chunkType >= 0x0001 && chunkType <= 0x003A) return true;
+    // IFP Animation headers ("ANPK" / "ANIM")
+    if (chunkType == 0x4B504E41 || chunkType == 0x4D494E41) return true;
+    // COL Collision headers ("COL\x01", "COL\x02", "COL\x03", "COL\x04")
+    if (chunkType == 0x014C4F43 || chunkType == 0x024C4F43 || chunkType == 0x034C4F43 || chunkType == 0x044C4F43) return true;
+    return false;
+}
+
+// Smart prepare buffer: Auto-detects whether buffer is unencrypted plain asset OR encrypted asset!
+bool SmartPrepareVFSBuffer(uint8_t* buffer, size_t size) {
+    if (!buffer || size < 12) return false;
+
+    // 1. If already valid unencrypted RenderWare stream, use directly!
+    if (IsValidRenderWareBuffer(buffer, size)) {
+        return true;
+    }
+
+    // 2. Try XOR decryption
+    DecryptVFSBuffer(buffer, size);
+
+    // 3. Check if valid after decryption
+    if (IsValidRenderWareBuffer(buffer, size)) {
+        return true;
+    }
+
+    // 4. If decryption didn't produce a recognized header, restore buffer to original plain state!
+    DecryptVFSBuffer(buffer, size);
+
+    // Return false so non-RW files fall back safely without corrupting memory
+    return false;
+}
+
+static std::string ExtractBaseFileName(const char* fullPath) {
+    if (!fullPath) return "";
+    std::string path(fullPath);
+    std::replace(path.begin(), path.end(), '\\', '/');
+    size_t pos = path.find_last_of('/');
+    if (pos != std::string::npos) {
+        path = path.substr(pos + 1);
+    }
+    return path;
+}
+
+static void GetCustomModsSearchDirs(std::vector<std::string>& searchDirs) {
+    searchDirs.clear();
+    if (!g_pszStorage || g_pszStorage[0] == '\0') return;
+    std::string baseStorage = g_pszStorage;
+    if (baseStorage.back() != '/') baseStorage += '/';
+    searchDirs.push_back(baseStorage + "custom_mods/");
+    searchDirs.push_back(baseStorage + "SAMP/custom_mods/");
+}
+
+static void UpdateCustomModsCdSizes();
+
+void RefreshVFSModFileCache() {
+    std::lock_guard<std::recursive_mutex> lock(g_vfsCacheMutex);
+    g_vfsModFileCache.clear();
+
+    std::vector<std::string> searchDirs;
+    GetCustomModsSearchDirs(searchDirs);
+
+    for (const auto& modsDir : searchDirs) {
+        DIR* dir = opendir(modsDir.c_str());
+        if (!dir) continue;
+
+        struct dirent* entry;
+        while ((entry = readdir(dir)) != nullptr) {
+            std::string fileName = entry->d_name;
+            if (fileName.empty() || fileName[0] == '.') continue;
+
+            std::string lowerName = fileName;
+            std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), ::tolower);
+            g_vfsModFileCache[lowerName] = modsDir + fileName;
+            FLog("VFS: Indexed mod file in custom_mods: %s -> %s", lowerName.c_str(), (modsDir + fileName).c_str());
+        }
+        closedir(dir);
+    }
+
+    g_vfsCacheInitialized = true;
+    UpdateCustomModsCdSizes();
+}
+
+FILE* OpenCustomModFile(const std::string& fileName, std::string& outPath) {
+    if (!g_vfsCacheInitialized) {
+        RefreshVFSModFileCache();
+    }
+
+    std::string lowerName = fileName;
+    std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), ::tolower);
+
+    std::string targetPath;
+    {
+        std::lock_guard<std::recursive_mutex> lock(g_vfsCacheMutex);
+        auto it = g_vfsModFileCache.find(lowerName);
+        if (it != g_vfsModFileCache.end()) {
+            targetPath = it->second;
+        }
+    }
+
+    if (targetPath.empty()) {
+        return nullptr;
+    }
+
+    FILE* f = fopen(targetPath.c_str(), "rb");
+    if (f) {
+        outPath = targetPath;
+        return f;
+    }
+
+    return nullptr;
+}
+
+RwStream* (*RwStreamOpen_orig)(RwStreamType type, RwStreamAccessType accessType, const void* data) = nullptr;
+RwBool (*RwStreamClose_orig)(RwStream* stream, void* data) = nullptr;
+
+RwStream* RwStreamOpen_hook(RwStreamType type, RwStreamAccessType accessType, const void* data) {
+    if (!RwStreamOpen_orig) return nullptr;
+
+    if (type == rwSTREAMFILENAME && accessType == rwSTREAMREAD && data != nullptr) {
+        try {
+            const char* fileName = static_cast<const char*>(data);
+            std::string baseName = ExtractBaseFileName(fileName);
+
+            if (!baseName.empty()) {
+                std::string resolvedPath;
+                FILE* f = OpenCustomModFile(baseName, resolvedPath);
+
+                if (f) {
+                    fseek(f, 0, SEEK_END);
+                    size_t fileSize = ftell(f);
+                    fseek(f, 0, SEEK_SET);
+
+                    if (fileSize > 0 && fileSize < 256 * 1024 * 1024) {
+                        uint8_t* encBuf = static_cast<uint8_t*>(malloc(fileSize));
+                        if (encBuf) {
+                            size_t bytesRead = fread(encBuf, 1, fileSize, f);
+                            fclose(f);
+
+                            if (bytesRead == fileSize) {
+                                if (!SmartPrepareVFSBuffer(encBuf, fileSize)) {
+                                    FLog("VFS: Warning: Invalid/Corrupted RenderWare header in %s. Falling back.", resolvedPath.c_str());
+                                    free(encBuf);
+                                    return RwStreamOpen_orig(type, accessType, data);
+                                }
+
+                                RwStreamMemory* memStream = new RwStreamMemory();
+                                memStream->position = 0;
+                                memStream->nSize = static_cast<RwUInt32>(fileSize);
+                                memStream->memBlock = encBuf;
+
+                                {
+                                    std::lock_guard<std::recursive_mutex> lock(g_vfsMutex);
+                                    g_vfsAllocatedBuffers.insert(encBuf);
+                                    g_vfsAllocatedMemStreams[encBuf] = memStream;
+                                }
+
+                                FLog("VFS: Successfully loaded in-memory stream: %s (%zu bytes)", resolvedPath.c_str(), fileSize);
+                                RwStream* streamRes = RwStreamOpen_orig(rwSTREAMMEMORY, rwSTREAMREAD, memStream);
+                                if (!streamRes) {
+                                    FLog("VFS: Error: Failed to open memory stream for %s. Falling back.", resolvedPath.c_str());
+                                    {
+                                        std::lock_guard<std::recursive_mutex> lock(g_vfsMutex);
+                                        g_vfsAllocatedBuffers.erase(encBuf);
+                                        g_vfsAllocatedMemStreams.erase(encBuf);
+                                    }
+                                    delete memStream;
+                                    free(encBuf);
+                                    return RwStreamOpen_orig(type, accessType, data);
+                                }
+                                return streamRes;
+                            } else {
+                                free(encBuf);
+                            }
+                        } else {
+                            fclose(f);
+                        }
+                    } else {
+                        fclose(f);
+                    }
+                }
+            }
+        } catch (...) {
+            FLog("VFS: Exception caught in RwStreamOpen_hook. Falling back.");
+        }
+    }
+
+    return RwStreamOpen_orig(type, accessType, data);
+}
+
+RwBool RwStreamClose_hook(RwStream* stream, void* data) {
+    if (!RwStreamClose_orig) return false;
+
+    if (stream != nullptr && stream->type == rwSTREAMMEMORY) {
+        try {
+            void* memBlock = stream->Type.memory.memBlock;
+            if (memBlock != nullptr) {
+                bool isVfsBuffer = false;
+                RwStreamMemory* memStreamToDelete = nullptr;
+                {
+                    std::lock_guard<std::recursive_mutex> lock(g_vfsMutex);
+                    auto it = g_vfsAllocatedBuffers.find(memBlock);
+                    if (it != g_vfsAllocatedBuffers.end()) {
+                        isVfsBuffer = true;
+                        g_vfsAllocatedBuffers.erase(it);
+                    }
+                    auto itMem = g_vfsAllocatedMemStreams.find(memBlock);
+                    if (itMem != g_vfsAllocatedMemStreams.end()) {
+                        memStreamToDelete = itMem->second;
+                        g_vfsAllocatedMemStreams.erase(itMem);
+                    }
+                }
+
+                RwBool res = RwStreamClose_orig(stream, data);
+                if (isVfsBuffer) {
+                    free(memBlock);
+                }
+                if (memStreamToDelete) {
+                    delete memStreamToDelete;
+                }
+                return res;
+            }
+        } catch (...) {
+            FLog("VFS: Exception caught in RwStreamClose_hook.");
+        }
+    }
+    return RwStreamClose_orig(stream, data);
+}
+
+static const char* GetVehicleModelName(int modelId) {
+    static const char* const s_VehicleNames[] = {
+        "landstal", "bravura", "buffalo", "linerun", "peren", "sentinel", "dumper", "firetruk", "trash", "stretch",
+        "manana", "infernus", "voodoo", "pony", "mule", "cheetah", "ambulan", "leviathn", "moonbeam", "esperant",
+        "taxi", "washing", "bobcat", "mrwhoop", "bfinject", "hunter", "premier", "enforcer", "securica", "banshee",
+        "predator", "bus", "rhino", "barracks", "hotknife", "artict1", "previon", "coach", "cabbie", "stallion",
+        "rumpo", "rcbandit", "romero", "packer", "monster", "admiral", "squalo", "seaspar", "pizzaboy", "tram",
+        "artict2", "turismo", "speeder", "reefer", "tropic", "flatbed", "yankee", "caddy", "solair", "topfun",
+        "skimmer", "pcj600", "faggio", "freeway", "rcbaron", "rcraider", "glendale", "oceanic", "sanchez", "sparrow",
+        "patriot", "quad", "coastg", "dinghy", "hermes", "sabre", "rustler", "zr350", "walton", "regina",
+        "comet", "bmx", "burrito", "camper", "marquis", "baggage", "dozer", "maverick", "vcnmav", "rancher",
+        "fbiranch", "virgo", "greenwoo", "jetmax", "hotring", "sandking", "blistac", "polmav", "boxville", "benson",
+        "mesa", "rcgobl", "hotrina", "hotrinb", "bloodra", "rnchlure", "supergt", "elegant", "journey", "bike",
+        "mountain", "beagle", "cropdust", "stunt", "tanker", "roadtrain", "nebula", "majestic", "buccaneer", "shamal",
+        "hydra", "fcr900", "nrg500", "copbike", "cement", "towtruck", "fortune", "cadrona", "fbitruck", "willard",
+        "forktree", "tractor", "combine", "feltzer", "remingtn", "slamvan", "blade", "freight", "streak", "vortex",
+        "vincent", "bullet", "clover", "sadler", "firela", "hustler", "intruder", "primo", "cargobob", "tampa",
+        "sunrise", "merit", "utility", "nevada", "yosemite", "windsor", "monstera", "monsterb", "uranus", "jester",
+        "sultan", "stratum", "elegy", "raindanc", "rctiger", "flash", "tahoma", "savanna", "mef", "freiflat",
+        "streakc", "kart", "mower", "dune", "sweeper", "broadway", "tornado", "at400", "dft30", "huntley",
+        "stafford", "bf400", "newsvan", "tug", "petrotr", "emperor", "wayfarer", "euro", "hotdog", "club",
+        "freibox", "artict3", "androm", "dodo", "rccam", "launch", "copcarls", "copcarsf", "copcarvg", "fbitruck",
+        "picador", "swatvan", "alpha", "phoenix", "glenshit", "sadlshit", "bagboxa", "bagboxb", "tugstair", "boxburg",
+        "farmtr1", "utiltrtr"
+    };
+
+    if (modelId >= 400 && modelId <= 611) {
+        return s_VehicleNames[modelId - 400];
+    }
+    return nullptr;
+}
+
+static void UpdateCustomModsCdSizes() {
+    if (!CStreamingInfo::ms_pArrayBase) return;
+
+    std::vector<std::string> searchDirs;
+    GetCustomModsSearchDirs(searchDirs);
+
+    for (const auto& modsDir : searchDirs) {
+        DIR* dir = opendir(modsDir.c_str());
+        if (!dir) continue;
+
+        struct dirent* entry;
+        while ((entry = readdir(dir)) != nullptr) {
+            std::string fileName = entry->d_name;
+            if (fileName.empty() || fileName[0] == '.') continue;
+            std::string lowerName = fileName;
+            std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), ::tolower);
+
+            std::string fullPath = modsDir + fileName;
+            FILE* f = fopen(fullPath.c_str(), "rb");
+            if (!f) continue;
+
+            fseek(f, 0, SEEK_END);
+            size_t fileSize = ftell(f);
+            fclose(f);
+
+            if (fileSize == 0 || fileSize >= 256 * 1024 * 1024) continue;
+            uint32_t neededSectors = static_cast<uint32_t>((fileSize + 2047) / 2048);
+
+            // If .dff
+            if (lowerName.size() > 4 && lowerName.substr(lowerName.size() - 4) == ".dff") {
+                std::string baseName = lowerName.substr(0, lowerName.size() - 4);
+                int foundModelId = -1;
+
+                // 1. Check vehicles (400..611)
+                for (int vId = 400; vId <= 611; ++vId) {
+                    const char* vName = GetVehicleModelName(vId);
+                    if (vName && baseName == vName) {
+                        foundModelId = vId;
+                        break;
+                    }
+                }
+
+                if (foundModelId != -1 && foundModelId < TOTAL_DFF_MODEL_IDS) {
+                    if (CStreaming::GetInfo(foundModelId).m_nCdSize < neededSectors) {
+                        CStreaming::GetInfo(foundModelId).m_nCdSize = neededSectors;
+                        FLog("VFS: Pre-set DFF CdSize for modelId %d (%s) = %u sectors (%zu bytes)", foundModelId, baseName.c_str(), neededSectors, fileSize);
+                    }
+                }
+            }
+            // If .txd
+            else if (lowerName.size() > 4 && lowerName.substr(lowerName.size() - 4) == ".txd") {
+                std::string baseName = lowerName.substr(0, lowerName.size() - 4);
+                int foundTxdSlot = -1;
+
+                // Check TXD pool
+                if (CTxdStore::ms_pTxdPool) {
+                    for (int tSlot = 0; tSlot < CTxdStore::ms_pTxdPool->GetSize(); ++tSlot) {
+                        TxdDef* txd = CTxdStore::ms_pTxdPool->GetAt(tSlot);
+                        if (txd && txd->name[0] != '\0') {
+                            std::string txdName = txd->name;
+                            std::transform(txdName.begin(), txdName.end(), txdName.begin(), ::tolower);
+                            if (txdName == baseName) {
+                                foundTxdSlot = tSlot;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // Check vehicles by name if TXD pool not yet indexed
+                if (foundTxdSlot == -1) {
+                    for (int vId = 400; vId <= 611; ++vId) {
+                        const char* vName = GetVehicleModelName(vId);
+                        if (vName && baseName == vName) {
+                            CBaseModelInfo* mi = CModelInfo::GetModelInfo(vId);
+                            if (mi) {
+                                foundTxdSlot = mi->m_nTxdIndex;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (foundTxdSlot != -1) {
+                    int txdModelId = RESOURCE_ID_TXD + foundTxdSlot;
+                    if (txdModelId < RESOURCE_ID_COL) {
+                        if (CStreaming::GetInfo(txdModelId).m_nCdSize < neededSectors) {
+                            CStreaming::GetInfo(txdModelId).m_nCdSize = neededSectors;
+                            FLog("VFS: Pre-set TXD CdSize for txdModelId %d (%s) = %u sectors (%zu bytes)", txdModelId, baseName.c_str(), neededSectors, fileSize);
+                        }
+                    }
+                }
+            }
+        }
+        closedir(dir);
+    }
+}
+
+bool (*ConvertBufferToObject_orig)(uint8* fileBuffer, int32 modelId) = nullptr;
+
+bool ConvertBufferToObject_hook(uint8* fileBuffer, int32 modelId) {
+    if (!ConvertBufferToObject_orig) return false;
+
+    try {
+        std::string customFileName = "";
+
+        if (IsModelDFF(modelId)) {
+            const char* vehName = GetVehicleModelName(modelId);
+            if (vehName) {
+                customFileName = std::string(vehName) + ".dff";
+            } else {
+                CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
+                if (mi && mi->m_modelName[0] != '\0') {
+                    customFileName = std::string(mi->m_modelName) + ".dff";
+                }
+            }
+        } else if (IsModelTXD(modelId)) {
+            int32 txdSlot = ModelIdToTXD(modelId);
+            if (CTxdStore::ms_pTxdPool && txdSlot >= 0 && txdSlot < CTxdStore::ms_pTxdPool->GetSize()) {
+                TxdDef* txd = CTxdStore::ms_pTxdPool->GetAt(txdSlot);
+                if (txd && txd->name[0] != '\0') {
+                    customFileName = std::string(txd->name) + ".txd";
+                }
+            }
+            if (customFileName.empty()) {
+                for (int vId = 400; vId <= 611; ++vId) {
+                    CBaseModelInfo* mi = CModelInfo::GetModelInfo(vId);
+                    if (mi && mi->m_nTxdIndex == txdSlot) {
+                        const char* vehName = GetVehicleModelName(vId);
+                        if (vehName) {
+                            customFileName = std::string(vehName) + ".txd";
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!customFileName.empty()) {
+            std::string resolvedPath;
+            FILE* f = OpenCustomModFile(customFileName, resolvedPath);
+
+            if (f) {
+                fseek(f, 0, SEEK_END);
+                size_t fileSize = ftell(f);
+                fseek(f, 0, SEEK_SET);
+
+                if (fileSize > 0 && fileSize < 256 * 1024 * 1024) {
+                    uint32_t neededSectors = static_cast<uint32_t>((fileSize + 2047) / 2048);
+                    size_t paddedSize = static_cast<size_t>(neededSectors) * 2048;
+
+                    uint8_t* plainBuf = static_cast<uint8_t*>(malloc(paddedSize));
+                    uint8_t* decBuf = static_cast<uint8_t*>(malloc(paddedSize));
+
+                    if (plainBuf && decBuf) {
+                        memset(plainBuf, 0, paddedSize);
+                        memset(decBuf, 0, paddedSize);
+
+                        size_t bytesRead = fread(plainBuf, 1, fileSize, f);
+                        fclose(f);
+
+                        if (bytesRead == fileSize) {
+                            memcpy(decBuf, plainBuf, fileSize);
+                            DecryptVFSBuffer(decBuf, fileSize);
+
+                            uint32_t oldCdSize = CStreaming::GetInfo(modelId).m_nCdSize;
+                            if (CStreaming::GetInfo(modelId).m_nCdSize < neededSectors) {
+                                CStreaming::GetInfo(modelId).m_nCdSize = neededSectors;
+                            }
+
+                            // Select the valid RenderWare buffer (plain or decrypted)
+                            uint8_t* targetBuf = nullptr;
+                            uint8_t* unusedBuf = nullptr;
+                            if (IsValidRenderWareBuffer(plainBuf, fileSize)) {
+                                targetBuf = plainBuf;
+                                unusedBuf = decBuf;
+                            } else if (IsValidRenderWareBuffer(decBuf, fileSize)) {
+                                targetBuf = decBuf;
+                                unusedBuf = plainBuf;
+                            } else {
+                                targetBuf = plainBuf;
+                                unusedBuf = decBuf;
+                            }
+
+                            if (unusedBuf) free(unusedBuf);
+
+                            FLog("VFS: Converting %s for modelId %d (%zu bytes, %u sectors)...", customFileName.c_str(), modelId, fileSize, neededSectors);
+                            bool res = ConvertBufferToObject_orig(targetBuf, modelId);
+
+                            if (res) {
+                                CStreaming::GetInfo(modelId).m_nLoadState = LOADSTATE_LOADED;
+                                {
+                                    std::lock_guard<std::recursive_mutex> lock(g_vfsMutex);
+                                    auto it = g_vfsCustomModelBuffers.find(modelId);
+                                    if (it != g_vfsCustomModelBuffers.end()) {
+                                        free(it->second);
+                                    }
+                                    g_vfsCustomModelBuffers[modelId] = targetBuf;
+                                }
+                                FLog("VFS: ConvertBufferToObject SUCCESS for modelId %d (%s)", modelId, customFileName.c_str());
+                                return true;
+                            } else {
+                                free(targetBuf);
+                                CStreaming::GetInfo(modelId).m_nCdSize = oldCdSize;
+                                FLog("VFS: Warning: Failed to convert custom asset %s for model %d. Falling back to stock asset.", resolvedPath.c_str(), modelId);
+                            }
+                        } else {
+                            free(plainBuf);
+                            free(decBuf);
+                        }
+                    } else {
+                        if (plainBuf) free(plainBuf);
+                        if (decBuf) free(decBuf);
+                        fclose(f);
+                    }
+                } else {
+                    fclose(f);
+                }
+            }
+        }
+    } catch (...) {
+        FLog("VFS: Exception caught in ConvertBufferToObject_hook");
+    }
+
+    return ConvertBufferToObject_orig(fileBuffer, modelId);
+}
+
+std::vector<uintptr_t> g_TexturesToDestroy;
+
+static uintptr_t CollectTexturesCB(uintptr_t texture, void* data) {
+    if (texture) {
+        g_TexturesToDestroy.push_back(texture);
+    }
+    return 1;
+}
+
+void (*RemoveTxd_orig)(int32 index) = nullptr;
+void RemoveTxd_hook(int32 index) {
+    int32 refCount = CTxdStore::GetNumRefs(index);
+
+    if (refCount <= 1) {
+        uintptr_t pTxdDict = CTxdStore::GetTxd(index);
+
+        if (pTxdDict) {
+            g_TexturesToDestroy.clear();
+
+            // RwTexDictionaryForAllTextures
+            CHook::CallFunction<uintptr_t>(g_libGTASA + (VER_x32 ? 0x1E9C3C + 1 : 0x287AA8),
+                                           pTxdDict,
+                                           (uintptr_t)CollectTexturesCB,
+                                           0);
+
+            for (uintptr_t tex : g_TexturesToDestroy) {
+                // Force refCount to 1 so RenderWare destroys raster (VRAM)
+                *(int32_t*)(tex + (VER_x32 ? 0x54 : 0x54*2)) = 1;
+
+                // RwTextureDestroy
+                CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x1DB764 + 1 : 0x277C60), tex);
+            }
+            g_TexturesToDestroy.clear();
+        }
+    }
+
+    if (RemoveTxd_orig) {
+        RemoveTxd_orig(index);
+    }
+}
+
 void InstallSpecialHooks()
 {
     InjectHooks();
@@ -1940,6 +2563,11 @@ void InstallSpecialHooks()
 
 	CHook::InlineHook("_Z32_rxOpenGLDefaultAllInOneRenderCBP10RwResEntryPvhj", &rxOpenGLDefaultAllInOneRenderCB_hook, &rxOpenGLDefaultAllInOneRenderCB);
 	CHook::InlineHook("_ZN25CCustomBuildingDNPipeline18CustomPipeRenderCBEP10RwResEntryPvhj", &CCustomBuildingDNPipeline__CustomPipeRenderCB_hook, &CCustomBuildingDNPipeline__CustomPipeRenderCB);
+
+    CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x001E59F0 : 0x280E44), &RwStreamOpen_hook, &RwStreamOpen_orig);
+    CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x001E5958 : 0x280D24), &RwStreamClose_hook, &RwStreamClose_orig);
+    CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x2D2FD0 : 0x395114), &ConvertBufferToObject_hook, &ConvertBufferToObject_orig);
+    // CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x5D40B8 : 0x6F9130), &RemoveTxd_hook, &RemoveTxd_orig);
 }
 
 #include <EGL/egl.h>

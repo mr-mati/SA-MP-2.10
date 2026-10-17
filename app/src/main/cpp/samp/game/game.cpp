@@ -13,9 +13,14 @@
 #include "Pickups.h"
 #include "game/Models/ModelInfo.h"
 #include "game/Collision/Collision.h"
+#include "World.h"
+#include "CustomAssetManager.h"
+
+extern CNetGame *pNetGame;
 
 void ApplySAMPPatchesInGame();
 void InitScripting();
+extern CNetGame* pNetGame;
 
 bool bUsedPlayerSlots[PLAYER_PED_SLOTS];
 
@@ -572,26 +577,30 @@ void CGame::DisplayGameText(const char* szStr, int iTime, int iSize)
     // CMessages::AddBigMesssage
     (( void (*)(uint16_t*, int, int))(g_libGTASA + (VER_x32 ? 0x0054C62C + 1 : 0x66C150)))(szGameTextMessage, iTime, iSize);
 }
+static int g_iLocalPlayerMoney = 0;
+
 // 0.3.7
 void CGame::AddToLocalMoney(int iAmmount)
 {
+	g_iLocalPlayerMoney += iAmmount;
 	ScriptCommand(&add_to_player_money, 0, iAmmount);
 }
 // 0.3.7
 void CGame::ResetLocalMoney()
 {
 	int iMoney = GetLocalMoney();
-	if (!iMoney) return;
-
-	if (iMoney < 0)
-		AddToLocalMoney(abs(iMoney));
-	else
-		AddToLocalMoney(-(iMoney));
+	if (iMoney != 0) {
+		ScriptCommand(&add_to_player_money, 0, -iMoney);
+	}
+	g_iLocalPlayerMoney = 0;
 }
 // 0.3.7
 int CGame::GetLocalMoney()
 {
-	return 0;
+	if (g_iLocalPlayerMoney != 0) {
+		return g_iLocalPlayerMoney;
+	}
+	return CWorld::Players[0].Score;
 }
 // 0.3.7
 void CGame::DisableEnterExits()
@@ -713,6 +722,7 @@ bool CGame::InitialiseRenderWare() {
     LightsCreate(Scene.m_pRpWorld);
 //	CreateDebugFont();
     CFont::Initialise();
+    CStreaming::ms_memoryAvailable = 384 * 1024 * 1024; // 384 MB Safe Streaming Memory Budget for HD Mods
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x0046FF38 + 1 : 0x55C1C8)); // CHud::Initialise();
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x005B1188 + 1 : 0x6D5970)); // CPlayerSkin::Initialise();
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x005B28D4 + 1 : 0x6D6E30)); // CPostEffects::Initialise();
@@ -793,6 +803,7 @@ void CGame::Process() {
     }
 
     ProcessMainThreadTasks();
+    CustomAssetManager::GetInstance().ProcessPendingAssets();
 
     uint32_t CurrentTimeInCycles;
     uint32_t v1; // r4

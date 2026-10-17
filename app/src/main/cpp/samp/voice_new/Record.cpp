@@ -8,11 +8,15 @@
 
 bool Record::Init(const uint32_t bitrate) noexcept
 {
+    Record::lastBitrate = bitrate;
+
     if(Record::initStatus)
         return false;
 
     if(BASS_IsStarted() == 0)
-        return false;
+    {
+        BASS_Start();
+    }
 
     LogVoice("[sv:dbg:record:init] : module initializing...");
 
@@ -49,14 +53,16 @@ bool Record::Init(const uint32_t bitrate) noexcept
         }
     }
 
-    Memory::ScopeExit deviceListsResetScope { [] { Record::usedDeviceIndex = -1;
-                                                   Record::deviceNamesList.clear();
-                                                   Record::deviceNumbersList.clear(); } };
+    Memory::ScopeExit deviceListsResetScope { [] {
+        Record::deviceNumbersList.clear();
+        Record::deviceNamesList.clear();
+    } };
 
     if(Record::deviceNamesList.empty() || Record::deviceNumbersList.empty())
     {
-        LogVoice("[sv:inf:record:init] : failed to find microphone");
-        return false;
+        LogVoice("[sv:inf:record:init] : no mic in enum, fallback to default device -1");
+        Record::deviceNumbersList.emplace_back(-1);
+        Record::deviceNamesList.emplace_back("Default Microphone");
     }
 
     {
@@ -318,6 +324,11 @@ bool Record::HasMicro() noexcept
 
 bool Record::StartRecording() noexcept
 {
+    if(!Record::initStatus)
+    {
+        Record::Init(Record::lastBitrate > 0 ? Record::lastBitrate : 12000);
+    }
+
     if(!Record::initStatus || Record::recordStatus || Record::checkStatus)
         return false;
 
@@ -411,6 +422,7 @@ void Record::ResetConfigs() noexcept
 }
 
 bool Record::initStatus { false };
+uint32_t Record::lastBitrate { 12000 };
 
 bool Record::checkStatus { false };
 bool Record::recordStatus { false };

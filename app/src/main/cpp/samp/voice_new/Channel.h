@@ -42,13 +42,13 @@ public:
     bool channelstop { false };
 
 private:
-    const HSTREAM handle;
+    HSTREAM handle;
     uint16_t speaker { SV::kNonePlayer };
 
     PlayCallback playCallback;
     StopCallback stopCallback;
 
-    OpusDecoder* const decoder;
+    OpusDecoder* decoder;
     std::array<opus_int16, SV::kFrameSizeInSamples> decBuffer;
 
     uint32_t expectedPacketNumber { 0 };

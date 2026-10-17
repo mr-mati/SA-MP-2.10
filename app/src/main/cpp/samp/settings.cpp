@@ -7,18 +7,18 @@
 
 extern CGame *pGame;
 
-// Dynamically decrypt server host "5.42.223.2" in volatile memory
+// Dynamically decrypt server host "217.18.90.148" in volatile memory
 static inline void GetSecureServerHost(char* outBuffer, size_t maxLen)
 {
-    // XOR Encrypted bytes for "5.42.223.2"
+    // XOR Encrypted bytes for "217.18.90.148"
     // Key: 0x57
     static const unsigned char encData[] = {
-        0x62, 0x79, 0x63, 0x65, 0x79, 0x65, 0x65, 0x64, 0x79, 0x65, 0x00
+        0x65, 0x66, 0x60, 0x79, 0x66, 0x6F, 0x79, 0x6E, 0x67, 0x79, 0x66, 0x63, 0x6F, 0x00
     };
     static const unsigned char xorKey = 0x57;
 
     size_t i = 0;
-    for (; i < 10 && i < maxLen - 1; ++i) {
+    for (; i < 13 && i < maxLen - 1; ++i) {
         outBuffer[i] = (char)(encData[i] ^ xorKey);
     }
     outBuffer[i] = '\0';
@@ -61,9 +61,13 @@ void CSettings::Reload()
     m_Settings.szVersion[length] = '\0';
     m_Settings.bAutoAim = reader.GetBoolean("client", "autoaim", false);
 
-	// FORCE UNCHANGEABLE & ENCRYPTED SERVER HOST AND PORT
-	GetSecureServerHost(m_Settings.szHost, MAX_SETTINGS_STRING);
-	m_Settings.iPort = GetSecureServerPort();
+	// Read host and port from settings.ini or fallback to secure defaults
+	length = reader.Get("client", "host", "").copy(m_Settings.szHost, MAX_SETTINGS_STRING);
+	m_Settings.szHost[length] = '\0';
+	if (m_Settings.szHost[0] == '\0') {
+		GetSecureServerHost(m_Settings.szHost, MAX_SETTINGS_STRING);
+	}
+	m_Settings.iPort = reader.GetInteger("client", "port", GetSecureServerPort());
 
 	// debug
 	m_Settings.bDebug = reader.GetBoolean("debug", "debug", false);

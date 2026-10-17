@@ -5,9 +5,14 @@
 #include "ModelInfo.h"
 #include "../vendor/armhook/patch.h"
 #include "log.h"
+#include <new>
 
 CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
 {
+    if (index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
+        return reinterpret_cast<CVehicleModelInfo*>(ms_modelInfoPtrs[index]);
+    }
+
     auto& pInfo = CModelInfo::ms_vehicleModelInfoStore.AddItem();
 
     ((void(*)(CVehicleModelInfo*))(g_libGTASA + (VER_x32 ? 0x386E98 + 1 : 0x45DF50)))(&pInfo); // CBaseModelInfo::CBaseModelInfo();
@@ -22,6 +27,9 @@ CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
 
 CPedModelInfo* CModelInfo::AddPedModel(int index)
 {
+    if (index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
+        return reinterpret_cast<CPedModelInfo*>(ms_modelInfoPtrs[index]);
+    }
 
     auto& pInfo = CModelInfo::ms_pedModelInfoStore.AddItem();
 
@@ -42,16 +50,22 @@ CDamageAtomicModelInfo* CModelInfo::AddDamageAtomicModel(int32 index)
 
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
 {
-    auto& pInfo = ms_atomicModelInfoStore.AddItem();
+    if (index >= 0 && index < NUM_MODEL_INFOS && ms_modelInfoPtrs[index] != nullptr) {
+        return reinterpret_cast<CAtomicModelInfo*>(ms_modelInfoPtrs[index]);
+    }
 
-    ((void(*)(CAtomicModelInfo*))(g_libGTASA + (VER_x32 ? 0x00384FD8 + 1 : 0x45B3BC)))(&pInfo);
-
-    pInfo.vtable = g_libGTASA + (VER_x32 ? 0x00667444 : 0x82EEE8);
-
-    ((void(*)(CAtomicModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x1C*2))))(&pInfo);
-
-    CModelInfo::SetModelInfo(index, &pInfo);
-    return &pInfo;
+    CAtomicModelInfo* pInfo = CHook::CallFunction<CAtomicModelInfo*>(g_libGTASA + (VER_x32 ? 0x00385010 + 1 : 0x45B428), index);
+    if (!pInfo) {
+        pInfo = new (std::nothrow) CAtomicModelInfo();
+        if (pInfo) {
+            ((void(*)(CAtomicModelInfo*))(g_libGTASA + (VER_x32 ? 0x00384FD8 + 1 : 0x45B3BC)))(pInfo);
+            pInfo->vtable = g_libGTASA + (VER_x32 ? 0x00667444 : 0x82EEE8);
+        }
+    }
+    if (pInfo) {
+        CModelInfo::SetModelInfo(index, pInfo);
+    }
+    return pInfo;
 }
 
 void CModelInfo::Initialise() {

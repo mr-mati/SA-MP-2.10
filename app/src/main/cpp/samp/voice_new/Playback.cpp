@@ -233,9 +233,14 @@ bool Playback::BassInitHookFunc() noexcept
 
     if(BASS_Init(-1, SV::kFrequency, BASS_DEVICE_MONO | BASS_DEVICE_3D, nullptr, nullptr) == 0)
     {
-        LogVoice("[sv:err:playback:bassinithook] : failed to init bass library (code:%d)", BASS_ErrorGetCode());
-        return false;
+        if (BASS_ErrorGetCode() != BASS_ERROR_ALREADY)
+        {
+            LogVoice("[sv:err:playback:bassinithook] : failed to init bass library (code:%d)", BASS_ErrorGetCode());
+            return false;
+        }
     }
+
+    BASS_Start();
 
     /*if(HIWORD(BASS_FX_GetVersion()) != BASSVERSION)
     {

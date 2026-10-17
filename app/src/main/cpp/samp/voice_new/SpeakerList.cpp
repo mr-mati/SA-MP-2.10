@@ -98,10 +98,6 @@ void SpeakerList::Render()
                     {
                         for(const auto& playerStream : SpeakerList::playerStreams[playerId])
                         {
-                            if (pAudioStream)
-                            {
-                                pAudioStream->Stop(true);
-                            }
                             if(playerStream.second.GetType() == StreamType::LocalStreamAtPlayer)
                             {
                                 CVector VecPos;
@@ -119,10 +115,6 @@ void SpeakerList::Render()
 
                         if(curTextLine < 4 && playerName && strlen(playerName))
                         {
-                            if (pAudioStream)
-                            {
-                                pAudioStream->Stop(true);
-                            }
                             ImVec2 a = ImVec2(textPos.x, textPos.y);
                             ImVec2 b = ImVec2(textPos.x + pUI->GetFontSize() / 2, textPos.y + pUI->GetFontSize() / 2);
                             ImGui::GetBackgroundDrawList()->AddImage((ImTextureID)SpeakerList::tSpeakerIcon->raster, a, b);

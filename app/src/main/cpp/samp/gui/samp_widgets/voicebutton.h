@@ -54,7 +54,8 @@ public:
 
 	void setRecording(bool recording) 
 	{ 
-		if (recording == 1) countdown = 200;
+		if (recording == 1) countdown = 999999;
+		else countdown = 0;
 		m_recording = recording;
 		this->setCaptionColor(m_recording ? ImColor(1.0f, 0.0f, 0.0f) : ImColor(1.0f, 1.0f, 1.0f));
 	}

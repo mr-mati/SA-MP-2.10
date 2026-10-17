@@ -38,6 +38,7 @@ public:
 
 private:
     static bool initStatus;
+    static uint32_t lastBitrate;
 
     static bool checkStatus;
     static bool recordStatus;

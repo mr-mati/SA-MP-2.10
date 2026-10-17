@@ -7,8 +7,12 @@ extern CGame* pGame;
 // 0.3.7
 CActor::CActor(int iSkin, float fX, float fY, float fZ, float fAngle)
 {
-    if (!CStreaming::TryLoadModel(iSkin))
-        throw std::runtime_error("Model not loaded");
+    if (!CStreaming::TryLoadModel(iSkin)) {
+        FLog("CActor: Model %d failed to load", iSkin);
+        m_pPed = nullptr;
+        m_dwGTAId = 0;
+        return;
+    }
 
     if (!IsValidPedModel(iSkin))
     {

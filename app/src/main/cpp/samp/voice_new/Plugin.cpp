@@ -322,6 +322,9 @@ bool Plugin::PluginInitHandler(const SV::PluginInitPacket& initPacket)
         LogVoice("[sv:inf:plugin:packet:init] : failed init record");
     }
 
+    MicroIcon::Show();
+    SpeakerList::Show();
+
     return true;
 }
 
@@ -619,6 +622,28 @@ void Plugin::OnDeviceFree()
 {
     SpeakerList::Free();
     MicroIcon::Free();
+}
+
+void Plugin::SetVoiceRecording(bool active)
+{
+    constexpr uint8_t defaultKey = 0x42;
+    if (active) {
+        if (!Plugin::recordStatus) {
+            Plugin::recordStatus = true;
+            Record::StartRecording();
+            SV::PressKeyPacket pressKeyPacket{};
+            pressKeyPacket.keyId = defaultKey;
+            Network::SendControlPacket(SV::ControlPacketType::pressKey, &pressKeyPacket, sizeof(pressKeyPacket));
+        }
+    } else {
+        if (Plugin::recordStatus) {
+            Plugin::recordStatus = false;
+            Record::StopRecording();
+            SV::ReleaseKeyPacket releaseKeyPacket{};
+            releaseKeyPacket.keyId = defaultKey;
+            Network::SendControlPacket(SV::ControlPacketType::releaseKey, &releaseKeyPacket, sizeof(releaseKeyPacket));
+        }
+    }
 }
 
 bool Plugin::muteStatus { false };

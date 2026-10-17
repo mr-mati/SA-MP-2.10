@@ -23,24 +23,37 @@ void* audioStreamThread(void*)
 	g_bAudioStreamThreadWorked = true;
 	if (bassStream)
 	{
-		BASS_ChannelStop(bassStream);
+		BASS_StreamFree(bassStream);
 		bassStream = 0;
 	}
 
-	bassStream = BASS_StreamCreateURL(g_szAudioStreamUrl, 0, 0x940000, 0,0);
-	BASS_ChannelPlay(bassStream, 0);
+	bassStream = BASS_StreamCreateURL(g_szAudioStreamUrl, 0, BASS_STREAM_AUTOFREE, 0, 0);
+	if (!bassStream)
+	{
+		bassStream = BASS_StreamCreateURL(g_szAudioStreamUrl, 0, 0, 0, 0);
+	}
 
-	//BASS_ChannelSetSync(bassStream, 4, 0, 0, 0);
-	//BASS_ChannelSetSync(bassStream, 12, 0, 0, 0);
+	if (bassStream)
+	{
+		BASS_ChannelSetAttribute(bassStream, BASS_ATTRIB_VOL, 1.0f);
+		BASS_ChannelPlay(bassStream, 0);
+	}
+	else
+	{
+		FLog("AudioStream create error: %d", BASS_ErrorGetCode());
+	}
 
 	while (!g_bAudioStreamStop)
 	{
-		// ..
-		usleep(2000);
+		usleep(20000);
 	}
 
-	BASS_ChannelStop(bassStream);
-	bassStream = 0;
+	if (bassStream)
+	{
+		BASS_ChannelStop(bassStream);
+		BASS_StreamFree(bassStream);
+		bassStream = 0;
+	}
 	g_bAudioStreamThreadWorked = false;
 	pthread_exit(0);
 }
@@ -53,13 +66,17 @@ CAudioStream::CAudioStream()
 bool CAudioStream::Initialize()
 {
 	bassStream = 0;
-	//BASS_Free();
-	//if (!BASS_Init(-1, 44100, 0)) return false;		//if (!BASS_Init(-1, 48000, 0)) return false;
 
-	BASS_SetConfigPtr(16, "SA-MP/0.3");
-	//BASS_SetConfig(5, ) volume
-	BASS_SetConfig(21, 1);			// BASS_CONFIG_NET_PLAYLIST
-	BASS_SetConfig(11, 10000);		// BASS_CONFIG_NET_TIMEOUT
+	if (BASS_ErrorGetCode() == BASS_ERROR_INIT || BASS_IsStarted() == 0)
+	{
+		BASS_Init(-1, 44100, 0, nullptr, nullptr);
+		BASS_Start();
+	}
+
+	BASS_SetConfigPtr(BASS_CONFIG_NET_AGENT, "SA-MP/0.3");
+	BASS_SetConfig(BASS_CONFIG_NET_PLAYLIST, 1);
+	BASS_SetConfig(BASS_CONFIG_NET_TIMEOUT, 10000);
+	BASS_SetConfig(BASS_CONFIG_NET_PREBUF, 0);
 
 	m_bInited = true;
 	return true;
@@ -67,16 +84,15 @@ bool CAudioStream::Initialize()
 
 void CAudioStream::Process()
 {
-	if (g_bAudioStreamThreadWorked)
+	if (g_bAudioStreamThreadWorked && bassStream)
 	{
-		// ..
-		if (pGame->IsGamePaused())
+		if (pGame && pGame->IsGamePaused())
 		{
-			BASS_SetConfig(5, 0);
+			BASS_ChannelSetAttribute(bassStream, BASS_ATTRIB_VOL, 0.0f);
 		}
 		else
 		{
-			BASS_SetConfig(5, 5000);
+			BASS_ChannelSetAttribute(bassStream, BASS_ATTRIB_VOL, 1.0f);
 		}
 	}
 }

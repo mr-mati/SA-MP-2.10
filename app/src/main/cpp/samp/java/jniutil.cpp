@@ -36,6 +36,7 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
     s_addChatMessage = env->GetMethodID(clas, "addChatMessage", "(Ljava/lang/String;Ljava/lang/String;)V");
     s_setNearVehicle = env->GetMethodID(clas, "setNearVehicle", "(Z)V");
     s_setInVehicle = env->GetMethodID(clas, "setInVehicle", "(Z)V");
+    s_updatePlayerStats = env->GetMethodID(clas, "updatePlayerStats", "(FFFFIIIIZ)V");
 
     env->DeleteLocalRef(clas);
 }
@@ -196,10 +197,22 @@ void CJavaWrapper::HideEditObject() {
     env->CallVoidMethod(this->activity, this->s_hideEditObject);
 }
 
+static JNIEnv* getJNIEnv()
+{
+    if (!javaVM) return nullptr;
+    JNIEnv* env = nullptr;
+    jint res = javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    if (res == JNI_EDETACHED) {
+        if (javaVM->AttachCurrentThread(&env, nullptr) != JNI_OK) {
+            return nullptr;
+        }
+    }
+    return env;
+}
+
 void CJavaWrapper::AddChatMessage(const char* nick, const char* message)
 {
-    JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    JNIEnv* env = getJNIEnv();
     if (!env || !activity || !s_addChatMessage) return;
 
     jstring jNick = (nick && strlen(nick) > 0) ? env->NewStringUTF(nick) : env->NewStringUTF("");
@@ -215,8 +228,7 @@ void CJavaWrapper::AddChatMessage(const char* nick, const char* message)
 
 void CJavaWrapper::SetNearVehicle(bool nearVehicle)
 {
-    JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    JNIEnv* env = getJNIEnv();
     if (!env || !activity || !s_setNearVehicle) return;
 
     env->CallVoidMethod(activity, s_setNearVehicle, nearVehicle);
@@ -226,11 +238,20 @@ void CJavaWrapper::SetNearVehicle(bool nearVehicle)
 
 void CJavaWrapper::SetInVehicle(bool inVehicle)
 {
-    JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    JNIEnv* env = getJNIEnv();
     if (!env || !activity || !s_setInVehicle) return;
 
     env->CallVoidMethod(activity, s_setInVehicle, inVehicle);
+
+    EXCEPTION_CHECK(env);
+}
+
+void CJavaWrapper::UpdatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, bool isHudVisible)
+{
+    JNIEnv* env = getJNIEnv();
+    if (!env || !activity || !s_updatePlayerStats) return;
+
+    env->CallVoidMethod(activity, s_updatePlayerStats, health, maxHealth, armour, breath, money, weaponId, ammo, inClip, (jboolean)isHudVisible);
 
     EXCEPTION_CHECK(env);
 }

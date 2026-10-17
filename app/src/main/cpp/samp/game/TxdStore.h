@@ -53,7 +53,11 @@ public:
     static void RemoveTxdSlot(int32 index);
     static void RemoveTxd(int32 index);
 
+    static bool LoadTxd(int32 index, const char* filename);
+    static void AddRef(int32 index);
+
     static int32 GetNumRefs(int32 index);
+    static uintptr_t GetTxd(int32 index);
 
     static auto FindOrAddTxdSlot(const char* name, const char* dbName) {
         auto slot = CTxdStore::FindTxdSlot(name);

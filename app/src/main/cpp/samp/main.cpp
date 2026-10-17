@@ -16,6 +16,8 @@
 
 // voice
 #include "voice_new/Plugin.h"
+#include "voice_new/Record.h"
+#include "voice_new/Network.h"
 
 #include "vendor/armhook/patch.h"
 #include "vendor/str_obfuscator/str_obfuscator.hpp"
@@ -48,6 +50,7 @@ MaterialTextGenerator* pMaterialTextGenerator = nullptr;
 bool bDebug = false;
 bool bGameInited = false;
 bool bNetworkInited = false;
+bool g_bCustomHudEnabled = true;
 
 uintptr_t g_libGTASA = 0x00;
 uintptr_t g_libSAMP = 0x00;
@@ -226,7 +229,7 @@ void DoInitStuff()
 		pGame->ToggleThePassingOfTime(false);
 
 		// voice
-		/*LogVoice("[dbg:samp:load] : module loading...");
+		LogVoice("[dbg:samp:load] : module loading...");
 
 		for (const auto& loadCallback : Samp::loadCallbacks) {
 			if (loadCallback != nullptr) {
@@ -234,7 +237,7 @@ void DoInitStuff()
 			}
 		}
 
-		Samp::loadStatus = true;*/
+		Samp::loadStatus = true;
 
 		LogVoice("[dbg:samp:load] : module loaded");
 
@@ -294,6 +297,22 @@ extern "C" {
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_reloadSettings(JNIEnv *pEnv, jobject thiz)
 	{
 		Java_xyz_mr_1mati_MegaCity_game_SAMP_reloadSettings(pEnv, thiz);
+	}
+
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_setCustomHudEnabled(JNIEnv *pEnv, jobject thiz, jboolean enabled)
+	{
+		g_bCustomHudEnabled = enabled;
+		if (g_libGTASA) {
+			if (!enabled) {
+				*(uint8_t*)(g_libGTASA + (VER_x32 ? 0x819D88 : 0x9FF3A8)) = 1;
+			} else {
+				*(uint8_t*)(g_libGTASA + (VER_x32 ? 0x819D88 : 0x9FF3A8)) = 0;
+			}
+		}
+	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_setCustomHudEnabled(JNIEnv *pEnv, jobject thiz, jboolean enabled)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_setCustomHudEnabled(pEnv, thiz, enabled);
 	}
 
 	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
@@ -392,6 +411,32 @@ extern "C" {
 	{
 		Java_xyz_mr_1mati_MegaCity_game_SAMP_sendPassengerEnter(pEnv, thiz);
 	}
+
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_setVoiceRecording(JNIEnv *pEnv, jobject thiz, jboolean active)
+	{
+		if (pUI && pUI->voicebutton()) {
+			pUI->voicebutton()->setRecording(active == JNI_TRUE);
+		}
+		Plugin::SetVoiceRecording(active == JNI_TRUE);
+	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_setVoiceRecording(JNIEnv *pEnv, jobject thiz, jboolean active)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_setVoiceRecording(pEnv, thiz, active);
+	}
+
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_cycleNextWeapon(JNIEnv *pEnv, jobject thiz)
+	{
+		if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+			CPlayerPed* pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+			if (pLocalPed) {
+				pLocalPed->CycleNextWeapon();
+			}
+		}
+	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_cycleNextWeapon(JNIEnv *pEnv, jobject thiz)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_cycleNextWeapon(pEnv, thiz);
+	}
 }
 
 void MainLoop()
@@ -407,14 +452,20 @@ void MainLoop()
 	if (pNetGame) {
 		pNetGame->Process();
 
-		if (pGame && pGame->FindPlayerPed() && pJavaWrapper) {
-			CPlayerPed* pLocalPed = pGame->FindPlayerPed();
-			bool isNearVeh = false;
-			bool isInVeh = false;
+		if (pJavaWrapper) {
+			CPlayerPed* pLocalPed = nullptr;
+			if (pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+				pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+			}
+			if (!pLocalPed && pGame) {
+				pLocalPed = pGame->FindPlayerPed();
+			}
+
 			if (pLocalPed) {
-				isInVeh = pLocalPed->IsInVehicle();
+				bool isNearVeh = false;
+				bool isInVeh = pLocalPed->IsInVehicle();
 				if (!isInVeh) {
-					CVehiclePool* pVehPool = pNetGame ? pNetGame->GetVehiclePool() : nullptr;
+					CVehiclePool* pVehPool = pNetGame->GetVehiclePool();
 					if (pVehPool) {
 						VEHICLEID nearestId = pVehPool->FindNearestToLocalPlayerPed();
 						if (nearestId != INVALID_VEHICLE_ID) {
@@ -430,16 +481,100 @@ void MainLoop()
 						}
 					}
 				}
-			}
-			static bool s_lastNearState = false;
-			if (s_lastNearState != isNearVeh) {
-				s_lastNearState = isNearVeh;
-				pJavaWrapper->SetNearVehicle(isNearVeh);
-			}
-			static bool s_lastInVehState = false;
-			if (s_lastInVehState != isInVeh) {
-				s_lastInVehState = isInVeh;
-				pJavaWrapper->SetInVehicle(isInVeh);
+				static bool s_lastNearState = false;
+				if (s_lastNearState != isNearVeh) {
+					s_lastNearState = isNearVeh;
+					pJavaWrapper->SetNearVehicle(isNearVeh);
+				}
+				static bool s_lastInVehState = false;
+				if (s_lastInVehState != isInVeh) {
+					s_lastInVehState = isInVeh;
+					pJavaWrapper->SetInVehicle(isInVeh);
+				}
+
+				// Player Stats Update for Custom HUD
+				if (pLocalPed->m_pPed) {
+					CPedGTA* pPed = pLocalPed->m_pPed;
+
+					float hp = pLocalPed->GetHealth();
+					float maxHp = (pPed->m_fMaxHealth > 0.0f) ? pPed->m_fMaxHealth : 100.0f;
+					float armour = pLocalPed->GetArmour();
+					float breath = 100.0f;
+
+					if (pPed->m_pPlayerData) {
+						breath = pPed->m_pPlayerData->m_fBreath;
+						if (breath > 100.0f) breath = 100.0f;
+						if (breath < 0.0f) breath = 0.0f;
+					}
+
+					int money = pGame ? pGame->GetLocalMoney() : 0;
+
+					int weaponId = 0;
+					int ammo = 0;
+					int inClip = 0;
+
+					CWeapon* pWep = pLocalPed->GetCurrentWeaponSlot();
+					if (pWep && pWep->dwType != WEAPON_UNARMED) {
+						weaponId = (int)pWep->dwType;
+						inClip = (int)pWep->dwAmmoInClip;
+						ammo = (int)pWep->dwAmmo;
+					} else {
+						uint8_t activeSlot = pPed->m_nActiveWeaponSlot;
+						if (activeSlot == 0 && pPed->m_pPlayerData) {
+							uint8_t chosenSlot = pPed->m_pPlayerData->m_nChosenWeapon;
+							if (chosenSlot < 13 && pPed->m_aWeapons[chosenSlot].dwType != WEAPON_UNARMED) {
+								activeSlot = chosenSlot;
+							}
+						}
+						if (activeSlot < 13) {
+							CWeapon* pActiveWep = &pPed->m_aWeapons[activeSlot];
+							weaponId = (int)pActiveWep->dwType;
+							inClip = (int)pActiveWep->dwAmmoInClip;
+							ammo = (int)pActiveWep->dwAmmo;
+						}
+					}
+
+					bool isHudVisible = true;
+					if (g_libGTASA) {
+						uint8_t bScriptHidden = *(uint8_t*)(g_libGTASA + (VER_x32 ? 0x991FD8 : 0xC20DFC));
+						if (bScriptHidden != 0) isHudVisible = false;
+					}
+					if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+						if (pNetGame->GetPlayerPool()->GetLocalPlayer()->IsSpectating()) {
+							isHudVisible = false;
+						}
+					}
+
+					static uint32_t s_dwLastHudUpdateTick = 0;
+					uint32_t dwCurrentTick = GetTickCount();
+
+					static float s_lastHp = -999.0f;
+					static float s_lastArmour = -999.0f;
+					static float s_lastBreath = -999.0f;
+					static int s_lastMoney = -999;
+					static int s_lastWeapon = -999;
+					static int s_lastAmmo = -999;
+					static int s_lastInClip = -999;
+					static bool s_lastHudVisible = false;
+
+					bool bChanged = (s_lastHp != hp || s_lastArmour != armour || s_lastBreath != breath ||
+									 s_lastMoney != money || s_lastWeapon != weaponId ||
+									 s_lastAmmo != ammo || s_lastInClip != inClip || s_lastHudVisible != isHudVisible);
+
+					if (bChanged || (dwCurrentTick - s_dwLastHudUpdateTick) > 100) {
+						s_dwLastHudUpdateTick = dwCurrentTick;
+						s_lastHp = hp;
+						s_lastArmour = armour;
+						s_lastBreath = breath;
+						s_lastMoney = money;
+						s_lastWeapon = weaponId;
+						s_lastAmmo = ammo;
+						s_lastInClip = inClip;
+						s_lastHudVisible = isHudVisible;
+
+						pJavaWrapper->UpdatePlayerStats(hp, maxHp, armour, breath, money, weaponId, ammo, inClip, isHudVisible);
+					}
+				}
 			}
 		}
 	}
@@ -466,10 +601,17 @@ void InitGui()
 #include "armhook/patch.h"
 #include "util/CUtil.h"
 void SetUpGLHooks();
+extern "C" void RegisterAssetManagerJNI(JNIEnv* env);
+
 jint JNI_OnLoad(JavaVM* vm, void* reserved)
 {
 	javaVM = vm;
 	LOGI("SA-MP library loaded! Build time: " __DATE__ " " __TIME__);
+
+	JNIEnv* env = nullptr;
+	if (vm->GetEnv((void**)&env, JNI_VERSION_1_6) == JNI_OK && env != nullptr) {
+		RegisterAssetManagerJNI(env);
+	}
 
 	g_libGTASA = CUtil::FindLib("libGTASA.so");
 	if (g_libGTASA == 0x00) {

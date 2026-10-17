@@ -570,6 +570,28 @@ void CPlayerPed::GiveWeapon(int iWeaponId, int iAmmo)
 
 void CPlayerPed::SetArmedWeapon(uint8_t weapon, bool unk)
 {
+	if (!m_pPed) return;
+	CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x004A521C + 1 : 0x59B86C), m_pPed, (int)weapon);
+}
+
+void CPlayerPed::SetCurrentWeaponSlot(uint8_t slot)
+{
+	if (!m_pPed) return;
+	CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x004A51AC + 1 : 0x59B7FC), m_pPed, (int)slot);
+}
+
+void CPlayerPed::CycleNextWeapon()
+{
+	if (!m_pPed) return;
+	uint8_t currentSlot = m_pPed->m_nActiveWeaponSlot;
+	for (int i = 1; i <= 13; i++) {
+		uint8_t nextSlot = (currentSlot + i) % 13;
+		CWeapon* pWep = &m_pPed->m_aWeapons[nextSlot];
+		if (pWep->dwType != WEAPON_UNARMED && (pWep->dwAmmo > 0 || nextSlot == 0)) {
+			SetCurrentWeaponSlot(nextSlot);
+			break;
+		}
+	}
 }
 // 0.3.7
 void CPlayerPed::SetTargetRotation(float fRotation)

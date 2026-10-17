@@ -12,7 +12,7 @@ endif()
 add_definitions(-DIMGUI_USE_WCHAR32)
 
 # Add source files
-file(GLOB_RECURSE SOURCES
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_LIST_DIR}/*.c*
         ${CMAKE_CURRENT_LIST_DIR}/**/*.c*
         ${CMAKE_CURRENT_LIST_DIR}/**/**/*.c*

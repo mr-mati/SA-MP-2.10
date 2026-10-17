@@ -18,7 +18,8 @@ Channel::Channel(const uint32_t channelFlags)
     {
         if(this->decoder != nullptr) opus_decoder_destroy(this->decoder);
         if(this->handle != NULL) BASS_StreamFree(this->handle);
-        throw std::exception();
+        FLog("[sv:err:channel] Failed to create voice channel.");
+        return;
     }
 }
 

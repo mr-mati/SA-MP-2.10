@@ -2534,14 +2534,14 @@ static RpAtomic* RenderValidAtomicCB(RpAtomic* atomic, void* data) {
     if (!atomic->geometry || (uintptr_t)atomic->geometry < 0x10000) return atomic;
 
     // Check OpenGL instancing. (Catch 1.0f/0x3f800000 NaN garbage too)
-    uintptr_t repEntry = *(uintptr_t*)((uintptr_t)atomic + 0x14);
+    uintptr_t repEntry = (uintptr_t)atomic->repEntry;
     if (!repEntry || repEntry == 0x3f800000 || repEntry < 0x10000) {
         FLog("RenderValidAtomicCB: Blocked uninstanced or corrupted atomic!");
         return atomic;
     }
 
-    if (!atomic->renderCallBack || (uintptr_t)atomic->renderCallBack == (g_libGTASA + (VER_x32 ? 0x002138DC + 1 : 0x2B9B08))) {
-        atomic->renderCallBack = (RpAtomicCallBackRender)(g_libGTASA + (VER_x32 ? 0x005D4480 + 1 : 0x6FA180));
+    if (!atomic->renderCallBack) {
+        atomic->renderCallBack = (RpAtomicCallBackRender)(g_libGTASA + (VER_x32 ? 0x002138DC + 1 : 0x2B9B08));
     }
 
     // Safety check for renderCallBack pointer
@@ -2574,10 +2574,10 @@ float GetModelColSphereRadius(int iModel)
 {
 	uintptr_t modelInfo = GetModelInfoByID(iModel);
 
-	if (modelInfo)
+	if (modelInfo && modelInfo >= 0x10000)
 	{
-		uintptr_t colModel = *(uintptr_t*)(modelInfo + 0x2C);
-		if (colModel != 0) {
+		uintptr_t colModel = *(uintptr_t*)(modelInfo + (VER_x32 ? 0x2C : 0x30));
+		if (colModel != 0 && colModel >= 0x10000 && (colModel & 3) == 0) {
 			return *(float*)(colModel + 0x24);
 		}
 	}
@@ -2590,16 +2590,23 @@ void GetModelColSphereVecCenter(int iModel, RwV3d* vec)
 {
 	uintptr_t modelInfo = GetModelInfoByID(iModel);
 
-	if (modelInfo)
+	if (modelInfo && modelInfo >= 0x10000)
 	{
-		uintptr_t colModel = *(uintptr_t*)(modelInfo + 0x2C);
-		if (colModel != 0) {
-            RwV3d* v = (RwV3d*)(colModel + 0x18);
+		uintptr_t colModel = *(uintptr_t*)(modelInfo + (VER_x32 ? 0x2C : 0x30));
+		if (colModel != 0 && colModel >= 0x10000 && (colModel & 3) == 0) {
+			RwV3d* v = (RwV3d*)(colModel + 0x18);
 
 			vec->x = v->x;
 			vec->y = v->y;
 			vec->z = v->z;
+			return;
 		}
+	}
+
+	if (vec) {
+		vec->x = 0.0f;
+		vec->y = 0.0f;
+		vec->z = 0.0f;
 	}
 }
 
@@ -2712,13 +2719,15 @@ void RwMatrixInvert(RwMatrix *matOut, RwMatrix *matIn)
 	(( void (*)(RwMatrix*, RwMatrix*))(g_libGTASA+0x1E3A28+1))(matOut, matIn);
 }
 
-int GetTaskTypeFromTask(uint32_t *task)
+int GetTaskTypeFromTask(uintptr_t *task)
 {
-	if(!task || *task < g_libGTASA+0x6653F4 || *task > g_libGTASA+0x66D641) 
-		return 0;
+    if(!task) return 0;
 
-	uint32_t dwTaskVtbl = task[0];
-	return (( int (*)(uint32_t))(*(void**)(dwTaskVtbl+0x14)))(dwTaskVtbl); // CTask*:GetTaskType
+    uintptr_t dwTaskVtbl = task[0];
+    if(!dwTaskVtbl || dwTaskVtbl < g_libGTASA + (VER_x32 ? 0x6653F4 : 0x820000) || dwTaskVtbl > g_libGTASA + (VER_x32 ? 0x66D641 : 0x870000))
+        return 0;
+
+    return ((int (*)(uintptr_t))(*(uintptr_t*)(dwTaskVtbl + (VER_x32 ? 0x14 : 0x28))))(dwTaskVtbl); // CTask*:GetTaskType
 }
 
 int Game_PedStatPrim(int model_id)

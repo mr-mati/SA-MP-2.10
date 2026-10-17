@@ -13,14 +13,15 @@ android {
     defaultConfig {
         applicationId = "xyz.mr_mati.MegaCity"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 105
-        versionName = "0.8.2.1"
+        targetSdk = 30
+        versionCode = 1
+        versionName = "1.0.0"
 
         multiDexEnabled = true
 
         ndk {
             abiFilters.add("armeabi-v7a")
+            abiFilters.add("arm64-v8a")
         }
 
         externalNativeBuild {
@@ -32,6 +33,30 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a")
+            isUniversalApk = true
+        }
+    }
+
+    // Assign higher version codes to 64-bit ABI so 64-bit devices prioritize arm64-v8a
+    val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2)
+
+    applicationVariants.all {
+        val variant = this
+        variant.outputs.forEach { output ->
+            val abiOutput = output as? com.android.build.gradle.internal.api.ApkVariantOutputImpl
+            if (abiOutput != null) {
+                val abiName = abiOutput.getFilter(com.android.build.OutputFile.ABI)
+                val baseAbiCode = abiCodes[abiName] ?: 0
+                abiOutput.versionCodeOverride = (variant.versionCode * 10) + baseAbiCode
+            }
+        }
+    }
+
     sourceSets {
         getByName("main") {
             jniLibs.srcDirs("src/main/jniLibs", "src/main/cpp/samp/vendor/bass/libs")
@@ -40,6 +65,7 @@ android {
 
     packaging {
         jniLibs {
+            useLegacyPackaging = true
             excludes.add("META-INF/*")
             keepDebugSymbols.add("**/*.so")
         }

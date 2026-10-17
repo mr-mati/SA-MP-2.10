@@ -4,6 +4,8 @@
     package="xyz.mr_mati.MegaCity"
     android:installLocation="auto">
 
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="30" />
+
     <uses-permission android:name="INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
@@ -38,6 +40,8 @@
     <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
 
     <application
+        android:appCategory="game"
+        tools:targetApi="26"
         android:gwpAsanMode="never"
         android:requestLegacyExternalStorage="true"
         android:banner="@mipmap/ic_launcher"
@@ -52,6 +56,10 @@
         android:theme="@style/Theme.AppCompat.Light.NoActionBar"
         android:usesCleartextTraffic="true"
         android:windowSoftInputMode="adjustNothing">
+
+        <meta-data
+            android:name="android.game_mode_config"
+            android:resource="@xml/game_mode_config" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -89,7 +97,7 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustNothing"
-            android:exported="false">
+            android:exported="true">
         </activity>
 
         <activity

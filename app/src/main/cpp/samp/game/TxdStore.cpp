@@ -47,6 +47,14 @@ void CTxdStore::PopCurrentTxd() {
 }
 
 void CTxdStore::SetCurrentTxd(int32 index) {
+    if (index < 0) return;
+    if (!ms_pTxdPool) {
+        ms_pTxdPool = *reinterpret_cast<CTxdPool**>(g_libGTASA + (VER_x32 ? 0x6790C0 : 0x850118));
+    }
+    if (ms_pTxdPool) {
+        TxdDef* txd = ms_pTxdPool->GetAt(index);
+        if (!txd) return;
+    }
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x5D4144 + 1 : 0x6F91EC), index, nullptr);
 }
 

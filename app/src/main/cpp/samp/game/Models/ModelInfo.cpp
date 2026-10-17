@@ -54,18 +54,16 @@ CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
         return reinterpret_cast<CAtomicModelInfo*>(ms_modelInfoPtrs[index]);
     }
 
-    CAtomicModelInfo* pInfo = CHook::CallFunction<CAtomicModelInfo*>(g_libGTASA + (VER_x32 ? 0x00385010 + 1 : 0x45B428), index);
-    if (!pInfo) {
-        pInfo = new (std::nothrow) CAtomicModelInfo();
-        if (pInfo) {
-            ((void(*)(CAtomicModelInfo*))(g_libGTASA + (VER_x32 ? 0x00384FD8 + 1 : 0x45B3BC)))(pInfo);
-            pInfo->vtable = g_libGTASA + (VER_x32 ? 0x00667444 : 0x82EEE8);
-        }
-    }
-    if (pInfo) {
-        CModelInfo::SetModelInfo(index, pInfo);
-    }
-    return pInfo;
+    auto& pInfo = CModelInfo::ms_atomicModelInfoStore.AddItem();
+
+    ((void(*)(CAtomicModelInfo*))(g_libGTASA + (VER_x32 ? 0x00384FD8 + 1 : 0x45B3BC)))(&pInfo); // CBaseModelInfo::CBaseModelInfo();
+
+    pInfo.vtable = g_libGTASA + (VER_x32 ? 0x00667444 : 0x82EEE8);
+
+    ((void(*)(CAtomicModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x1C*2))))(&pInfo);
+
+    CModelInfo::SetModelInfo(index, &pInfo);
+    return &pInfo;
 }
 
 void CModelInfo::Initialise() {

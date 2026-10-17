@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import xyz.mr_mati.MegaCity.launcher.config.Config
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileOutputStream
@@ -37,8 +38,8 @@ data class DownloadUiState(
     val speedText: String = "",
     val statusMessage: String = "آماده دانلود",
     val isUpdateAvailable: Boolean = false,
-    val latestVersionName: String = "0.8.2.1",
-    val currentVersionName: String = "0.8.2.1",
+    val latestVersionName: String = Config.CLIENT_VERSION_NAME,
+    val currentVersionName: String = Config.CLIENT_VERSION_NAME,
     val checkUpdateStatus: String = "بررسی نشده"
 )
 
@@ -56,10 +57,9 @@ class DownloadViewModel(private val context: Context) : ViewModel() {
 
     fun checkGameDataPresence() {
         viewModelScope.launch(Dispatchers.IO) {
-            val candidatePaths = listOf(
-                File(context.getExternalFilesDir(null), ""),
-                File("/storage/emulated/0/Android/data/${context.packageName}/files"),
-                File("/storage/emulated/0/GTA")
+            val candidatePaths = listOfNotNull(
+                context.getExternalFilesDir(null),
+                File(context.filesDir, "")
             )
 
             var foundPath = ""
@@ -79,10 +79,11 @@ class DownloadViewModel(private val context: Context) : ViewModel() {
                 }
             }
 
+            val defaultPath = (context.getExternalFilesDir(null) ?: context.filesDir).absolutePath
             withContext(Dispatchers.Main) {
                 uiState = uiState.copy(
                     isDataInstalled = isInstalled,
-                    installedPath = if (isInstalled) foundPath else "/storage/emulated/0/Android/data/${context.packageName}/files",
+                    installedPath = if (isInstalled) foundPath else defaultPath,
                     statusMessage = if (isInstalled) "دیتا نصب شده و آماده اجرا است" else "دیتا یافت نشد (نیاز به دانلود)"
                 )
             }
@@ -92,9 +93,10 @@ class DownloadViewModel(private val context: Context) : ViewModel() {
     private fun checkCurrentAppVersion() {
         try {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            uiState = uiState.copy(currentVersionName = pInfo.versionName ?: "0.8.2.1")
+            uiState = uiState.copy(currentVersionName = pInfo.versionName ?: Config.CLIENT_VERSION_NAME)
         } catch (e: Exception) {
             e.printStackTrace()
+            uiState = uiState.copy(currentVersionName = Config.CLIENT_VERSION_NAME)
         }
     }
 
@@ -102,31 +104,18 @@ class DownloadViewModel(private val context: Context) : ViewModel() {
         uiState = uiState.copy(checkUpdateStatus = "در حال بررسی سرور...")
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val url = URL("https://samp-mobile.shop/client_config.json")
-                val connection = url.openConnection() as HttpURLConnection
-                connection.connectTimeout = 10000
-                connection.readTimeout = 10000
-                connection.connect()
-
-                if (connection.responseCode == 200) {
-                    val reader = BufferedReader(InputStreamReader(connection.inputStream))
-                    val sb = StringBuilder()
-                    var line: String?
-                    while (reader.readLine().also { line = it } != null) {
-                        sb.append(line)
-                    }
-                    reader.close()
-
-                    val configJson = JSONObject(sb.toString()).getJSONObject("client_config")
-                    val versionCode = configJson.optInt("version_code", 105)
-                    val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-
-                    val isNewer = versionCode > pInfo.versionCode
+                val (client, _) = xyz.mr_mati.MegaCity.launcher.util.UpdateManager.checkForUpdates()
+                
+                val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                val currentVersionCode = pInfo.versionCode
+                
+                if (client != null) {
+                    val isNewer = client.versionCode > currentVersionCode
                     withContext(Dispatchers.Main) {
                         uiState = uiState.copy(
                             isUpdateAvailable = isNewer,
-                            latestVersionName = if (isNewer) "0.8.3" else (pInfo.versionName ?: "0.8.2.1"),
-                            checkUpdateStatus = if (isNewer) "نسخه جدید موجود است!" else "شما از آخرین نسخه استفاده می‌کنید (0.8.2.1)"
+                            latestVersionName = if (isNewer) (client.latestVersion ?: "نامشخص") else (pInfo.versionName ?: Config.CLIENT_VERSION_NAME),
+                            checkUpdateStatus = if (isNewer) "نسخه جدید موجود است!" else "شما از آخرین نسخه استفاده می‌کنید (${pInfo.versionName ?: Config.CLIENT_VERSION_NAME})"
                         )
                     }
                 } else {
@@ -143,10 +132,13 @@ class DownloadViewModel(private val context: Context) : ViewModel() {
         }
     }
 
-    fun startDownloadGameData() {
-        if (uiState.isDownloading || uiState.isExtracting) return
+    private var pendingDataVersion: String? = null
 
-        val targetDir = File("/storage/emulated/0/Android/data/${context.packageName}/files")
+    fun startDownloadGameData(customUrl: String? = null, targetVersion: String? = null) {
+        if (uiState.isDownloading || uiState.isExtracting) return
+        pendingDataVersion = targetVersion
+
+        val targetDir = context.getExternalFilesDir(null) ?: context.filesDir
         if (!targetDir.exists()) {
             targetDir.mkdirs()
         }
@@ -160,7 +152,7 @@ class DownloadViewModel(private val context: Context) : ViewModel() {
             statusMessage = "در حال شروع دانلود دیتای بازی..."
         )
 
-        val downloadUrl = "https://samp-mobile.shop/data.zip"
+        val downloadUrl = customUrl ?: "http://185.204.170.199:8080/downloads/game-data.zip"
         val zipFile = File(context.getExternalFilesDir(null), "data_temp.zip")
 
         var lastTime = System.currentTimeMillis()
@@ -246,6 +238,9 @@ class DownloadViewModel(private val context: Context) : ViewModel() {
                         progressPercent = 100,
                         statusMessage = "استخراج با موفقیت انجام شد! دیتا آماده بازی است."
                     )
+                    pendingDataVersion?.let { v ->
+                        xyz.mr_mati.MegaCity.launcher.util.UpdateManager.setLocalDataVersion(context, v)
+                    }
                     checkGameDataPresence()
                 }
             } catch (e: Exception) {

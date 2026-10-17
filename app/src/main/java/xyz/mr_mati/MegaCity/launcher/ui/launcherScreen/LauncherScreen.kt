@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import xyz.mr_mati.MegaCity.R
+import xyz.mr_mati.MegaCity.launcher.config.Config
 import xyz.mr_mati.MegaCity.launcher.ui.theme.AccentDanger
 import xyz.mr_mati.MegaCity.launcher.ui.theme.AccentWarning
 import xyz.mr_mati.MegaCity.launcher.ui.theme.MegaDarkBg
@@ -643,7 +644,7 @@ fun MainLauncherScreen(
                     text = {
                         Text(
                             text = "Mega City Mobile SAMP Server\n" +
-                                    "ورژن: 0.8.2.1\n\n" +
+                                    "ورژن: ${Config.CLIENT_VERSION_NAME}\n\n" +
                                     "بهترین تجربه بازی سمپ اندروید با گرافیک بهینه‌شده و سیستم Voice Chat اختصاصی.",
                             fontSize = 13.sp,
                             color = MegaTextMuted,
@@ -665,7 +666,7 @@ fun MainLauncherScreen(
             }
 
             Text(
-                text = "V 1.0.0",
+                text = "V ${Config.CLIENT_VERSION_NAME}",
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(8.dp),

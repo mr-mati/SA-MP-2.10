@@ -11,8 +11,9 @@ import java.io.OutputStream;
 
 public class ConfigValidator {
     public static void validateConfigFiles(Context context) {
-        File gtaDir = new File("/storage/emulated/0/GTA");
-        File file = new File(gtaDir, "SAMP/settings.ini");
+        File storageDir = context.getExternalFilesDir(null);
+        if (storageDir == null) storageDir = context.getFilesDir();
+        File file = new File(storageDir, "SAMP/settings.ini");
         if (!file.exists()) {
             file.getParentFile().mkdirs();
             copyAsset(context.getAssets(), "settings.ini", file.toString());

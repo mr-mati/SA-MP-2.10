@@ -19,8 +19,14 @@ public class FavoritesInfo {
     private static boolean bLoaded = false;
     private static ArrayList<FavoriteServerData> serverList = new ArrayList<>();
 
+    private static File getStorageDir(Context context) {
+        File dir = context.getExternalFilesDir(null);
+        if (dir == null) dir = context.getFilesDir();
+        return dir;
+    }
+
     public static void Load(Context mContext) {
-        File file = new File("/storage/emulated/0/GTA", "SAMP/favorites.json");
+        File file = new File(getStorageDir(mContext), "SAMP/favorites.json");
         if (!file.exists()) {
             ClearFavorites();
             return;
@@ -56,7 +62,7 @@ public class FavoritesInfo {
 
     public static void Save(Context context) {
         try {
-            File file = new File("/storage/emulated/0/GTA", "SAMP/favorites.json");
+            File file = new File(getStorageDir(context), "SAMP/favorites.json");
             if (file.exists()) {
                 file.delete();
             }
@@ -72,7 +78,7 @@ public class FavoritesInfo {
                 jSONObject2.put("ip", favoriteServerData.ip);
                 jSONObject2.put("port", favoriteServerData.port);
             }
-            new File("/storage/emulated/0/GTA", "SAMP/").mkdirs();
+            new File(getStorageDir(context), "SAMP/").mkdirs();
             file.createNewFile();
             BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(file));
             bufferedWriter.write(jSONObject.toString());

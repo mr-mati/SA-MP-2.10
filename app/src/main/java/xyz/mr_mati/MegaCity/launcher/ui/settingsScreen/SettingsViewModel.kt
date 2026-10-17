@@ -10,7 +10,7 @@ import xyz.mr_mati.MegaCity.launcher.util.SharedPreferenceCore
 import java.io.File
 
 data class SettingsUiState(
-    val nickname: String = "Player_Name",
+    val nickname: String = "Mati_Mohammadi",
     val isVoiceEnabled: Boolean = true,
     val isFastConnectEnabled: Boolean = true,
     val isFpsCounterEnabled: Boolean = true,
@@ -50,7 +50,7 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
             val loadedNick = when {
                 !prefsNick.isNullOrBlank() -> prefsNick
                 !iniNick.isNullOrBlank() -> iniNick
-                else -> "Player_" + (1000..9999).random()
+                else -> "Mati_Mohammadi"
             }
 
             val fps = prefCore.getInt(context, "FPS_LIMIT", 60).let { if (it == 0) 60 else it }
@@ -68,7 +68,7 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
             )
         } catch (e: Exception) {
             e.printStackTrace()
-            uiState = SettingsUiState(nickname = "Player_" + (1000..9999).random())
+            uiState = SettingsUiState(nickname = "Mati_Mohammadi")
         }
     }
 
@@ -157,11 +157,10 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
     private fun getSettingsFiles(): List<File> {
         val files = mutableListOf<File>()
         try {
-            files.add(File("/storage/emulated/0/GTA/SAMP/settings.ini"))
-            files.add(File("/storage/emulated/0/SAMP/settings.ini"))
             context.getExternalFilesDir(null)?.let {
                 files.add(File(it, "SAMP/settings.ini"))
             }
+            files.add(File(context.filesDir, "SAMP/settings.ini"))
         } catch (e: Exception) {
             e.printStackTrace()
         }

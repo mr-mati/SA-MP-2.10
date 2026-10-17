@@ -20,13 +20,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.*
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.ini4j.Wini
 import xyz.mr_mati.MegaCity.game.SAMP
 import xyz.mr_mati.MegaCity.launcher.config.Config
+import xyz.mr_mati.MegaCity.launcher.ui.component.ServerUpdateSyncDialog
 import xyz.mr_mati.MegaCity.launcher.ui.downloadScreen.DownloadScreen
 import xyz.mr_mati.MegaCity.launcher.ui.downloadScreen.DownloadViewModel
 import xyz.mr_mati.MegaCity.launcher.ui.launcherScreen.MainLauncherScreen
@@ -36,7 +39,14 @@ import xyz.mr_mati.MegaCity.launcher.ui.settingsScreen.SettingsViewModel
 import xyz.mr_mati.MegaCity.launcher.ui.supportScreen.SupportScreen
 import xyz.mr_mati.MegaCity.launcher.ui.theme.LauncherTheme
 import xyz.mr_mati.MegaCity.launcher.util.ConfigValidator
+import xyz.mr_mati.MegaCity.launcher.util.DataMigrationManager
+import xyz.mr_mati.MegaCity.launcher.util.ModSyncManager
+import xyz.mr_mati.MegaCity.launcher.util.ModSyncProgress
 import xyz.mr_mati.MegaCity.launcher.util.SAMPServerInfo
+import xyz.mr_mati.MegaCity.launcher.util.UpdateManager
+import xyz.mr_mati.MegaCity.launcher.util.ClientUpdateInfo
+import xyz.mr_mati.MegaCity.launcher.util.DataUpdateInfo
+import xyz.mr_mati.MegaCity.launcher.ui.component.UpdateDialog
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -75,20 +85,100 @@ class MainActivity : AppCompatActivity() {
 
         isPermissionsGrantedState = checkLauncherPermissionsGranted()
 
+        // Background automatic data migration & custom mods sync
+        lifecycleScope.launch(Dispatchers.IO) {
+            DataMigrationManager.migrateLegacyDataIfNeeded(applicationContext)
+            ModSyncManager.syncMods(applicationContext)
+        }
+
+        var isSyncingModsState by mutableStateOf(false)
+        var syncProgressState by mutableStateOf(ModSyncProgress())
+
+        this.isSyncingModsStateRef = { isSyncingModsState = it }
+        this.syncProgressStateRef = { syncProgressState = it }
+
         setContent {
             LauncherTheme {
                 var currentScreen by remember { mutableIntStateOf(0) } // 0=Home, 1=Settings, 2=Downloads, 3=Support
                 var isOnlineState by remember { mutableStateOf(true) }
 
+                var clientUpdateInfo by remember { mutableStateOf<ClientUpdateInfo?>(null) }
+                var dataUpdateInfo by remember { mutableStateOf<DataUpdateInfo?>(null) }
+
                 val settingsState = settingsViewModel.uiState
                 val downloadState = downloadViewModel.uiState
 
+                ServerUpdateSyncDialog(
+                    isVisible = isSyncingModsState,
+                    progress = syncProgressState
+                )
+
                 // Periodically check active internet connection and Google server reachability
                 LaunchedEffect(Unit) {
+                    val (client, data) = UpdateManager.checkForUpdates()
+                    if (UpdateManager.isClientUpdateRequired(applicationContext, client)) {
+                        clientUpdateInfo = client
+                    } else if (UpdateManager.isDataUpdateRequired(applicationContext, data)) {
+                        dataUpdateInfo = data
+                    }
+
                     while (isActive) {
                         isOnlineState = checkInternetAndGoogleConnection(applicationContext)
                         delay(5000)
                     }
+                }
+
+                clientUpdateInfo?.let { info ->
+                    UpdateDialog(
+                        title = if (info.isForced) "بروزرسانی اجباری برنامه" else "نسخه جدید برنامه موجود است",
+                        releaseNotes = info.releaseNotes,
+                        isForced = info.isForced,
+                        primaryButtonText = "دانلود بروزرسانی",
+                        secondaryButtonText = "بعداً / شروع بازی",
+                        onPrimaryClick = {
+                            if (!info.downloadUrl.isNullOrEmpty()) {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl))
+                                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                applicationContext.startActivity(intent)
+                            }
+                        },
+                        onSecondaryClick = {
+                            clientUpdateInfo = null
+                            // After skipping client update, check data update
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                val (_, data) = UpdateManager.checkForUpdates()
+                                if (UpdateManager.isDataUpdateRequired(applicationContext, data)) {
+                                    withContext(Dispatchers.Main) {
+                                        dataUpdateInfo = data
+                                    }
+                                }
+                            }
+                        },
+                        onDismissRequest = {
+                            clientUpdateInfo = null
+                        }
+                    )
+                }
+
+                dataUpdateInfo?.let { info ->
+                    UpdateDialog(
+                        title = if (info.isForced) "بروزرسانی اجباری دیتا" else "بروزرسانی دیتای بازی موجود است",
+                        releaseNotes = info.releaseNotes,
+                        isForced = info.isForced,
+                        primaryButtonText = "دانلود دیتای بازی",
+                        secondaryButtonText = "رد کردن و شروع بازی",
+                        onPrimaryClick = {
+                            dataUpdateInfo = null
+                            currentScreen = 2 // Navigate to Downloads screen
+                            downloadViewModel.startDownloadGameData(info.downloadUrl, info.latestVersion)
+                        },
+                        onSecondaryClick = {
+                            dataUpdateInfo = null
+                        },
+                        onDismissRequest = {
+                            dataUpdateInfo = null
+                        }
+                    )
                 }
 
                 when (currentScreen) {
@@ -174,39 +264,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkLauncherPermissionsGranted(): Boolean {
-        val audio = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        val storage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Environment.isExternalStorageManager()
-        } else {
-            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-        }
-        return audio && storage
+        // Scoped Storage (Android/data/xyz.mr_mati.MegaCity/files/) requires 0 storage permissions.
+        return true
     }
 
     private fun requestLauncherPermissions() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                if (!Environment.isExternalStorageManager()) {
-                    try {
-                        val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
-                        intent.data = Uri.parse("package:$packageName")
-                        startActivity(intent)
-                    } catch (e: Exception) {
-                        val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                        startActivity(intent)
-                    }
-                }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.RECORD_AUDIO),
+                    1001
+                )
             }
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(
-                    Manifest.permission.RECORD_AUDIO,
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                ),
-                1001
-            )
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -217,41 +287,59 @@ class MainActivity : AppCompatActivity() {
         isPermissionsGrantedState = checkLauncherPermissionsGranted()
     }
 
-    private fun startGame() {
-        try {
-            val nick = settingsViewModel.uiState.nickname
-            val targetFiles = listOfNotNull(
-                File("/storage/emulated/0/Android/data/$packageName/files/SAMP/settings.ini"),
-                File("/storage/emulated/0/GTA/SAMP/settings.ini"),
-                File("/storage/emulated/0/SAMP/settings.ini"),
-                getExternalFilesDir(null)?.let { File(it, "SAMP/settings.ini") }
-            )
+    private var isSyncingModsStateRef: ((Boolean) -> Unit)? = null
+    private var syncProgressStateRef: ((ModSyncProgress) -> Unit)? = null
 
-            for (file in targetFiles) {
-                try {
-                    file.parentFile?.let {
-                        if (!it.exists()) it.mkdirs()
+    private fun startGame() {
+        lifecycleScope.launch {
+            try {
+                isSyncingModsStateRef?.invoke(true)
+                syncProgressStateRef?.invoke(ModSyncProgress(statusText = "در حال بررسی بروزرسانی سرور..."))
+
+                ModSyncManager.syncMods(applicationContext) { progress ->
+                    runOnUiThread {
+                        syncProgressStateRef?.invoke(progress)
                     }
-                    if (!file.exists()) {
-                        file.createNewFile()
-                    }
-                    val wini = Wini(file)
-                    wini.put("client", "version", "0.8.2.1")
-                    if (nick.isNotBlank()) {
-                        wini.put("client", "name", nick)
-                    }
-                    wini.store()
-                } catch (e: Exception) {
-                    e.printStackTrace()
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            } finally {
+                isSyncingModsStateRef?.invoke(false)
             }
 
-            val sampIntent = Intent(this, SAMP::class.java)
-            startActivity(sampIntent)
-            finish()
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, "خطا در اجرای بازی: ${e.message}", Toast.LENGTH_LONG).show()
+            try {
+                val nick = settingsViewModel.uiState.nickname
+                val targetFiles = listOfNotNull(
+                    getExternalFilesDir(null)?.let { File(it, "SAMP/settings.ini") },
+                    File(filesDir, "SAMP/settings.ini")
+                )
+
+                for (file in targetFiles) {
+                    try {
+                        file.parentFile?.let {
+                            if (!it.exists()) it.mkdirs()
+                        }
+                        if (!file.exists()) {
+                            file.createNewFile()
+                        }
+                        val wini = Wini(file)
+                        wini.put("client", "version", Config.CLIENT_VERSION_NAME)
+                        if (nick.isNotBlank()) {
+                            wini.put("client", "name", nick)
+                        }
+                        wini.store()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+
+                val sampIntent = Intent(this@MainActivity, SAMP::class.java)
+                startActivity(sampIntent)
+                finish()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(this@MainActivity, "خطا در اجرای بازی: ${e.message}", Toast.LENGTH_LONG).show()
+            }
         }
     }
 

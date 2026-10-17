@@ -69,6 +69,41 @@ fun GameControlsContent(
     shadowQuality: MutableState<Int>,
     keyboardHeightDp: MutableState<Float> = remember { mutableStateOf(0f) },
 
+    // Custom HUD States
+    isCustomHudEnabled: MutableState<Boolean> = remember { mutableStateOf(true) },
+    isGameHudVisible: MutableState<Boolean> = remember { mutableStateOf(true) },
+    playerHealth: MutableState<Float> = remember { mutableStateOf(100f) },
+    playerMaxHealth: MutableState<Float> = remember { mutableStateOf(100f) },
+    playerArmour: MutableState<Float> = remember { mutableStateOf(0f) },
+    playerBreath: MutableState<Float> = remember { mutableStateOf(100f) },
+    playerMoney: MutableState<Int> = remember { mutableStateOf(0) },
+    playerWeaponId: MutableState<Int> = remember { mutableStateOf(0) },
+    playerAmmo: MutableState<Int> = remember { mutableStateOf(0) },
+    playerInClip: MutableState<Int> = remember { mutableStateOf(0) },
+    hudPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    hudPosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    hudScale: MutableState<Float> = remember { mutableStateOf(1f) },
+    hpPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    hpPosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    hpScale: MutableState<Float> = remember { mutableStateOf(1f) },
+    isHpVisible: MutableState<Boolean> = remember { mutableStateOf(true) },
+    shieldPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    shieldPosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    shieldScale: MutableState<Float> = remember { mutableStateOf(1f) },
+    isShieldVisible: MutableState<Boolean> = remember { mutableStateOf(true) },
+    breathPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    breathPosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    breathScale: MutableState<Float> = remember { mutableStateOf(1f) },
+    isBreathVisible: MutableState<Boolean> = remember { mutableStateOf(true) },
+    moneyPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    moneyPosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    moneyScale: MutableState<Float> = remember { mutableStateOf(1f) },
+    isMoneyVisible: MutableState<Boolean> = remember { mutableStateOf(true) },
+    weaponPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    weaponPosY: MutableState<Float> = remember { mutableStateOf(0f) },
+    weaponScale: MutableState<Float> = remember { mutableStateOf(1f) },
+    isWeaponVisible: MutableState<Boolean> = remember { mutableStateOf(true) },
+
     // App State
     isVoiceActive: MutableState<Boolean>,
     isNearVehicle: MutableState<Boolean>,
@@ -88,66 +123,119 @@ fun GameControlsContent(
         modifier = Modifier.fillMaxSize()
     ) {
         
-        // Show HUD controls ONLY when NOT loading!
-        if (!isLoadingVisible.value) {
-            // 1. Chat Box - Positioned at Top Left
-            Box(
-                modifier = Modifier
-                    .padding(start = chatPosX.value.dp, top = chatPosY.value.dp)
-                    .scale(chatScale.value)
-            ) {
-                GlassmorphismChatBox(
-                    messages = chatMessages.value,
-                    onChatClick = {
-                        isKeyboardVisible.value = true
+        // Show HUD controls ONLY when NOT loading and when game HUD/radar is active!
+        if (!isLoadingVisible.value && isGameHudVisible.value) {
+            val isOverlayModalOpen = isSettingsVisible.value || isScoreboardVisible.value || isDialogVisible.value
+
+            // 0. Custom Professional HUD Overlay (Health Circle, Shield Circle, Money, Weapon)
+            if (isCustomHudEnabled.value && (!isOverlayModalOpen || isSettingsVisible.value)) {
+                CustomGameHudOverlay(
+                    health = playerHealth.value,
+                    maxHealth = playerMaxHealth.value,
+                    armour = playerArmour.value,
+                    breath = playerBreath.value,
+                    money = playerMoney.value,
+                    weaponId = playerWeaponId.value,
+                    ammo = playerAmmo.value,
+                    inClip = playerInClip.value,
+                    isPCMoneyStyle = isPCMoney.value,
+                    hudPosX = hudPosX.value,
+                    hudPosY = hudPosY.value,
+                    hudScale = hudScale.value,
+                    hpPosX = hpPosX.value,
+                    hpPosY = hpPosY.value,
+                    hpScale = hpScale.value,
+                    isHpVisible = isHpVisible.value,
+                    shieldPosX = shieldPosX.value,
+                    shieldPosY = shieldPosY.value,
+                    shieldScale = shieldScale.value,
+                    isShieldVisible = isShieldVisible.value,
+                    breathPosX = breathPosX.value,
+                    breathPosY = breathPosY.value,
+                    breathScale = breathScale.value,
+                    isBreathVisible = isBreathVisible.value,
+                    moneyPosX = moneyPosX.value,
+                    moneyPosY = moneyPosY.value,
+                    moneyScale = moneyScale.value,
+                    isMoneyVisible = isMoneyVisible.value,
+                    weaponPosX = weaponPosX.value,
+                    weaponPosY = weaponPosY.value,
+                    weaponScale = weaponScale.value,
+                    isWeaponVisible = isWeaponVisible.value,
+                    onWeaponClick = {
+                        val samp = SAMP.getInstance()
+                        samp?.cycleNextWeapon()
                     },
-                    isChatBackground = isChatBackground.value,
-                    chatFontWeight = chatFontWeight.value
+                    showPreview = isSettingsVisible.value
                 )
             }
 
-            // 2. Main HUD Overlay
-            GameOverlayControls(
-                isVoiceActive = isVoiceActive.value,
-                isNearVehicle = isNearVehicle.value,
-                isInVehicle = isInVehicle.value,
-                isVoiceButtonVisible = isVoiceButtonVisible.value,
-                isVehiclePanelVisible = isVehiclePanelVisible.value,
-                isEngineBtnVisible = isEngineBtnVisible.value,
-                isLightBtnVisible = isLightBtnVisible.value,
-                isLockBtnVisible = isLockBtnVisible.value,
-                onVoicePressChanged = { isRecording ->
-                    isVoiceActive.value = isRecording
-                    onVoiceRecording(isRecording)
-                },
-                onPassengerClick = onPassengerEnter,
-                onEngineClick = { onSendMessage(cmdEngine.value) },
-                onLightClick = { onSendMessage(cmdLight.value) },
-                onKeyClick = { onSendMessage(cmdLock.value) },
-                onKeyPress = { keyId ->
-                    when(keyId) {
-                        0 -> {
-                            isScoreboardVisible.value = !isScoreboardVisible.value
-                            onKeyPress(0)
-                        }
-                        9 -> isSettingsVisible.value = !isSettingsVisible.value
-                        else -> onKeyPress(keyId)
-                    }
-                },
-                sampMenuPosX = sampMenuPosX.value,
-                sampMenuPosY = sampMenuPosY.value,
-                sampMenuScale = sampMenuScale.value,
-                voicePosX = voicePosX.value,
-                voicePosY = voicePosY.value,
-                voiceScale = voiceScale.value,
-                passengerPosX = passengerPosX.value,
-                passengerPosY = passengerPosY.value,
-                passengerScale = passengerScale.value,
-                vehiclePanelPosX = vehiclePanelPosX.value,
-                vehiclePanelPosY = vehiclePanelPosY.value,
-                vehiclePanelScale = vehiclePanelScale.value
-            )
+            // 1. Chat Box - Positioned at Top Left (Hide when modal like Settings/Dialog/Scoreboard is open)
+            if (!isOverlayModalOpen) {
+                Box(
+                    modifier = Modifier
+                        .padding(start = chatPosX.value.dp, top = chatPosY.value.dp)
+                        .scale(chatScale.value)
+                ) {
+                    GlassmorphismChatBox(
+                        messages = chatMessages.value,
+                        onChatClick = {
+                            isKeyboardVisible.value = true
+                        },
+                        isChatBackground = isChatBackground.value,
+                        chatFontWeight = chatFontWeight.value
+                    )
+                }
+            }
 
+            // 2. Main Game Controls (SAMP Menu, Voice button, Passenger button, Vehicle Quick Panel)
+            // Hide when any modal overlay (Settings, Dialog, Scoreboard) is open!
+            if (!isOverlayModalOpen) {
+                GameOverlayControls(
+                    isVoiceActive = isVoiceActive.value,
+                    isNearVehicle = isNearVehicle.value,
+                    isInVehicle = isInVehicle.value,
+                    isVoiceButtonVisible = isVoiceButtonVisible.value,
+                    isVehiclePanelVisible = isVehiclePanelVisible.value,
+                    isEngineBtnVisible = isEngineBtnVisible.value,
+                    isLightBtnVisible = isLightBtnVisible.value,
+                    isLockBtnVisible = isLockBtnVisible.value,
+                    onVoicePressChanged = { isRecording ->
+                        isVoiceActive.value = isRecording
+                        onVoiceRecording(isRecording)
+                    },
+                    onPassengerClick = onPassengerEnter,
+                    onEngineClick = { onSendMessage(cmdEngine.value) },
+                    onLightClick = { onSendMessage(cmdLight.value) },
+                    onKeyClick = { onSendMessage(cmdLock.value) },
+                    onKeyPress = { keyId ->
+                        when(keyId) {
+                            0 -> {
+                                isScoreboardVisible.value = !isScoreboardVisible.value
+                                onKeyPress(0)
+                            }
+                            9 -> isSettingsVisible.value = !isSettingsVisible.value
+                            else -> onKeyPress(keyId)
+                        }
+                    },
+                    sampMenuPosX = sampMenuPosX.value,
+                    sampMenuPosY = sampMenuPosY.value,
+                    sampMenuScale = sampMenuScale.value,
+                    voicePosX = voicePosX.value,
+                    voicePosY = voicePosY.value,
+                    voiceScale = voiceScale.value,
+                    passengerPosX = passengerPosX.value,
+                    passengerPosY = passengerPosY.value,
+                    passengerScale = passengerScale.value,
+                    vehiclePanelPosX = vehiclePanelPosX.value,
+                    vehiclePanelPosY = vehiclePanelPosY.value,
+                    vehiclePanelScale = vehiclePanelScale.value
+                )
+            }
+        }
+
+        // Modals & Dialogs (Keyboard, Scoreboard, Settings, Dialogs - Rendered whenever NOT loading!)
+        if (!isLoadingVisible.value) {
             // 3. Keyboard Input - Bottom Center (Sits directly on top of Soft Keyboard)
             val keyboardHeight = keyboardHeightDp.value
             val imePaddingDp = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
@@ -224,7 +312,31 @@ fun GameControlsContent(
                 isPCMoney = isPCMoney,
                 fpsLimit = fpsLimit,
                 drawDistance = drawDistance,
-                shadowQuality = shadowQuality
+                shadowQuality = shadowQuality,
+                isCustomHudEnabled = isCustomHudEnabled,
+                hudPosX = hudPosX,
+                hudPosY = hudPosY,
+                hudScale = hudScale,
+                hpPosX = hpPosX,
+                hpPosY = hpPosY,
+                hpScale = hpScale,
+                isHpVisible = isHpVisible,
+                shieldPosX = shieldPosX,
+                shieldPosY = shieldPosY,
+                shieldScale = shieldScale,
+                isShieldVisible = isShieldVisible,
+                breathPosX = breathPosX,
+                breathPosY = breathPosY,
+                breathScale = breathScale,
+                isBreathVisible = isBreathVisible,
+                moneyPosX = moneyPosX,
+                moneyPosY = moneyPosY,
+                moneyScale = moneyScale,
+                isMoneyVisible = isMoneyVisible,
+                weaponPosX = weaponPosX,
+                weaponPosY = weaponPosY,
+                weaponScale = weaponScale,
+                isWeaponVisible = isWeaponVisible
             )
 
             // 6. Dialogs

@@ -16,12 +16,14 @@ public class WarMedia extends WarGamepad
     private String baseDirectoryRoot;
 
     public String GetGameBaseDirectory() {
-        this.baseDirectoryRoot = "/storage/emulated/0";
-        File gtaDir = new File("/storage/emulated/0/GTA");
-        if (!gtaDir.exists()) {
-            gtaDir.mkdirs();
+        File extDir = getExternalFilesDir(null);
+        if (extDir != null) {
+            this.baseDirectoryRoot = extDir.getAbsolutePath();
+            return extDir.getAbsolutePath() + "/";
         }
-        return "/storage/emulated/0/GTA/";
+        File internalDir = getFilesDir();
+        this.baseDirectoryRoot = internalDir.getAbsolutePath();
+        return internalDir.getAbsolutePath() + "/";
     }
 
     public void onCreate(Bundle bundle)

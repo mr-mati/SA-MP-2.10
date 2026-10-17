@@ -77,6 +77,47 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val drawDistance = mutableStateOf(1) // 0=Low, 1=Medium, 2=High
     @JvmField val shadowQuality = mutableStateOf(1) // 0=Off, 1=Medium, 2=High
 
+    // Custom HUD States
+    @JvmField val isCustomHudEnabled = mutableStateOf(true)
+    @JvmField val isGameHudVisible = mutableStateOf(true)
+    @JvmField val playerHealth = mutableStateOf(100f)
+    @JvmField val playerMaxHealth = mutableStateOf(100f)
+    @JvmField val playerArmour = mutableStateOf(0f)
+    @JvmField val playerBreath = mutableStateOf(100f)
+    @JvmField val playerMoney = mutableStateOf(0)
+    @JvmField val playerWeaponId = mutableStateOf(0)
+    @JvmField val playerAmmo = mutableStateOf(0)
+    @JvmField val playerInClip = mutableStateOf(0)
+    @JvmField val hudPosX = mutableStateOf(0f)
+    @JvmField val hudPosY = mutableStateOf(0f)
+    @JvmField val hudScale = mutableStateOf(1f)
+
+    // Individual Item Positions & Visibilities
+    @JvmField val hpPosX = mutableStateOf(0f)
+    @JvmField val hpPosY = mutableStateOf(0f)
+    @JvmField val hpScale = mutableStateOf(1f)
+    @JvmField val isHpVisible = mutableStateOf(true)
+
+    @JvmField val shieldPosX = mutableStateOf(0f)
+    @JvmField val shieldPosY = mutableStateOf(0f)
+    @JvmField val shieldScale = mutableStateOf(1f)
+    @JvmField val isShieldVisible = mutableStateOf(true)
+
+    @JvmField val breathPosX = mutableStateOf(0f)
+    @JvmField val breathPosY = mutableStateOf(0f)
+    @JvmField val breathScale = mutableStateOf(1f)
+    @JvmField val isBreathVisible = mutableStateOf(true)
+
+    @JvmField val moneyPosX = mutableStateOf(0f)
+    @JvmField val moneyPosY = mutableStateOf(0f)
+    @JvmField val moneyScale = mutableStateOf(1f)
+    @JvmField val isMoneyVisible = mutableStateOf(true)
+
+    @JvmField val weaponPosX = mutableStateOf(0f)
+    @JvmField val weaponPosY = mutableStateOf(0f)
+    @JvmField val weaponScale = mutableStateOf(1f)
+    @JvmField val isWeaponVisible = mutableStateOf(true)
+
     private var nextChatMessageId = 100L
 
     private val composeView: ComposeView = ComposeView(activity)
@@ -143,11 +184,51 @@ class GameOverlayManager(private val activity: Activity) {
                 fpsLimit = fpsLimit,
                 drawDistance = drawDistance,
                 shadowQuality = shadowQuality,
+                isCustomHudEnabled = isCustomHudEnabled,
+                isGameHudVisible = isGameHudVisible,
+                playerHealth = playerHealth,
+                playerMaxHealth = playerMaxHealth,
+                playerArmour = playerArmour,
+                playerBreath = playerBreath,
+                playerMoney = playerMoney,
+                playerWeaponId = playerWeaponId,
+                playerAmmo = playerAmmo,
+                playerInClip = playerInClip,
+                hudPosX = hudPosX,
+                hudPosY = hudPosY,
+                hudScale = hudScale,
+                hpPosX = hpPosX,
+                hpPosY = hpPosY,
+                hpScale = hpScale,
+                isHpVisible = isHpVisible,
+                shieldPosX = shieldPosX,
+                shieldPosY = shieldPosY,
+                shieldScale = shieldScale,
+                isShieldVisible = isShieldVisible,
+                breathPosX = breathPosX,
+                breathPosY = breathPosY,
+                breathScale = breathScale,
+                isBreathVisible = isBreathVisible,
+                moneyPosX = moneyPosX,
+                moneyPosY = moneyPosY,
+                moneyScale = moneyScale,
+                isMoneyVisible = isMoneyVisible,
+                weaponPosX = weaponPosX,
+                weaponPosY = weaponPosY,
+                weaponScale = weaponScale,
+                isWeaponVisible = isWeaponVisible,
                 isVoiceActive = isVoiceActive,
                 isNearVehicle = isNearVehicle,
                 isInVehicle = isInVehicle,
                 onVoiceRecording = { active ->
                     isVoiceActive.value = active
+                    val samp = SAMP.getInstance()
+                    if (samp != null) {
+                        if (active) {
+                            samp.checkAndRequestAudioPermission()
+                        }
+                        samp.setVoiceRecording(active)
+                    }
                 },
                 onPassengerEnter = {
                     val samp = SAMP.getInstance()
@@ -220,88 +301,91 @@ class GameOverlayManager(private val activity: Activity) {
 
     fun loadSettings() {
         try {
-            val settingsFile = File("/storage/emulated/0/GTA/SAMP/settings.ini")
+            val storageDir = SAMP.getGameStorageDir(activity)
+            val settingsFile = File(storageDir, "SAMP/settings.ini")
             if (settingsFile.exists()) {
                 val wini = Wini(settingsFile)
-                val cX = wini.get("hud", "chat_pos_x", Float::class.java)
-                val cY = wini.get("hud", "chat_pos_y", Float::class.java)
-                val cS = wini.get("hud", "chat_scale", Float::class.java)
-                if (cX != null) chatPosX.value = cX
-                if (cY != null) chatPosY.value = cY
-                if (cS != null && cS > 0.2f) chatScale.value = cS
+                val hud = wini.get("hud")
+                if (hud != null) {
+                    hud.get("chat_pos_x")?.toFloatOrNull()?.let { chatPosX.value = it }
+                    hud.get("chat_pos_y")?.toFloatOrNull()?.let { chatPosY.value = it }
+                    hud.get("chat_scale")?.toFloatOrNull()?.let { if (it > 0.2f) chatScale.value = it }
+                    hud.get("chat_background")?.toBooleanStrictOrNull()?.let { isChatBackground.value = it }
+                    hud.get("chat_font_weight")?.toIntOrNull()?.let { chatFontWeight.value = it }
 
-                val cBg = wini.get("hud", "chat_background", Boolean::class.java)
-                if (cBg != null) isChatBackground.value = cBg
+                    hud.get("samp_menu_pos_x")?.toFloatOrNull()?.let { sampMenuPosX.value = it }
+                    hud.get("samp_menu_pos_y")?.toFloatOrNull()?.let { sampMenuPosY.value = it }
+                    hud.get("samp_menu_scale")?.toFloatOrNull()?.let { if (it > 0.2f) sampMenuScale.value = it }
 
-                val cFw = wini.get("hud", "chat_font_weight", Int::class.java)
-                if (cFw != null) chatFontWeight.value = cFw
+                    hud.get("voice_pos_x")?.toFloatOrNull()?.let { voicePosX.value = it }
+                    hud.get("voice_pos_y")?.toFloatOrNull()?.let { voicePosY.value = it }
+                    hud.get("voice_scale")?.toFloatOrNull()?.let { if (it > 0.2f) voiceScale.value = it }
+                    hud.get("voice_button_visible")?.toBooleanStrictOrNull()?.let { isVoiceButtonVisible.value = it }
 
-                val mX = wini.get("hud", "samp_menu_pos_x", Float::class.java)
-                val mY = wini.get("hud", "samp_menu_pos_y", Float::class.java)
-                val mS = wini.get("hud", "samp_menu_scale", Float::class.java)
-                if (mX != null) sampMenuPosX.value = mX
-                if (mY != null) sampMenuPosY.value = mY
-                if (mS != null && mS > 0.2f) sampMenuScale.value = mS
+                    hud.get("passenger_pos_x")?.toFloatOrNull()?.let { passengerPosX.value = it }
+                    hud.get("passenger_pos_y")?.toFloatOrNull()?.let { passengerPosY.value = it }
+                    hud.get("passenger_scale")?.toFloatOrNull()?.let { if (it > 0.2f) passengerScale.value = it }
 
-                val vX = wini.get("hud", "voice_pos_x", Float::class.java)
-                val vY = wini.get("hud", "voice_pos_y", Float::class.java)
-                val vS = wini.get("hud", "voice_scale", Float::class.java)
-                if (vX != null) voicePosX.value = vX
-                if (vY != null) voicePosY.value = vY
-                if (vS != null && vS > 0.2f) voiceScale.value = vS
+                    hud.get("fps_counter")?.toBooleanStrictOrNull()?.let { isFpsCounter.value = it }
+                    hud.get("pc_money")?.toBooleanStrictOrNull()?.let { isPCMoney.value = it }
+                }
 
-                val vVisible = wini.get("hud", "voice_button_visible", Boolean::class.java)
-                if (vVisible != null) isVoiceButtonVisible.value = vVisible
+                val vehicle = wini.get("vehicle")
+                if (vehicle != null) {
+                    vehicle.get("vehicle_panel_visible")?.toBooleanStrictOrNull()?.let { isVehiclePanelVisible.value = it }
+                    vehicle.get("engine_btn_visible")?.toBooleanStrictOrNull()?.let { isEngineBtnVisible.value = it }
+                    vehicle.get("cmd_engine")?.takeIf { it.isNotBlank() }?.let { cmdEngine.value = it }
 
-                val pX = wini.get("hud", "passenger_pos_x", Float::class.java)
-                val pY = wini.get("hud", "passenger_pos_y", Float::class.java)
-                val pS = wini.get("hud", "passenger_scale", Float::class.java)
-                if (pX != null) passengerPosX.value = pX
-                if (pY != null) passengerPosY.value = pY
-                if (pS != null && pS > 0.2f) passengerScale.value = pS
+                    vehicle.get("light_btn_visible")?.toBooleanStrictOrNull()?.let { isLightBtnVisible.value = it }
+                    vehicle.get("cmd_light")?.takeIf { it.isNotBlank() }?.let { cmdLight.value = it }
 
-                val vpVisible = wini.get("vehicle", "vehicle_panel_visible", Boolean::class.java)
-                if (vpVisible != null) isVehiclePanelVisible.value = vpVisible
+                    vehicle.get("lock_btn_visible")?.toBooleanStrictOrNull()?.let { isLockBtnVisible.value = it }
+                    vehicle.get("cmd_lock")?.takeIf { it.isNotBlank() }?.let { cmdLock.value = it }
 
-                val engVisible = wini.get("vehicle", "engine_btn_visible", Boolean::class.java)
-                if (engVisible != null) isEngineBtnVisible.value = engVisible
+                    vehicle.get("panel_pos_x")?.toFloatOrNull()?.let { vehiclePanelPosX.value = it }
+                    vehicle.get("panel_pos_y")?.toFloatOrNull()?.let { vehiclePanelPosY.value = it }
+                    vehicle.get("panel_scale")?.toFloatOrNull()?.let { if (it > 0.2f) vehiclePanelScale.value = it }
+                }
 
-                val engCmd = wini.get("vehicle", "cmd_engine")
-                if (!engCmd.isNullOrBlank()) cmdEngine.value = engCmd
+                val gui = wini.get("gui")
+                if (gui != null) {
+                    gui.get("FPSLimit")?.toIntOrNull()?.let { fpsLimit.value = it }
+                    gui.get("draw_distance")?.toIntOrNull()?.let { drawDistance.value = it }
+                    gui.get("shadow_quality")?.toIntOrNull()?.let { shadowQuality.value = it }
+                }
+                val customHud = wini.get("custom_hud")
+                if (customHud != null) {
+                    customHud.get("enabled")?.toBooleanStrictOrNull()?.let { isCustomHudEnabled.value = it }
+                    customHud.get("pos_x")?.toFloatOrNull()?.let { hudPosX.value = it }
+                    customHud.get("pos_y")?.toFloatOrNull()?.let { hudPosY.value = it }
+                    customHud.get("scale")?.toFloatOrNull()?.let { if (it > 0.2f) hudScale.value = it }
 
-                val lgtVisible = wini.get("vehicle", "light_btn_visible", Boolean::class.java)
-                if (lgtVisible != null) isLightBtnVisible.value = lgtVisible
+                    customHud.get("hp_pos_x")?.toFloatOrNull()?.let { hpPosX.value = it }
+                    customHud.get("hp_pos_y")?.toFloatOrNull()?.let { hpPosY.value = it }
+                    customHud.get("hp_scale")?.toFloatOrNull()?.let { if (it > 0.2f) hpScale.value = it }
+                    customHud.get("hp_visible")?.toBooleanStrictOrNull()?.let { isHpVisible.value = it }
 
-                val lgtCmd = wini.get("vehicle", "cmd_light")
-                if (!lgtCmd.isNullOrBlank()) cmdLight.value = lgtCmd
+                    customHud.get("shield_pos_x")?.toFloatOrNull()?.let { shieldPosX.value = it }
+                    customHud.get("shield_pos_y")?.toFloatOrNull()?.let { shieldPosY.value = it }
+                    customHud.get("shield_scale")?.toFloatOrNull()?.let { if (it > 0.2f) shieldScale.value = it }
+                    customHud.get("shield_visible")?.toBooleanStrictOrNull()?.let { isShieldVisible.value = it }
 
-                val lckVisible = wini.get("vehicle", "lock_btn_visible", Boolean::class.java)
-                if (lckVisible != null) isLockBtnVisible.value = lckVisible
+                    customHud.get("breath_pos_x")?.toFloatOrNull()?.let { breathPosX.value = it }
+                    customHud.get("breath_pos_y")?.toFloatOrNull()?.let { breathPosY.value = it }
+                    customHud.get("breath_scale")?.toFloatOrNull()?.let { if (it > 0.2f) breathScale.value = it }
+                    customHud.get("breath_visible")?.toBooleanStrictOrNull()?.let { isBreathVisible.value = it }
 
-                val lckCmd = wini.get("vehicle", "cmd_lock")
-                if (!lckCmd.isNullOrBlank()) cmdLock.value = lckCmd
+                    customHud.get("money_pos_x")?.toFloatOrNull()?.let { moneyPosX.value = it }
+                    customHud.get("money_pos_y")?.toFloatOrNull()?.let { moneyPosY.value = it }
+                    customHud.get("money_scale")?.toFloatOrNull()?.let { if (it > 0.2f) moneyScale.value = it }
+                    customHud.get("money_visible")?.toBooleanStrictOrNull()?.let { isMoneyVisible.value = it }
 
-                val vpX = wini.get("vehicle", "panel_pos_x", Float::class.java)
-                val vpY = wini.get("vehicle", "panel_pos_y", Float::class.java)
-                val vpS = wini.get("vehicle", "panel_scale", Float::class.java)
-                if (vpX != null) vehiclePanelPosX.value = vpX
-                if (vpY != null) vehiclePanelPosY.value = vpY
-                if (vpS != null && vpS > 0.2f) vehiclePanelScale.value = vpS
-
-                val fps = wini.get("hud", "fps_counter", Boolean::class.java)
-                if (fps != null) isFpsCounter.value = fps
-
-                val pcm = wini.get("hud", "pc_money", Boolean::class.java)
-                if (pcm != null) isPCMoney.value = pcm
-
-                val fpsL = wini.get("gui", "FPSLimit", Int::class.java)
-                if (fpsL != null) fpsLimit.value = fpsL
-
-                val drawD = wini.get("gui", "draw_distance", Int::class.java)
-                if (drawD != null) drawDistance.value = drawD
-
-                val shdQ = wini.get("gui", "shadow_quality", Int::class.java)
-                if (shdQ != null) shadowQuality.value = shdQ
+                    customHud.get("weapon_pos_x")?.toFloatOrNull()?.let { weaponPosX.value = it }
+                    customHud.get("weapon_pos_y")?.toFloatOrNull()?.let { weaponPosY.value = it }
+                    customHud.get("weapon_scale")?.toFloatOrNull()?.let { if (it > 0.2f) weaponScale.value = it }
+                    customHud.get("weapon_visible")?.toBooleanStrictOrNull()?.let { isWeaponVisible.value = it }
+                }
+                SAMP.getInstance()?.setCustomHudEnabled(isCustomHudEnabled.value)
             }
         } catch (e: Exception) {
             Log.e("GameOverlayManager", "loadSettings error: " + e.message)
@@ -310,7 +394,8 @@ class GameOverlayManager(private val activity: Activity) {
 
     fun saveSettings() {
         try {
-            val gtaDir = File("/storage/emulated/0/GTA/SAMP")
+            val storageDir = SAMP.getGameStorageDir(activity)
+            val gtaDir = File(storageDir, "SAMP")
             if (!gtaDir.exists()) gtaDir.mkdirs()
             val settingsFile = File(gtaDir, "settings.ini")
             if (!settingsFile.exists()) settingsFile.createNewFile()
@@ -349,6 +434,36 @@ class GameOverlayManager(private val activity: Activity) {
             wini.put("hud", "fps_counter", isFpsCounter.value)
             wini.put("hud", "pc_money", isPCMoney.value)
 
+            wini.put("custom_hud", "enabled", isCustomHudEnabled.value)
+            wini.put("custom_hud", "pos_x", hudPosX.value)
+            wini.put("custom_hud", "pos_y", hudPosY.value)
+            wini.put("custom_hud", "scale", hudScale.value)
+
+            wini.put("custom_hud", "hp_pos_x", hpPosX.value)
+            wini.put("custom_hud", "hp_pos_y", hpPosY.value)
+            wini.put("custom_hud", "hp_scale", hpScale.value)
+            wini.put("custom_hud", "hp_visible", isHpVisible.value)
+
+            wini.put("custom_hud", "shield_pos_x", shieldPosX.value)
+            wini.put("custom_hud", "shield_pos_y", shieldPosY.value)
+            wini.put("custom_hud", "shield_scale", shieldScale.value)
+            wini.put("custom_hud", "shield_visible", isShieldVisible.value)
+
+            wini.put("custom_hud", "breath_pos_x", breathPosX.value)
+            wini.put("custom_hud", "breath_pos_y", breathPosY.value)
+            wini.put("custom_hud", "breath_scale", breathScale.value)
+            wini.put("custom_hud", "breath_visible", isBreathVisible.value)
+
+            wini.put("custom_hud", "money_pos_x", moneyPosX.value)
+            wini.put("custom_hud", "money_pos_y", moneyPosY.value)
+            wini.put("custom_hud", "money_scale", moneyScale.value)
+            wini.put("custom_hud", "money_visible", isMoneyVisible.value)
+
+            wini.put("custom_hud", "weapon_pos_x", weaponPosX.value)
+            wini.put("custom_hud", "weapon_pos_y", weaponPosY.value)
+            wini.put("custom_hud", "weapon_scale", weaponScale.value)
+            wini.put("custom_hud", "weapon_visible", isWeaponVisible.value)
+
             wini.put("gui", "FPSLimit", fpsLimit.value)
             wini.put("gui", "draw_distance", drawDistance.value)
             wini.put("gui", "shadow_quality", shadowQuality.value)
@@ -357,6 +472,7 @@ class GameOverlayManager(private val activity: Activity) {
 
             val samp = SAMP.getInstance()
             samp?.reloadSettings()
+            samp?.setCustomHudEnabled(isCustomHudEnabled.value)
         } catch (e: Exception) {
             Log.e("GameOverlayManager", "saveSettings error: " + e.message)
         }
@@ -374,6 +490,26 @@ class GameOverlayManager(private val activity: Activity) {
 
     fun setInVehicle(inVeh: Boolean) {
         isInVehicle.value = inVeh
+    }
+
+    fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, breath: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int, isHudVisible: Boolean = true) {
+        playerHealth.value = health
+        playerMaxHealth.value = if (maxHealth > 0f) maxHealth else 100f
+        playerArmour.value = armour
+        playerBreath.value = breath
+        playerMoney.value = money
+        playerWeaponId.value = weaponId
+        playerAmmo.value = ammo
+        playerInClip.value = inClip
+        isGameHudVisible.value = isHudVisible
+    }
+
+    fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, breath: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int) {
+        updatePlayerStats(health, maxHealth, armour, breath, money, weaponId, ammo, inClip, true)
+    }
+
+    fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int) {
+        updatePlayerStats(health, maxHealth, armour, 100f, money, weaponId, ammo, inClip, true)
     }
 }
 

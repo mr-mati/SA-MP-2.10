@@ -54,7 +54,8 @@ fun GlassmorphismChatInputBox(
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-    val isRtl = remember(inputText) { isRtlText(inputText) }
+    val isCommand = remember(inputText) { inputText.startsWith("/") }
+    val isRtl = remember(inputText) { if (isCommand) false else isRtlText(inputText) }
 
     LaunchedEffect(isVisible) {
         if (isVisible) {
@@ -107,7 +108,7 @@ fun GlassmorphismChatInputBox(
                         .weight(1f)
                         .height(36.dp)
                         .padding(horizontal = 6.dp),
-                    contentAlignment = if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
+                    contentAlignment = if (isCommand) Alignment.CenterStart else if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
                 ) {
                     if (inputText.isEmpty()) {
                         Text(
@@ -121,15 +122,25 @@ fun GlassmorphismChatInputBox(
                     }
                     BasicTextField(
                         value = inputText,
-                        onValueChange = onValueChange,
+                        onValueChange = { newText ->
+                            if (newText.contains("\n") || newText.contains("\r")) {
+                                val cleaned = newText.replace("\n", "").replace("\r", "")
+                                if (cleaned.isNotBlank()) {
+                                    keyboardController?.hide()
+                                    onSend(cleaned)
+                                }
+                            } else {
+                                onValueChange(newText)
+                            }
+                        },
                         singleLine = true,
                         textStyle = TextStyle(
                             color = Color.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = FontFamily.SansSerif,
-                            textAlign = if (isRtl) TextAlign.Right else TextAlign.Left,
-                            textDirection = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                            textAlign = if (isCommand) TextAlign.Left else if (isRtl) TextAlign.Right else TextAlign.Left,
+                            textDirection = if (isCommand) TextDirection.Ltr else if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
                         ),
                         cursorBrush = SolidColor(Color(0xFF38BDF8)),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -141,6 +152,12 @@ fun GlassmorphismChatInputBox(
                                 }
                             },
                             onDone = {
+                                if (inputText.isNotBlank()) {
+                                    keyboardController?.hide()
+                                    onSend(inputText)
+                                }
+                            },
+                            onGo = {
                                 if (inputText.isNotBlank()) {
                                     keyboardController?.hide()
                                     onSend(inputText)

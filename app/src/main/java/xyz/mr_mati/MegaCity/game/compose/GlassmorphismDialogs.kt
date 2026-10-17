@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -79,9 +81,9 @@ fun GlassmorphismDialog(
         ) {
             GlassCard(
                 modifier = Modifier
-                    .widthIn(max = 480.dp)
-                    .fillMaxWidth(0.88f)
-                    .heightIn(max = if (dialogStyle == 2 || dialogStyle == 4 || dialogStyle == 5) 360.dp else 280.dp)
+                    .widthIn(max = 520.dp)
+                    .fillMaxWidth(0.90f)
+                    .heightIn(max = if (dialogStyle == 2 || dialogStyle == 4 || dialogStyle == 5) 400.dp else 340.dp)
                     .wrapContentHeight()
                     .clickable(enabled = false) {},
                 shape = RoundedCornerShape(20.dp),
@@ -148,7 +150,7 @@ fun GlassmorphismDialog(
                         LazyColumn(
                             modifier = Modifier
                                 .weight(1f, fill = false)
-                                .heightIn(max = 200.dp),
+                                .heightIn(max = 260.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             itemsIndexed(items) { index, rawItem ->
@@ -191,14 +193,23 @@ fun GlassmorphismDialog(
                         val cleanMessage = remember(content) { cleanSampText(content) }
 
                         if (cleanMessage.isNotBlank()) {
-                            Text(
-                                text = cleanMessage,
-                                color = Color(0xFFE2E8F0),
-                                fontSize = 13.sp,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 18.sp,
-                                modifier = Modifier.padding(bottom = 10.dp)
-                            )
+                            val dialogScrollState = rememberScrollState()
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f, fill = false)
+                                    .heightIn(max = 220.dp)
+                                    .verticalScroll(dialogScrollState)
+                                    .padding(bottom = 10.dp)
+                            ) {
+                                Text(
+                                    text = cleanMessage,
+                                    color = Color(0xFFE2E8F0),
+                                    fontSize = 13.sp,
+                                    textAlign = TextAlign.Start,
+                                    lineHeight = 18.sp,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
 
                         if (needsInput) {

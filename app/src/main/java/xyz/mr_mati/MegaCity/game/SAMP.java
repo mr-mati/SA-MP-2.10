@@ -39,7 +39,16 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public native void sendDialogResponse(int i, int i2, int i3, byte[] str);
     public native void sendKeyPress(int keyId);
     public native void sendPassengerEnter();
+    public native void cycleNextWeapon();
     public native void reloadSettings();
+    public native void setCustomHudEnabled(boolean enabled);
+    public native void setVoiceRecording(boolean active);
+
+    public void checkAndRequestAudioPermission() {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            androidx.core.app.ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.RECORD_AUDIO}, 1002);
+        }
+    }
 
     public static SAMP getInstance() {
         return instance;
@@ -66,6 +75,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
                 mGameOverlayManager.setInVehicle(inVeh);
+            }
+        });
+    }
+
+    public void updatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, boolean isHudVisible) {
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.updatePlayerStats(health, maxHealth, armour, breath, money, weaponId, ammo, inClip, isHudVisible);
             }
         });
     }
@@ -230,80 +247,25 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private void checkAndRequestStoragePermissions() {
-        try {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                if (!android.os.Environment.isExternalStorageManager()) {
-                    try {
-                        android.content.Intent intent = new android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
-                        intent.setData(android.net.Uri.parse("package:" + getPackageName()));
-                        startActivity(intent);
-                    } catch (Exception e) {
-                        android.content.Intent intent = new android.content.Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
-                        startActivity(intent);
-                    }
-                }
-            } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED ||
-                    checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                    requestPermissions(new String[]{
-                        android.Manifest.permission.READ_EXTERNAL_STORAGE,
-                        android.Manifest.permission.WRITE_EXTERNAL_STORAGE
-                    }, 1001);
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "checkAndRequestStoragePermissions error: " + e.getMessage());
-        }
+        // Scoped Storage inside Android/data/xyz.mr_mati.MegaCity/files/ does not require runtime storage permissions
     }
 
     public static java.io.File getGameStorageDir(android.content.Context context) {
-        // Candidate 1: App's external files dir (/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/files/)
+        // Enforce strict Scoped Storage (Android/data/<package_name>/files/)
         java.io.File extFilesDir = context.getExternalFilesDir(null);
         if (extFilesDir != null) {
-            java.io.File test1 = new java.io.File(extFilesDir, "TEXT/AMERICAN.GXT");
-            java.io.File test2 = new java.io.File(extFilesDir, "text/american.gxt");
-            java.io.File test3 = new java.io.File(extFilesDir, "data/gta.dat");
-            java.io.File test4 = new java.io.File(extFilesDir, "SAMP");
-            if (test1.exists() || test2.exists() || test3.exists() || test4.exists()) {
-                return extFilesDir;
+            java.io.File customModsDir = new java.io.File(extFilesDir, "custom_mods");
+            if (!customModsDir.exists()) {
+                customModsDir.mkdirs();
             }
-        }
-
-        // Candidate 2: App's Android data dir (/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/)
-        java.io.File androidDataDir = new java.io.File("/storage/emulated/0/Android/data/" + context.getPackageName());
-        if (androidDataDir.exists()) {
-            java.io.File test1 = new java.io.File(androidDataDir, "TEXT/AMERICAN.GXT");
-            java.io.File test2 = new java.io.File(androidDataDir, "text/american.gxt");
-            java.io.File test3 = new java.io.File(androidDataDir, "data/gta.dat");
-            java.io.File test4 = new java.io.File(androidDataDir, "SAMP");
-            if (test1.exists() || test2.exists() || test3.exists() || test4.exists()) {
-                return androidDataDir;
-            }
-        }
-
-        // Candidate 3: Internal storage /storage/emulated/0/GTA/
-        java.io.File gtaDir = new java.io.File("/storage/emulated/0/GTA");
-        if (gtaDir.exists()) {
-            java.io.File test1 = new java.io.File(gtaDir, "TEXT/AMERICAN.GXT");
-            java.io.File test2 = new java.io.File(gtaDir, "text/american.gxt");
-            java.io.File test3 = new java.io.File(gtaDir, "data/gta.dat");
-            java.io.File test4 = new java.io.File(gtaDir, "SAMP");
-            if (test1.exists() || test2.exists() || test3.exists() || test4.exists()) {
-                return gtaDir;
-            }
-        }
-
-        // Candidate 4: Internal storage /storage/emulated/0/SAMP/
-        java.io.File sampDir = new java.io.File("/storage/emulated/0/SAMP");
-        if (sampDir.exists()) {
-            return sampDir;
-        }
-
-        // Default Fallback
-        if (extFilesDir != null && extFilesDir.exists()) {
             return extFilesDir;
         }
-        return gtaDir;
+        java.io.File internalFiles = new java.io.File(context.getFilesDir(), "");
+        java.io.File customModsDir = new java.io.File(internalFiles, "custom_mods");
+        if (!customModsDir.exists()) {
+            customModsDir.mkdirs();
+        }
+        return internalFiles;
     }
 
     @Override
@@ -350,21 +312,20 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             if (!settingsFile.exists()) {
                 settingsFile.createNewFile();
                 org.ini4j.Wini wini = new org.ini4j.Wini(settingsFile);
-                wini.put("client", "version", "0.8.2.1");
-                wini.put("client", "name", "User_" + (int)(Math.random() * 10000));
+                wini.put("client", "version", xyz.mr_mati.MegaCity.launcher.config.Config.CLIENT_VERSION_NAME);
+                wini.put("client", "name", "Mati_Mohammadi");
                 wini.store();
             } else {
                 org.ini4j.Wini wini = new org.ini4j.Wini(settingsFile);
-                wini.put("client", "version", "0.8.2.1");
+                wini.put("client", "version", xyz.mr_mati.MegaCity.launcher.config.Config.CLIENT_VERSION_NAME);
                 if (wini.get("client", "name") == null || wini.get("client", "name").isEmpty()) {
-                    wini.put("client", "name", "User_" + (int)(Math.random() * 10000));
+                    wini.put("client", "name", "Mati_Mohammadi");
                 }
                 wini.store();
             }
 
             java.io.File[] fontDirs = new java.io.File[] {
-                new java.io.File(gtaSampDir, "fonts"),
-                new java.io.File("/storage/emulated/0/SAMP/fonts")
+                new java.io.File(gtaSampDir, "fonts")
             };
             for (java.io.File fDir : fontDirs) {
                 if (!fDir.exists()) fDir.mkdirs();
@@ -408,11 +369,24 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         instance = this;
 
+        checkAndRequestAudioPermission();
+
         try {
             initializeSAMP();
         } catch (UnsatisfiedLinkError e5) {
             Log.e(TAG, e5.getMessage());
         }
+
+        new Thread(() -> {
+            try {
+                kotlinx.coroutines.BuildersKt.runBlocking(
+                    kotlinx.coroutines.Dispatchers.getIO(),
+                    (scope, continuation) -> AssetManager.INSTANCE.prepareMiladTower(this, 1440.0f, -800.0f, 120.0f, continuation)
+                );
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to prepare Milad Tower: " + e.getMessage());
+            }
+        }).start();
 
     }
 

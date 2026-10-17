@@ -62,7 +62,32 @@ fun GlassmorphismSettingsScreen(
     isPCMoney: MutableState<Boolean>,
     fpsLimit: MutableState<Int>,
     drawDistance: MutableState<Int>,
-    shadowQuality: MutableState<Int>
+    shadowQuality: MutableState<Int>,
+    // Custom HUD Settings
+    isCustomHudEnabled: MutableState<Boolean> = mutableStateOf(true),
+    hudPosX: MutableState<Float> = mutableStateOf(0f),
+    hudPosY: MutableState<Float> = mutableStateOf(0f),
+    hudScale: MutableState<Float> = mutableStateOf(1f),
+    hpPosX: MutableState<Float> = mutableStateOf(0f),
+    hpPosY: MutableState<Float> = mutableStateOf(0f),
+    hpScale: MutableState<Float> = mutableStateOf(1f),
+    isHpVisible: MutableState<Boolean> = mutableStateOf(true),
+    shieldPosX: MutableState<Float> = mutableStateOf(0f),
+    shieldPosY: MutableState<Float> = mutableStateOf(0f),
+    shieldScale: MutableState<Float> = mutableStateOf(1f),
+    isShieldVisible: MutableState<Boolean> = mutableStateOf(true),
+    breathPosX: MutableState<Float> = mutableStateOf(0f),
+    breathPosY: MutableState<Float> = mutableStateOf(0f),
+    breathScale: MutableState<Float> = mutableStateOf(1f),
+    isBreathVisible: MutableState<Boolean> = mutableStateOf(true),
+    moneyPosX: MutableState<Float> = mutableStateOf(0f),
+    moneyPosY: MutableState<Float> = mutableStateOf(0f),
+    moneyScale: MutableState<Float> = mutableStateOf(1f),
+    isMoneyVisible: MutableState<Boolean> = mutableStateOf(true),
+    weaponPosX: MutableState<Float> = mutableStateOf(0f),
+    weaponPosY: MutableState<Float> = mutableStateOf(0f),
+    weaponScale: MutableState<Float> = mutableStateOf(1f),
+    isWeaponVisible: MutableState<Boolean> = mutableStateOf(true)
 ) {
     if (!isVisible) return
 
@@ -282,25 +307,113 @@ fun GlassmorphismSettingsScreen(
                         }
                         2 -> {
                             // 2. HUD Tab
-                            SettingsSection(title = "تنظیمات ویس چت و منو (HUD & Voice)") {
+                            SettingsSection(title = "تنظیمات هاد اختصاصی و دکمه‌ها (HUD & Controls)") {
+                                Text(text = "هاد حرفه‌ای جدید (Custom Professional HUD)", color = Color(0xFF10B981), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                SettingsToggle(
+                                    label = "فعال‌سازی هاد اختصاصی (Custom HUD)",
+                                    checked = isCustomHudEnabled.value,
+                                    onCheckedChange = {
+                                        isCustomHudEnabled.value = it
+                                        xyz.mr_mati.MegaCity.game.SAMP.getInstance()?.setCustomHudEnabled(it)
+                                    }
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                SettingsSlider(label = "موقعیت افقی کل هاد (X)", value = hudPosX.value, onValueChange = { hudPosX.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = "موقعیت عمودی کل هاد (Y)", value = hudPosY.value, onValueChange = { hudPosY.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = "مقیاس کل هاد (Scale)", value = hudScale.value, onValueChange = { hudScale.value = it }, valueRange = 0.5f..1.8f)
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Text(text = "تنظیمات اختصاصی نوار HP (Health Gauge)", color = Color(0xFFEF4444), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                SettingsToggle(
+                                    label = "نمایش نوار HP",
+                                    checked = isHpVisible.value,
+                                    onCheckedChange = { isHpVisible.value = it }
+                                )
+                                SettingsSlider(label = "موقعیت X نوار HP", value = hpPosX.value, onValueChange = { hpPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "موقعیت Y نوار HP", value = hpPosY.value, onValueChange = { hpPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "اندازه نوار HP", value = hpScale.value, onValueChange = { hpScale.value = it }, valueRange = 0.5f..1.8f)
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Text(text = "تنظیمات اختصاصی نوار شیلد (Shield Gauge)", color = Color(0xFF3B82F6), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                SettingsToggle(
+                                    label = "نمایش نوار شیلد",
+                                    checked = isShieldVisible.value,
+                                    onCheckedChange = { isShieldVisible.value = it }
+                                )
+                                SettingsSlider(label = "موقعیت X شیلد", value = shieldPosX.value, onValueChange = { shieldPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "موقعیت Y شیلد", value = shieldPosY.value, onValueChange = { shieldPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "اندازه شیلد", value = shieldScale.value, onValueChange = { shieldScale.value = it }, valueRange = 0.5f..1.8f)
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Text(text = "تنظیمات اکسیژن و انرژی آب (Oxygen/Breath Gauge)", color = Color(0xFF06B6D4), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                SettingsToggle(
+                                    label = "نمایش نوار انرژی اکسیژن زیر آب",
+                                    checked = isBreathVisible.value,
+                                    onCheckedChange = { isBreathVisible.value = it }
+                                )
+                                SettingsSlider(label = "موقعیت X اکسیژن", value = breathPosX.value, onValueChange = { breathPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "موقعیت Y اکسیژن", value = breathPosY.value, onValueChange = { breathPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "اندازه اکسیژن", value = breathScale.value, onValueChange = { breathScale.value = it }, valueRange = 0.5f..1.8f)
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Text(text = "تنظیمات اختصاصی کارت پول (Money Display)", color = Color(0xFF10B981), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                SettingsToggle(
+                                    label = "نمایش کارت پول",
+                                    checked = isMoneyVisible.value,
+                                    onCheckedChange = { isMoneyVisible.value = it }
+                                )
+                                SettingsSlider(label = "موقعیت X پول", value = moneyPosX.value, onValueChange = { moneyPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "موقعیت Y پول", value = moneyPosY.value, onValueChange = { moneyPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "اندازه کارت پول", value = moneyScale.value, onValueChange = { moneyScale.value = it }, valueRange = 0.5f..1.8f)
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Text(text = "تنظیمات اختصاصی اسلحه و تیر (Weapon Display)", color = Color(0xFFF59E0B), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                SettingsToggle(
+                                    label = "نمایش کارت اسلحه",
+                                    checked = isWeaponVisible.value,
+                                    onCheckedChange = { isWeaponVisible.value = it }
+                                )
+                                SettingsSlider(label = "موقعیت X اسلحه", value = weaponPosX.value, onValueChange = { weaponPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "موقعیت Y اسلحه", value = weaponPosY.value, onValueChange = { weaponPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = "اندازه کارت اسلحه", value = weaponScale.value, onValueChange = { weaponScale.value = it }, valueRange = 0.5f..1.8f)
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                GlassHudButton(
+                                    text = "بازنشانی جابه‌جایی‌های هاد (Reset Positions)",
+                                    onClick = {
+                                        hudPosX.value = 0f; hudPosY.value = 0f; hudScale.value = 1f
+                                        hpPosX.value = 0f; hpPosY.value = 0f; hpScale.value = 1f
+                                        shieldPosX.value = 0f; shieldPosY.value = 0f; shieldScale.value = 1f
+                                        breathPosX.value = 0f; breathPosY.value = 0f; breathScale.value = 1f
+                                        moneyPosX.value = 0f; moneyPosY.value = 0f; moneyScale.value = 1f
+                                        weaponPosX.value = 0f; weaponPosY.value = 0f; weaponScale.value = 1f
+                                    },
+                                    modifier = Modifier.fillMaxWidth().height(42.dp),
+                                    backgroundColor = Color(0x66DC2626)
+                                )
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Text(text = "ویس چت (Voice Chat)", color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.height(6.dp))
                                 SettingsToggle(
                                     label = "نمایش دکمه ویس چت (Voice Chat Button)",
                                     checked = isVoiceButtonVisible.value,
                                     onCheckedChange = { isVoiceButtonVisible.value = it }
                                 )
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
                                 SettingsSlider(label = "موقعیت افقی دکمه ویس (X)", value = voicePosX.value, onValueChange = { voicePosX.value = it }, valueRange = -500f..500f)
                                 SettingsSlider(label = "موقعیت عمودی دکمه ویس (Y)", value = voicePosY.value, onValueChange = { voicePosY.value = it }, valueRange = -500f..500f)
                                 SettingsSlider(label = "اندازه دکمه ویس (Scale)", value = voiceScale.value, onValueChange = { voiceScale.value = it }, valueRange = 0.5f..1.8f)
 
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(14.dp))
                                 Text(text = "منوی اصلی SAMP MENU", color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 SettingsSlider(label = "موقعیت افقی منو (X)", value = sampMenuPosX.value, onValueChange = { sampMenuPosX.value = it }, valueRange = -500f..500f)
                                 SettingsSlider(label = "موقعیت عمودی منو (Y)", value = sampMenuPosY.value, onValueChange = { sampMenuPosY.value = it }, valueRange = -500f..500f)
                                 SettingsSlider(label = "اندازه منو (Scale)", value = sampMenuScale.value, onValueChange = { sampMenuScale.value = it }, valueRange = 0.5f..1.8f)
 
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(14.dp))
                                 Text(text = "دکمه سوار شدن سرنشین (PASSENGER)", color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 SettingsSlider(label = "موقعیت افقی دکمه سرنشین (X)", value = passengerPosX.value, onValueChange = { passengerPosX.value = it }, valueRange = -500f..500f)
@@ -503,7 +616,11 @@ fun PreviewSettings() {
         isPCMoney = remember { mutableStateOf(false) },
         fpsLimit = remember { mutableStateOf(60) },
         drawDistance = remember { mutableStateOf(1) },
-        shadowQuality = remember { mutableStateOf(1) }
+        shadowQuality = remember { mutableStateOf(1) },
+        isCustomHudEnabled = remember { mutableStateOf(true) },
+        hudPosX = remember { mutableStateOf(0f) },
+        hudPosY = remember { mutableStateOf(0f) },
+        hudScale = remember { mutableStateOf(1f) }
     )
 }
 

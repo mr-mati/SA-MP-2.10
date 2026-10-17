@@ -100,6 +100,13 @@ public class GTASA extends WarMedia {
 
         super.onCreate(bundle);
 
+        try {
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                getWindow().setSustainedPerformanceMode(true);
+            }
+        } catch (Exception ignored) {}
+
         if (new SharedPreferenceCore().getBoolean(this, "MLOADER")) {
             try {
                 System.loadLibrary("monetloader");

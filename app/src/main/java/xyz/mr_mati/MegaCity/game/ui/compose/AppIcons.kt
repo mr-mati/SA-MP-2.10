@@ -287,5 +287,108 @@ object AppIcons {
             close()
         }.build()
     }
+
+    val Heart: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Heart",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(12f, 21.35f)
+            lineTo(10.55f, 20.03f)
+            curveTo(5.4f, 15.36f, 2f, 12.28f, 2f, 8.5f)
+            curveTo(2f, 5.42f, 4.42f, 3f, 7.5f, 3f)
+            curveTo(9.24f, 3f, 10.91f, 3.81f, 12f, 5.09f)
+            curveTo(13.09f, 3.81f, 14.76f, 3f, 16.5f, 3f)
+            curveTo(19.58f, 3f, 22f, 5.42f, 22f, 8.5f)
+            curveTo(22f, 12.28f, 18.6f, 15.36f, 13.45f, 20.04f)
+            lineTo(12f, 21.35f)
+            close()
+        }.build()
+    }
+
+    val Shield: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Shield",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(12f, 1f)
+            lineTo(3f, 5f)
+            verticalLineTo(11f)
+            curveTo(3f, 16.55f, 6.84f, 21.74f, 12f, 23f)
+            curveTo(17.16f, 21.74f, 21f, 16.55f, 21f, 11f)
+            verticalLineTo(5f)
+            lineTo(12f, 1f)
+            close()
+        }.build()
+    }
+
+    val Money: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Money",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(11.8f, 10.9f)
+            curveTo(9.53f, 10.31f, 8.8f, 9.7f, 8.8f, 8.75f)
+            curveTo(8.8f, 7.66f, 9.81f, 6.9f, 11.5f, 6.9f)
+            curveTo(13.28f, 6.9f, 13.94f, 7.75f, 14f, 9f)
+            horizontalLineTo(16.21f)
+            curveTo(16.13f, 7.28f, 15.09f, 5.7f, 13f, 5.19f)
+            verticalLineTo(3f)
+            horizontalLineTo(10f)
+            verticalLineTo(5.16f)
+            curveTo(8.06f, 5.58f, 6.5f, 6.84f, 6.5f, 8.77f)
+            curveTo(6.5f, 11.08f, 8.41f, 12.23f, 11.2f, 12.9f)
+            curveTo(13.7f, 13.5f, 14.2f, 14.3f, 14.2f, 15.25f)
+            curveTo(14.2f, 15.87f, 13.68f, 17.1f, 11.5f, 17.1f)
+            curveTo(9.34f, 17.1f, 8.52f, 16.14f, 8.39f, 15f)
+            horizontalLineTo(6.17f)
+            curveTo(6.32f, 17.1f, 7.94f, 18.42f, 10f, 18.83f)
+            verticalLineTo(21f)
+            horizontalLineTo(13f)
+            verticalLineTo(18.85f)
+            curveTo(15.01f, 18.46f, 16.5f, 17.22f, 16.5f, 15.23f)
+            curveTo(16.5f, 12.5f, 14.07f, 11.49f, 11.8f, 10.9f)
+            close()
+        }.build()
+    }
+
+    val Water: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Water",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(
+            fill = SolidColor(Color.White),
+            pathFillType = PathFillType.NonZero
+        ) {
+            moveTo(12f, 2.69f)
+            lineTo(5.64f, 9.05f)
+            curveTo(2.12f, 12.57f, 2.12f, 18.28f, 5.64f, 21.8f)
+            curveTo(9.16f, 25.32f, 14.87f, 25.32f, 18.39f, 21.8f)
+            curveTo(21.91f, 18.28f, 21.91f, 12.57f, 18.39f, 9.05f)
+            lineTo(12f, 2.69f)
+            close()
+        }.build()
+    }
 }
 

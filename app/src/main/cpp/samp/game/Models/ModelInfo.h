@@ -14,7 +14,7 @@
 class CModelInfo {
 public:
     static constexpr int32 NUM_MODEL_INFOS = TOTAL_DFF_MODEL_IDS;
-    static inline CBaseModelInfo* ms_modelInfoPtrs[NUM_MODEL_INFOS];
+    static inline CBaseModelInfo** ms_modelInfoPtrs = nullptr;
 
     static void injectHooks();
 
@@ -32,10 +32,25 @@ public:
     static CDamageAtomicModelInfo* AddDamageAtomicModel(int32 index);
     static CVehicleModelInfo *AddVehicleModel(int index);
 
-    static CBaseModelInfo* GetModelInfo(int index) { return ms_modelInfoPtrs[index]; }
+    static CBaseModelInfo* GetModelInfo(int index) {
+        if (!ms_modelInfoPtrs) {
+            ms_modelInfoPtrs = reinterpret_cast<CBaseModelInfo**>(g_libGTASA + (VER_x32 ? 0x6796CC : 0x850DB8));
+        }
+        if (ms_modelInfoPtrs && index >= 0 && index < NUM_MODEL_INFOS) {
+            return ms_modelInfoPtrs[index];
+        }
+        return nullptr;
+    }
     static auto GetPedModelInfo(int32_t index) { return GetModelInfo(index)->AsPedModelInfoPtr(); }
     static auto GetVehicleModelInfo(int32_t index) { return GetModelInfo(index)->AsVehicleModelInfoPtr(); }
-    static void SetModelInfo(int index, CBaseModelInfo* pInfo) { ms_modelInfoPtrs[index] = pInfo; }
+    static void SetModelInfo(int index, CBaseModelInfo* pInfo) {
+        if (!ms_modelInfoPtrs) {
+            ms_modelInfoPtrs = reinterpret_cast<CBaseModelInfo**>(g_libGTASA + (VER_x32 ? 0x6796CC : 0x850DB8));
+        }
+        if (ms_modelInfoPtrs && index >= 0 && index < NUM_MODEL_INFOS) {
+            ms_modelInfoPtrs[index] = pInfo;
+        }
+    }
 
     static void Initialise();
 };

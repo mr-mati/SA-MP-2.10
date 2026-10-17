@@ -67,16 +67,14 @@ CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
 }
 
 void CModelInfo::Initialise() {
-    memset(ms_modelInfoPtrs, 0, sizeof(ms_modelInfoPtrs));
-
+    if (!ms_modelInfoPtrs) {
+        ms_modelInfoPtrs = reinterpret_cast<CBaseModelInfo**>(g_libGTASA + (VER_x32 ? 0x6796CC : 0x850DB8));
+    }
 }
 
 void CModelInfo::injectHooks()
 {
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x676A34 : 0x84B4C8), &CModelInfo::ms_atomicModelInfoStore);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x6773CC : 0x84C7E0), &CModelInfo::ms_pedModelInfoStore);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x678C8C : 0x84F948), &CModelInfo::ms_vehicleModelInfoStore);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x6796CC : 0x850DB8), &CModelInfo::ms_modelInfoPtrs);
+    ms_modelInfoPtrs = reinterpret_cast<CBaseModelInfo**>(g_libGTASA + (VER_x32 ? 0x6796CC : 0x850DB8));
 
     CHook::Redirect("_ZN10CModelInfo11AddPedModelEi", &CModelInfo::AddPedModel);
     CHook::Redirect("_ZN10CModelInfo15AddVehicleModelEi", &CModelInfo::AddVehicleModel);

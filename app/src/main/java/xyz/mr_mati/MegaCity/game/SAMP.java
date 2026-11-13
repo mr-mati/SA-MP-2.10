@@ -1,10 +1,16 @@
 package xyz.mr_mati.MegaCity.game;
 
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.joom.paranoid.Obfuscate;
@@ -550,7 +556,76 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     @Override
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
+        stopUrlStream();
         super.onDestroy();
+    }
+
+    private static MediaPlayer mUrlMediaPlayer = null;
+
+    public static void playUrlStream(String url) {
+        try {
+            stopUrlStream();
+            if (url == null || url.trim().isEmpty()) return;
+
+            mUrlMediaPlayer = new MediaPlayer();
+            mUrlMediaPlayer.setAudioAttributes(
+                new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            );
+
+            Map<String, String> headers = new HashMap<>();
+            headers.put("User-Agent", "Mozilla/5.0 (Android; Mobile) SAMP/0.3.7");
+            android.content.Context ctx = instance;
+            if (ctx != null) {
+                mUrlMediaPlayer.setDataSource(ctx, Uri.parse(url), headers);
+            } else {
+                mUrlMediaPlayer.setDataSource(url);
+            }
+
+            mUrlMediaPlayer.setOnPreparedListener(mp -> {
+                try {
+                    mp.start();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            });
+            mUrlMediaPlayer.setOnErrorListener((mp, what, extra) -> {
+                stopUrlStream();
+                return true;
+            });
+            mUrlMediaPlayer.prepareAsync();
+        } catch (Exception e) {
+            e.printStackTrace();
+            stopUrlStream();
+        }
+    }
+
+    public static void stopUrlStream() {
+        try {
+            if (mUrlMediaPlayer != null) {
+                if (mUrlMediaPlayer.isPlaying()) {
+                    mUrlMediaPlayer.stop();
+                }
+                mUrlMediaPlayer.release();
+                mUrlMediaPlayer = null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            mUrlMediaPlayer = null;
+        }
+    }
+
+    public static void setUrlStreamVolume(float volume) {
+        try {
+            if (mUrlMediaPlayer != null) {
+                float vol = Math.max(0.0f, Math.min(1.0f, volume));
+                mUrlMediaPlayer.setVolume(vol, vol);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @Override

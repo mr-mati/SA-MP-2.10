@@ -63,6 +63,10 @@ public:
     void SetInVehicle(bool inVehicle);
     void UpdatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, bool isHudVisible, float posX, float posY);
 
+    void PlayUrlStream(const char* szUrl);
+    void StopUrlStream();
+    void SetUrlStreamVolume(float fVol);
+
     jobject activity;
     jmethodID s_setPauseState;
     jmethodID s_showLoadingScreen;
@@ -83,4 +87,7 @@ public:
     jmethodID s_setNearVehicle;
     jmethodID s_setInVehicle;
     jmethodID s_updatePlayerStats;
+    jmethodID s_playUrlStream;
+    jmethodID s_stopUrlStream;
+    jmethodID s_setUrlStreamVolume;
 };

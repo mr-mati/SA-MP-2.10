@@ -1,6 +1,7 @@
 package xyz.mr_mati.MegaCity.game.ui.compose
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,6 +46,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -79,12 +82,12 @@ fun getTileResId(row: Int, col: Int, mapType: MapType): Int {
 fun GlassmorphismMapDialog(
     isVisible: Boolean,
     onClose: () -> Unit,
+    modifier: Modifier = Modifier,
     playerX: Float = 0f,
     playerY: Float = 0f,
     isSatelliteMap: MutableState<Boolean> = remember { mutableStateOf(false) },
     targetWorldX: MutableState<Float?> = remember { mutableStateOf(null) },
-    targetWorldY: MutableState<Float?> = remember { mutableStateOf(null) },
-    modifier: Modifier = Modifier
+    targetWorldY: MutableState<Float?> = remember { mutableStateOf(null) }
 ) {
     AnimatedVisibility(
         visible = isVisible,
@@ -93,9 +96,15 @@ fun GlassmorphismMapDialog(
     ) {
         var scale by remember { mutableFloatStateOf(2.5f) }
         var offset by remember { mutableStateOf(Offset.Zero) }
+        var is3DView by remember { mutableStateOf(true) }
 
         val context = LocalContext.current
         val currentMapType = if (isSatelliteMap.value) MapType.SATELLITE else MapType.STANDARD
+
+        val animatedTilt by animateFloatAsState(
+            targetValue = if (is3DView) 32f else 0f,
+            label = "mapTilt"
+        )
 
         val roadRoute = remember(playerX, playerY, targetWorldX.value, targetWorldY.value) {
             if (targetWorldX.value != null && targetWorldY.value != null) {
@@ -157,13 +166,13 @@ fun GlassmorphismMapDialog(
                             }
                             Column {
                                 Text(
-                                    text = "نقشه و مسیریابی San Andreas",
+                                    text = stringResource(R.string.map_dialog_title),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
                                 Text(
-                                    text = if (currentMapType == MapType.SATELLITE) "نمای ماهواره‌ای | لمس روی نقشه برای مسیریابی" else "نمای استاندارد | لمس روی نقشه برای مسیریابی",
+                                    text = if (is3DView) stringResource(R.string.map_dialog_sub_3d) else stringResource(R.string.map_dialog_sub_2d),
                                     fontSize = 10.sp,
                                     color = Color(0xFF94A3B8)
                                 )
@@ -184,7 +193,7 @@ fun GlassmorphismMapDialog(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "بستن نقشه",
+                                    contentDescription = stringResource(R.string.map_close),
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -200,8 +209,7 @@ fun GlassmorphismMapDialog(
                             .clipToBounds(),
                         contentAlignment = Alignment.Center
                     ) {
-                        // Exact square dimension fitting the viewport height/width without stretching
-                        val baseMapDp = min(maxWidth, maxHeight)
+                        val baseMapDp = min(this.maxWidth, this.maxHeight)
                         val density = LocalDensity.current
                         val baseMapPx = with(density) { baseMapDp.toPx() }
 
@@ -267,94 +275,104 @@ fun GlassmorphismMapDialog(
                         ) {
                             val useTileGrid = scale > 1.8f
 
-                            // 1:1 Perfect Square Map Container matching baseMapPx exactly
+                            // Shared Parent 3D Perspective Box wrapping BOTH map tiles and route/marker Canvas!
                             Box(
                                 modifier = Modifier
                                     .size(baseMapDp)
-                                    .graphicsLayer(
-                                        scaleX = scale,
-                                        scaleY = scale,
-                                        translationX = offset.x,
+                                    .graphicsLayer {
+                                        rotationX = animatedTilt
+                                        cameraDistance = 14f * density.density
+                                        scaleX = scale
+                                        scaleY = scale
+                                        translationX = offset.x
                                         translationY = offset.y
-                                    ),
+                                    },
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (!useTileGrid) {
-                                    val mapDrawableRes = if (currentMapType == MapType.SATELLITE) R.drawable.map_satellite else R.drawable.map_full
-                                    Image(
-                                        painter = painterResource(id = mapDrawableRes),
-                                        contentDescription = "San Andreas Map Overview",
-                                        contentScale = ContentScale.FillBounds,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                } else {
-                                    Column(modifier = Modifier.fillMaxSize()) {
-                                        for (r in 0..3) {
-                                            Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                                                for (c in 0..3) {
-                                                    Image(
-                                                        painter = painterResource(id = getTileResId(r, c, currentMapType)),
-                                                        contentDescription = "Map Tile $r $c",
-                                                        contentScale = ContentScale.FillBounds,
-                                                        modifier = Modifier.weight(1f).fillMaxHeight()
-                                                    )
+                                // 1:1 Map Tile Grid or Full Image
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (!useTileGrid) {
+                                        val mapDrawableRes = if (currentMapType == MapType.SATELLITE) R.drawable.map_satellite else R.drawable.map_full
+                                        Image(
+                                            painter = painterResource(id = mapDrawableRes),
+                                            contentDescription = "San Andreas Map Overview",
+                                            contentScale = ContentScale.FillBounds,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    } else {
+                                        Column(modifier = Modifier.fillMaxSize()) {
+                                            for (r in 0..3) {
+                                                Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                                    for (c in 0..3) {
+                                                        Image(
+                                                            painter = painterResource(id = getTileResId(r, c, currentMapType)),
+                                                            contentDescription = "Map Tile $r $c",
+                                                            contentScale = ContentScale.FillBounds,
+                                                            modifier = Modifier.weight(1f).fillMaxHeight()
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
-                            }
 
-                            // Overlay Canvas using the EXACT same baseMapPx & offset
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                val cX = size.width / 2f + offset.x
-                                val cY = size.height / 2f + offset.y
-                                val mapDim = baseMapPx * scale
-
-                                fun worldToScreen(wx: Float, wy: Float): Offset {
-                                    val normX = ((wx + 3000f) / 6000f).coerceIn(0f, 1f)
-                                    val normY = ((3000f - wy) / 6000f).coerceIn(0f, 1f)
-                                    return Offset(
-                                        x = cX - mapDim / 2f + normX * mapDim,
-                                        y = cY - mapDim / 2f + normY * mapDim
-                                    )
-                                }
-
-                                // Draw Navigation Route Line along road segments
-                                if (roadRoute.size >= 2) {
-                                    val pts = roadRoute.map { worldToScreen(it.x, it.y) }
-                                    val path = Path()
-                                    path.moveTo(pts.first().x, pts.first().y)
-                                    for (i in 1 until pts.size) {
-                                        path.lineTo(pts[i].x, pts[i].y)
+                                // Overlay Canvas inside the exact same shared 3D parent Box!
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    fun worldToScreen(wx: Float, wy: Float): Offset {
+                                        val normX = ((wx + 3000f) / 6000f).coerceIn(0f, 1f)
+                                        val normY = ((3000f - wy) / 6000f).coerceIn(0f, 1f)
+                                        return Offset(
+                                            x = normX * baseMapPx,
+                                            y = normY * baseMapPx
+                                        )
                                     }
 
-                                    // Glowing Neon Blue Route Line
-                                    drawPath(
-                                        path = path,
-                                        color = Color(0x6038BDF8),
-                                        style = Stroke(width = 12f * scale.coerceAtMost(2.5f), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                                    )
-                                    drawPath(
-                                        path = path,
-                                        color = Color(0xFF38BDF8),
-                                        style = Stroke(width = 6f * scale.coerceAtMost(2.5f), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                                    )
-                                }
+                                    // Draw Navigation Route Ribbon
+                                    if (roadRoute.size >= 2) {
+                                        val pts = roadRoute.map { worldToScreen(it.x, it.y) }
+                                        val path = Path()
+                                        path.moveTo(pts.first().x, pts.first().y)
+                                        for (i in 1 until pts.size) {
+                                            path.lineTo(pts[i].x, pts[i].y)
+                                        }
 
-                                // Target Waypoint Marker (Red)
-                                if (targetWorldX.value != null && targetWorldY.value != null) {
-                                    val targetPoint = worldToScreen(targetWorldX.value!!, targetWorldY.value!!)
-                                    drawCircle(Color(0x60EF4444), radius = 20f, center = targetPoint)
-                                    drawCircle(Color(0xFFEF4444), radius = 8f, center = targetPoint)
-                                    drawCircle(Color.White, radius = 3.5f, center = targetPoint)
-                                }
+                                        // 3D Drop Shadow Ribbon Stroke
+                                        drawPath(
+                                            path = path,
+                                            color = Color(0xAA000000),
+                                            style = Stroke(width = 10f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                                        )
+                                        // Glowing Neon Blue Route Line
+                                        drawPath(
+                                            path = path,
+                                            color = Color(0x6038BDF8),
+                                            style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                                        )
+                                        drawPath(
+                                            path = path,
+                                            color = Color(0xFF38BDF8),
+                                            style = Stroke(width = 3.5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                                        )
+                                    }
 
-                                // Current Player Marker (Green)
-                                val playerPoint = worldToScreen(playerX, playerY)
-                                drawCircle(Color(0x6010B981), radius = 18f, center = playerPoint)
-                                drawCircle(Color(0xFF10B981), radius = 7.5f, center = playerPoint)
-                                drawCircle(Color.White, radius = 3f, center = playerPoint)
+                                    // Target Waypoint Marker (Red)
+                                    if (targetWorldX.value != null && targetWorldY.value != null) {
+                                        val targetPoint = worldToScreen(targetWorldX.value!!, targetWorldY.value!!)
+                                        drawCircle(Color(0x60EF4444), radius = 16f, center = targetPoint)
+                                        drawCircle(Color(0xFFEF4444), radius = 7f, center = targetPoint)
+                                        drawCircle(Color.White, radius = 3f, center = targetPoint)
+                                    }
+
+                                    // Current Player Marker (Green)
+                                    val playerPoint = worldToScreen(playerX, playerY)
+                                    drawCircle(Color(0x6010B981), radius = 15f, center = playerPoint)
+                                    drawCircle(Color(0xFF10B981), radius = 6.5f, center = playerPoint)
+                                    drawCircle(Color.White, radius = 2.5f, center = playerPoint)
+                                }
                             }
                         }
 
@@ -382,7 +400,7 @@ fun GlassmorphismMapDialog(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = String.format("موقعیت شما: X: %.0f | Y: %.0f", playerX, playerY),
+                                        text = stringResource(R.string.map_your_location, playerX, playerY),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White
@@ -417,7 +435,7 @@ fun GlassmorphismMapDialog(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
-                                            text = if (roadDistMeters > 1000f) String.format("مسیر خیابانی | %.1f کیلومتر", roadDistMeters / 1000f) else String.format("مسیر خیابانی | %d متر", roadDistMeters.roundToInt()),
+                                            text = if (roadDistMeters > 1000f) stringResource(R.string.map_route_distance_km, roadDistMeters / 1000f) else stringResource(R.string.map_route_distance_m, roadDistMeters.roundToInt()),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color(0xFFBAE6FD)
@@ -441,7 +459,7 @@ fun GlassmorphismMapDialog(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
-                                                contentDescription = "حذف مسیر",
+                                                contentDescription = stringResource(R.string.map_delete_route),
                                                 tint = Color.White,
                                                 modifier = Modifier.size(14.dp)
                                             )
@@ -458,6 +476,10 @@ fun GlassmorphismMapDialog(
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            FloatingMapButton(
+                                icon = Icons.Default.ViewInAr,
+                                onClick = { is3DView = !is3DView }
+                            )
                             FloatingMapButton(
                                 icon = Icons.Default.Layers,
                                 onClick = {

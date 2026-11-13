@@ -35,6 +35,21 @@
     <string name="launcher_about_title">درباره Mega City Roleplay</string>
     <string name="launcher_about_content">سرور مگا سیتی یکی از پیشرفته‌ترین سرورهای سمپ اندروید در ایران با سیستم‌های اختصاصی از جمله ویس چت آنلاین می‌باشد.</string>
 
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">نقشه San Andreas</string>
+    <string name="map_dialog_sub_3d">نمای ۳ بعدی | لمس نقشه جهت تعیین مسیر</string>
+    <string name="map_dialog_sub_2d">نمای ۲ بعدی | لمس نقشه جهت تعیین مسیر</string>
+    <string name="map_close">بستن نقشه</string>
+    <string name="map_your_location">موقعیت کنونی: X: %1$.0f | Y: %2$.0f</string>
+    <string name="map_route_distance_km">مسیر خیابانی | %1$.1f کیلومتر</string>
+    <string name="map_route_distance_m">مسیر خیابانی | %1$d متر</string>
+    <string name="map_delete_route">حذف مسیر</string>
+    <string name="map_toggle_3d">نمای ۳ بعدی / ۲ بعدی</string>
+    <string name="map_toggle_satellite">تغییر نمای نقشه (ماهواره‌ای / استاندارد)</string>
+    <string name="map_zoom_in">بزرگ‌نمایی</string>
+    <string name="map_zoom_out">کوچک‌نمایی</string>
+    <string name="map_center_player">بازگشت به موقعیت شما</string>
+
     <!-- Settings Screen -->
     <string name="settings_title">تنظیمات بازی</string>
     <string name="settings_back">بازگشت</string>

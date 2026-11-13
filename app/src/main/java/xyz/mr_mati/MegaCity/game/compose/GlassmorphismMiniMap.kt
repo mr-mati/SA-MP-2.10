@@ -117,18 +117,8 @@ fun GlassmorphismMiniMap(
 
                         val routePath = Path()
                         routePath.moveTo(miniMapPts.first().x, miniMapPts.first().y)
-
-                        if (miniMapPts.size == 2) {
-                            routePath.lineTo(miniMapPts[1].x, miniMapPts[1].y)
-                        } else {
-                            for (i in 1 until miniMapPts.size - 1) {
-                                val curr = miniMapPts[i]
-                                val next = miniMapPts[i + 1]
-                                val midX = (curr.x + next.x) / 2f
-                                val midY = (curr.y + next.y) / 2f
-                                routePath.quadraticBezierTo(curr.x, curr.y, midX, midY)
-                            }
-                            routePath.lineTo(miniMapPts.last().x, miniMapPts.last().y)
+                        for (i in 1 until miniMapPts.size) {
+                            routePath.lineTo(miniMapPts[i].x, miniMapPts[i].y)
                         }
 
                         drawPath(

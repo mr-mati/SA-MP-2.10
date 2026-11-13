@@ -314,23 +314,13 @@ fun GlassmorphismMapDialog(
                                     )
                                 }
 
-                                // Draw Navigation Route (with Quadratic Bezier curve smoothing along streets)
+                                // Draw Navigation Route Line along road segments
                                 if (roadRoute.size >= 2) {
                                     val pts = roadRoute.map { worldToScreen(it.x, it.y) }
                                     val path = Path()
                                     path.moveTo(pts.first().x, pts.first().y)
-
-                                    if (pts.size == 2) {
-                                        path.lineTo(pts[1].x, pts[1].y)
-                                    } else {
-                                        for (i in 1 until pts.size - 1) {
-                                            val curr = pts[i]
-                                            val next = pts[i + 1]
-                                            val midX = (curr.x + next.x) / 2f
-                                            val midY = (curr.y + next.y) / 2f
-                                            path.quadraticBezierTo(curr.x, curr.y, midX, midY)
-                                        }
-                                        path.lineTo(pts.last().x, pts.last().y)
+                                    for (i in 1 until pts.size) {
+                                        path.lineTo(pts[i].x, pts[i].y)
                                     }
 
                                     // Glowing Neon Blue Route Line

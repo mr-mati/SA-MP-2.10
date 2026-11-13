@@ -18,6 +18,7 @@ fun GameControlsContent(
     isMapVisible: MutableState<Boolean> = remember { mutableStateOf(false) },
     isSatelliteMap: MutableState<Boolean> = remember { mutableStateOf(false) },
     is3DMap: MutableState<Boolean> = remember { mutableStateOf(true) },
+    miniMapScale: MutableState<Float> = remember { mutableStateOf(8.5f) },
     playerHeading: MutableState<Float> = remember { mutableStateOf(0f) },
     isDialogVisible: MutableState<Boolean>,
     isLoadingVisible: MutableState<Boolean>,
@@ -211,6 +212,7 @@ fun GameControlsContent(
                     playerHeading = playerHeading.value,
                     isSatelliteMap = isSatelliteMap.value,
                     is3DMap = is3DMap.value,
+                    miniMapScale = miniMapScale.value,
                     targetWorldX = targetWorldX.value,
                     targetWorldY = targetWorldY.value,
                     onMapClick = {
@@ -358,6 +360,7 @@ fun GameControlsContent(
                 fpsLimit = fpsLimit,
                 drawDistance = drawDistance,
                 shadowQuality = shadowQuality,
+                miniMapScale = miniMapScale,
                 isCustomHudEnabled = isCustomHudEnabled,
                 hudPosX = hudPosX,
                 hudPosY = hudPosY,

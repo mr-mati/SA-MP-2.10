@@ -63,6 +63,7 @@ fun GlassmorphismSettingsScreen(
     fpsLimit: MutableState<Int>,
     drawDistance: MutableState<Int>,
     shadowQuality: MutableState<Int>,
+    miniMapScale: MutableState<Float> = mutableStateOf(8.5f),
     // Custom HUD Settings
     isCustomHudEnabled: MutableState<Boolean> = mutableStateOf(true),
     hudPosX: MutableState<Float> = mutableStateOf(0f),
@@ -322,6 +323,16 @@ fun GlassmorphismSettingsScreen(
                                 SettingsSlider(label = "موقعیت افقی کل هاد (X)", value = hudPosX.value, onValueChange = { hudPosX.value = it }, valueRange = -500f..500f)
                                 SettingsSlider(label = "موقعیت عمودی کل هاد (Y)", value = hudPosY.value, onValueChange = { hudPosY.value = it }, valueRange = -500f..500f)
                                 SettingsSlider(label = "مقیاس کل هاد (Scale)", value = hudScale.value, onValueChange = { hudScale.value = it }, valueRange = 0.5f..1.8f)
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Text(text = "تنظیمات مینی‌مپ (Mini-Map Settings)", color = Color(0xFF10B981), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                SettingsSlider(
+                                    label = String.format(java.util.Locale.US, "زوم مینی‌مپ (Mini-Map Zoom): %.1fx", miniMapScale.value),
+                                    value = miniMapScale.value,
+                                    onValueChange = { miniMapScale.value = it },
+                                    valueRange = 4.0f..14.0f
+                                )
 
                                 Spacer(modifier = Modifier.height(14.dp))
                                 Text(text = "تنظیمات اختصاصی نوار HP (Health Gauge)", color = Color(0xFFEF4444), fontSize = 13.sp, fontWeight = FontWeight.Bold)

@@ -21,6 +21,7 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val isMapVisible = mutableStateOf(false)
     @JvmField val isSatelliteMap = mutableStateOf(false)
     @JvmField val is3DMap = mutableStateOf(true)
+    @JvmField val miniMapScale = mutableStateOf(8.5f)
     @JvmField val playerHeading = mutableStateOf(0f)
     @JvmField val playerX = mutableStateOf(0f)
     @JvmField val playerY = mutableStateOf(0f)
@@ -329,6 +330,7 @@ class GameOverlayManager(private val activity: Activity) {
                     hud.get("chat_font_weight")?.toIntOrNull()?.let { chatFontWeight.value = it }
                     hud.get("is_satellite_map")?.toBooleanStrictOrNull()?.let { isSatelliteMap.value = it }
                     hud.get("is_3d_map")?.toBooleanStrictOrNull()?.let { is3DMap.value = it }
+                    hud.get("minimap_scale")?.toFloatOrNull()?.let { if (it in 3.0f..15.0f) miniMapScale.value = it }
 
                     hud.get("samp_menu_pos_x")?.toFloatOrNull()?.let { sampMenuPosX.value = it }
                     hud.get("samp_menu_pos_y")?.toFloatOrNull()?.let { sampMenuPosY.value = it }
@@ -425,6 +427,7 @@ class GameOverlayManager(private val activity: Activity) {
             wini.put("hud", "chat_font_weight", chatFontWeight.value)
             wini.put("hud", "is_satellite_map", isSatelliteMap.value)
             wini.put("hud", "is_3d_map", is3DMap.value)
+            wini.put("hud", "minimap_scale", miniMapScale.value)
 
             wini.put("hud", "samp_menu_pos_x", sampMenuPosX.value)
             wini.put("hud", "samp_menu_pos_y", sampMenuPosY.value)

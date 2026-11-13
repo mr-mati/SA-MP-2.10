@@ -15,6 +15,8 @@ fun GameControlsContent(
     isKeyboardVisible: MutableState<Boolean>,
     isScoreboardVisible: MutableState<Boolean>,
     isSettingsVisible: MutableState<Boolean>,
+    isMapVisible: MutableState<Boolean> = remember { mutableStateOf(false) },
+    isSatelliteMap: MutableState<Boolean> = remember { mutableStateOf(false) },
     isDialogVisible: MutableState<Boolean>,
     isLoadingVisible: MutableState<Boolean>,
     
@@ -72,6 +74,10 @@ fun GameControlsContent(
     // Custom HUD States
     isCustomHudEnabled: MutableState<Boolean> = remember { mutableStateOf(true) },
     isGameHudVisible: MutableState<Boolean> = remember { mutableStateOf(true) },
+    playerX: MutableState<Float> = remember { mutableStateOf(0f) },
+    playerY: MutableState<Float> = remember { mutableStateOf(0f) },
+    targetWorldX: MutableState<Float?> = remember { mutableStateOf(null) },
+    targetWorldY: MutableState<Float?> = remember { mutableStateOf(null) },
     playerHealth: MutableState<Float> = remember { mutableStateOf(100f) },
     playerMaxHealth: MutableState<Float> = remember { mutableStateOf(100f) },
     playerArmour: MutableState<Float> = remember { mutableStateOf(0f) },
@@ -122,75 +128,99 @@ fun GameControlsContent(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        
-        // Show HUD controls ONLY when NOT loading and when game HUD/radar is active!
-        if (!isLoadingVisible.value && isGameHudVisible.value) {
-            val isOverlayModalOpen = isSettingsVisible.value || isScoreboardVisible.value || isDialogVisible.value
 
-            // 0. Custom Professional HUD Overlay (Health Circle, Shield Circle, Money, Weapon)
-            if (isCustomHudEnabled.value && (!isOverlayModalOpen || isSettingsVisible.value)) {
-                CustomGameHudOverlay(
-                    health = playerHealth.value,
-                    maxHealth = playerMaxHealth.value,
-                    armour = playerArmour.value,
-                    breath = playerBreath.value,
-                    money = playerMoney.value,
-                    weaponId = playerWeaponId.value,
-                    ammo = playerAmmo.value,
-                    inClip = playerInClip.value,
-                    isPCMoneyStyle = isPCMoney.value,
-                    hudPosX = hudPosX.value,
-                    hudPosY = hudPosY.value,
-                    hudScale = hudScale.value,
-                    hpPosX = hpPosX.value,
-                    hpPosY = hpPosY.value,
-                    hpScale = hpScale.value,
-                    isHpVisible = isHpVisible.value,
-                    shieldPosX = shieldPosX.value,
-                    shieldPosY = shieldPosY.value,
-                    shieldScale = shieldScale.value,
-                    isShieldVisible = isShieldVisible.value,
-                    breathPosX = breathPosX.value,
-                    breathPosY = breathPosY.value,
-                    breathScale = breathScale.value,
-                    isBreathVisible = isBreathVisible.value,
-                    moneyPosX = moneyPosX.value,
-                    moneyPosY = moneyPosY.value,
-                    moneyScale = moneyScale.value,
-                    isMoneyVisible = isMoneyVisible.value,
-                    weaponPosX = weaponPosX.value,
-                    weaponPosY = weaponPosY.value,
-                    weaponScale = weaponScale.value,
-                    isWeaponVisible = isWeaponVisible.value,
-                    onWeaponClick = {
-                        val samp = SAMP.getInstance()
-                        samp?.cycleNextWeapon()
+        val isMapOpen = isMapVisible.value
+
+        // 1. Chat Box - Positioned at Top Left
+        // Visible during gameplay, dialogs, AND in Settings (for live preview/adjustment)
+        // Hidden when Map Dialog is open (isMapOpen == true), or when Loading Screen / Scoreboard is active
+        val isChatVisible = !isLoadingVisible.value && !isScoreboardVisible.value && !isMapOpen && (isGameHudVisible.value || isSettingsVisible.value)
+        if (isChatVisible) {
+            Box(
+                modifier = Modifier
+                    .padding(start = chatPosX.value.dp, top = chatPosY.value.dp)
+                    .scale(chatScale.value)
+            ) {
+                GlassmorphismChatBox(
+                    messages = chatMessages.value,
+                    onChatClick = {
+                        isKeyboardVisible.value = true
                     },
-                    showPreview = isSettingsVisible.value
+                    isChatBackground = isChatBackground.value,
+                    chatFontWeight = chatFontWeight.value
                 )
             }
+        }
 
-            // 1. Chat Box - Positioned at Top Left (Hide when modal like Settings/Dialog/Scoreboard is open)
-            if (!isOverlayModalOpen) {
-                Box(
-                    modifier = Modifier
-                        .padding(start = chatPosX.value.dp, top = chatPosY.value.dp)
-                        .scale(chatScale.value)
-                ) {
-                    GlassmorphismChatBox(
-                        messages = chatMessages.value,
-                        onChatClick = {
-                            isKeyboardVisible.value = true
-                        },
-                        isChatBackground = isChatBackground.value,
-                        chatFontWeight = chatFontWeight.value
-                    )
-                }
+        // 0. Custom Professional HUD Overlay (Health Circle, Shield Circle, Money, Weapon)
+        // Visible during gameplay AND in Settings (for live preview/adjustment)
+        // Hidden when Map Dialog is open (isMapOpen == true), or when Loading Screen / Scoreboard is active
+        val isHudOverlayVisible = !isLoadingVisible.value && !isScoreboardVisible.value && !isMapOpen && (isGameHudVisible.value || isSettingsVisible.value)
+        if (isCustomHudEnabled.value && isHudOverlayVisible && (!isDialogVisible.value || isSettingsVisible.value)) {
+            CustomGameHudOverlay(
+                health = playerHealth.value,
+                maxHealth = playerMaxHealth.value,
+                armour = playerArmour.value,
+                breath = playerBreath.value,
+                money = playerMoney.value,
+                weaponId = playerWeaponId.value,
+                ammo = playerAmmo.value,
+                inClip = playerInClip.value,
+                isPCMoneyStyle = isPCMoney.value,
+                hudPosX = hudPosX.value,
+                hudPosY = hudPosY.value,
+                hudScale = hudScale.value,
+                hpPosX = hpPosX.value,
+                hpPosY = hpPosY.value,
+                hpScale = hpScale.value,
+                isHpVisible = isHpVisible.value,
+                shieldPosX = shieldPosX.value,
+                shieldPosY = shieldPosY.value,
+                shieldScale = shieldScale.value,
+                isShieldVisible = isShieldVisible.value,
+                breathPosX = breathPosX.value,
+                breathPosY = breathPosY.value,
+                breathScale = breathScale.value,
+                isBreathVisible = isBreathVisible.value,
+                moneyPosX = moneyPosX.value,
+                moneyPosY = moneyPosY.value,
+                moneyScale = moneyScale.value,
+                isMoneyVisible = isMoneyVisible.value,
+                weaponPosX = weaponPosX.value,
+                weaponPosY = weaponPosY.value,
+                weaponScale = weaponScale.value,
+                isWeaponVisible = isWeaponVisible.value,
+                onWeaponClick = {
+                    val samp = SAMP.getInstance()
+                    samp?.cycleNextWeapon()
+                },
+                showPreview = isSettingsVisible.value
+            )
+
+            // Custom Glassmorphic Mini-Map Overlay
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 14.dp, top = 14.dp)
+            ) {
+                GlassmorphismMiniMap(
+                    playerX = playerX.value,
+                    playerY = playerY.value,
+                    isSatelliteMap = isSatelliteMap.value,
+                    targetWorldX = targetWorldX.value,
+                    targetWorldY = targetWorldY.value,
+                    onMapClick = {
+                        isMapVisible.value = true
+                    }
+                )
             }
+        }
 
-            // 2. Main Game Controls (SAMP Menu, Voice button, Passenger button, Vehicle Quick Panel)
-            // Hide when any modal overlay (Settings, Dialog, Scoreboard) is open!
-            if (!isOverlayModalOpen) {
+        // 2. Main Game Controls (SAMP Menu, Voice button, Passenger button, Vehicle Quick Panel)
+        // Visible during active gameplay AND in Settings screen (for live preview/adjustment)
+        // Hidden when Map Dialog is open (isMapOpen == true), or when Dialog / Scoreboard / Loading is active
+        val isControlsVisible = !isLoadingVisible.value && !isScoreboardVisible.value && !isMapOpen && (isGameHudVisible.value || isSettingsVisible.value) && (!isDialogVisible.value || isSettingsVisible.value)
+        if (isControlsVisible) {
                 GameOverlayControls(
                     isVoiceActive = isVoiceActive.value,
                     isNearVehicle = isNearVehicle.value,
@@ -232,7 +262,6 @@ fun GameControlsContent(
                     vehiclePanelScale = vehiclePanelScale.value
                 )
             }
-        }
 
         // Modals & Dialogs (Keyboard, Scoreboard, Settings, Dialogs - Rendered whenever NOT loading!)
         if (!isLoadingVisible.value) {
@@ -273,6 +302,17 @@ fun GameControlsContent(
                 isVisible = isScoreboardVisible.value,
                 players = playersList.value,
                 onClose = { isScoreboardVisible.value = false }
+            )
+
+            // Interactive Realtime Custom Map Overlay Dialog
+            GlassmorphismMapDialog(
+                isVisible = isMapVisible.value,
+                onClose = { isMapVisible.value = false },
+                playerX = playerX.value,
+                playerY = playerY.value,
+                isSatelliteMap = isSatelliteMap,
+                targetWorldX = targetWorldX,
+                targetWorldY = targetWorldY
             )
 
             // 5. Settings Screen

@@ -26,7 +26,7 @@ android {
 
         externalNativeBuild {
             cmake {
-                arguments("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384")
+                arguments("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384")
             }
         }
 
@@ -89,8 +89,8 @@ android {
 
     buildTypes {
         debug {
-            isDebuggable = false
-            isJniDebuggable = false
+            isDebuggable = true
+            isJniDebuggable = true
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -163,16 +163,17 @@ dependencies {
     implementation("com.android.volley:volley:1.2.1")
     implementation("com.intuit.sdp:sdp-android:1.1.0")
 
-    implementation("com.google.firebase:firebase-analytics:21.2.0")
-    implementation("com.google.firebase:firebase-crashlytics-ndk:18.3.5")
-    implementation(platform("com.google.firebase:firebase-bom:30.1.0"))
-    implementation("com.google.firebase:firebase-messaging:23.1.1")
+    implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-crashlytics-ndk")
+    implementation("com.google.firebase:firebase-messaging")
 
     implementation("org.ini4j:ini4j:0.5.4")
 
     implementation("com.github.bumptech.glide:glide:4.13.0")
 
     implementation("androidx.lifecycle:lifecycle-process:2.7.0")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 
     implementation("com.joom.paranoid:paranoid-gradle-plugin:0.3.14")
     implementation("com.bytedance.android:shadowhook:1.0.9")

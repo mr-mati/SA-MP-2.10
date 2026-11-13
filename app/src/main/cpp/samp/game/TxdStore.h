@@ -1,7 +1,3 @@
-//
-// Created by x1y2z on 01.07.2023.
-//
-
 #pragma once
 
 #include "common.h"
@@ -12,22 +8,29 @@ typedef CPool<TxdDef> CTxdPool;
 
 class CTxdStore {
 public:
-    static inline CTxdPool* ms_pTxdPool;
+    static inline CTxdPool* ms_pTxdPool = nullptr;
 
 public:
     struct ScopedTXDSlot {
-        ScopedTXDSlot(uint32 id) {
-            CTxdStore::PushCurrentTxd();
-            CTxdStore::SetCurrentTxd(id);
+        bool m_bValid = false;
+
+        explicit ScopedTXDSlot(int32 id) {
+            if (id >= 0) {
+                CTxdStore::PushCurrentTxd();
+                CTxdStore::SetCurrentTxd(id);
+                m_bValid = true;
+            }
         }
 
-        ScopedTXDSlot(const char* txd) :
-                ScopedTXDSlot{ static_cast<uint32>(CTxdStore::FindTxdSlot(txd)) }
+        explicit ScopedTXDSlot(const char* txd) :
+                ScopedTXDSlot{ CTxdStore::FindTxdSlot(txd) }
         {
         }
 
         ~ScopedTXDSlot() {
-            CTxdStore::PopCurrentTxd();
+            if (m_bValid) {
+                CTxdStore::PopCurrentTxd();
+            }
         }
     };
 
@@ -49,7 +52,7 @@ public:
     static int32 FindTxdSlot(const char* name);
     static int32 FindTxdSlot(uint32 hash);
 
-    static int32 AddTxdSlot(const char* name, const char *dbName, bool keepCPU);
+    static int32 AddTxdSlot(const char* name, const char* dbName, bool keepCPU);
     static void RemoveTxdSlot(int32 index);
     static void RemoveTxd(int32 index);
 
@@ -59,10 +62,11 @@ public:
     static int32 GetNumRefs(int32 index);
     static uintptr_t GetTxd(int32 index);
 
-    static auto FindOrAddTxdSlot(const char* name, const char* dbName) {
-        auto slot = CTxdStore::FindTxdSlot(name);
-        if (slot == -1) slot = CTxdStore::AddTxdSlot(name, dbName, false);
+    static int32 FindOrAddTxdSlot(const char* name, const char* dbName) {
+        int32 slot = CTxdStore::FindTxdSlot(name);
+        if (slot == -1) {
+            slot = CTxdStore::AddTxdSlot(name, dbName, false);
+        }
         return slot;
     }
 };
-

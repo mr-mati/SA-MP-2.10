@@ -147,17 +147,60 @@ void CColModel::RemoveTrianglePlanes() {
 }
 
 void* CColModel::operator new(size_t size) {
-    FLog("Err no func CColModel::operator new(unsigned size)");
-   // return GetColModelPool()->New();
+    FLog("CColModel::operator new called (%zu)", size);
+    return CMemoryMgr::Malloc(size);
+}
+
+static void (*CColModel_delete_orig)(void* data) = nullptr;
+
+void CColModel_delete_hook(void* data) {
+    if (!data) return;
+    uintptr_t addr = reinterpret_cast<uintptr_t>(data);
+    if (addr < 0x100000000ULL || addr > 0x7FFFFFFFFFULL || (addr & 7) != 0) {
+        FLog("CColModel::delete: ignoring invalid pointer %p", data);
+        return;
+    }
+    if (CColModel_delete_orig) {
+        CColModel_delete_orig(data);
+    }
 }
 
 void CColModel::operator delete(void* data) {
-    FLog("Err no func CColModel::operator delete(void* data)");
-   // GetColModelPool()->Delete(static_cast<CColModel*>(data));
+    CColModel_delete_hook(data);
 }
 
+static void (*CBaseModelInfo_DeleteCollisionModel_orig)(void* thiz) = nullptr;
+
+void CBaseModelInfo_DeleteCollisionModel_hook(void* thiz) {
+    if (!thiz) return;
+    uintptr_t addr = reinterpret_cast<uintptr_t>(thiz);
+#if defined(__LP64__) || defined(__aarch64__)
+    if (addr < 0x100000000ULL || addr > 0x7FFFFFFFFFFFULL) return;
+    uintptr_t* pColModelPtr = reinterpret_cast<uintptr_t*>(addr + 0x30);
+#else
+    if (addr < 0x10000U || addr > 0xFFFFFFFFU) return;
+    uintptr_t* pColModelPtr = reinterpret_cast<uintptr_t*>(addr + 0x14);
+#endif
+
+    if (pColModelPtr && *pColModelPtr) {
+        uintptr_t colAddr = *pColModelPtr;
+#if defined(__LP64__) || defined(__aarch64__)
+        if (colAddr < 0x100000000ULL || colAddr > 0x7FFFFFFFFFFFULL || (colAddr & 7) != 0) {
+#else
+        if (colAddr < 0x10000U || colAddr > 0xFFFFFFFFU || (colAddr & 3) != 0) {
+#endif
+            *pColModelPtr = 0;
+            return;
+        }
+    }
+
+    if (CBaseModelInfo_DeleteCollisionModel_orig) {
+        CBaseModelInfo_DeleteCollisionModel_orig(thiz);
+    }
+}
 
 // ============= hooks
 void CColModel::InjectHooks() {
-    //CHook::InlineHook(g_libGTASA, )
+    CHook::InlineHook("_ZN9CColModeldlEPv", &CColModel_delete_hook, &CColModel_delete_orig);
+    CHook::InlineHook("_ZN14CBaseModelInfo20DeleteCollisionModelEv", &CBaseModelInfo_DeleteCollisionModel_hook, &CBaseModelInfo_DeleteCollisionModel_orig);
 }

@@ -1,5 +1,7 @@
 package xyz.mr_mati.MegaCity.launcher.ui.downloadScreen
 
+import android.app.Activity
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -10,37 +12,58 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import xyz.mr_mati.MegaCity.R
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import xyz.mr_mati.MegaCity.launcher.ui.theme.*
+import java.util.Locale
 
 @Composable
 fun DownloadScreen(
     state: DownloadUiState,
     onCheckUpdateClicked: () -> Unit,
     onStartDataDownloadClicked: () -> Unit,
+    onPauseDownloadClicked: () -> Unit,
+    onResumeDownloadClicked: () -> Unit,
+    onResumeExtractionClicked: () -> Unit,
+    onDeleteDataClicked: () -> Unit,
     onCancelDownloadClicked: () -> Unit,
     onBack: () -> Unit
 ) {
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    // Keep screen awake while downloading or extracting data
+    DisposableEffect(state.isDownloading, state.isExtracting) {
+        val window = (context as? Activity)?.window
+        if (state.isDownloading || state.isExtracting) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     // Intercept system back button and navigate back to Home screen instead of exiting app
     BackHandler {
         onBack()
@@ -51,6 +74,44 @@ fun DownloadScreen(
         animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
         label = "downloadProgress"
     )
+
+    if (showDeleteConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmDialog = false },
+            title = {
+                Text(
+                    text = "حذف دیتای بازی",
+                    fontWeight = FontWeight.Bold,
+                    color = MegaTextWhite
+                )
+            },
+            text = {
+                Text(
+                    text = "آیا از حذف کامل دیتای بازی اطمینان دارید؟ پس از حذف، برای شروع بازی باید مجدداً دیتا را دانلود کنید.",
+                    color = MegaTextMuted
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDeleteConfirmDialog = false
+                        onDeleteDataClicked()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = AccentDanger)
+                ) {
+                    Text("بله، حذف شود", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmDialog = false }) {
+                    Text("انصراف", color = MegaTextWhite)
+                }
+            },
+            containerColor = MegaDarkSurface,
+            titleContentColor = MegaTextWhite,
+            textContentColor = MegaTextMuted
+        )
+    }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Box(
@@ -145,15 +206,34 @@ fun DownloadScreen(
                             }
 
                             // Status Tag
+                            val statusTagText = when {
+                                state.isDataInstalled -> "نصب شده"
+                                state.isTempZipPresent -> "آماده استخراج"
+                                state.isDownloading || state.isPaused -> "در حال دانلود"
+                                else -> "یافت نشد"
+                            }
+                            val statusTagColor = when {
+                                state.isDataInstalled -> MegaGreenPrimary
+                                state.isTempZipPresent -> AccentWarning
+                                state.isDownloading || state.isPaused -> MegaGreenSecondary
+                                else -> AccentDanger
+                            }
+                            val statusTagBg = when {
+                                state.isDataInstalled -> MegaGreenLightBg
+                                state.isTempZipPresent -> Color(0x33F59E0B)
+                                state.isDownloading || state.isPaused -> Color(0x3310B981)
+                                else -> Color(0x33EF4444)
+                            }
+
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (state.isDataInstalled) MegaGreenLightBg else Color(0x33EF4444)
+                                color = statusTagBg
                             ) {
                                 Text(
-                                    text = if (state.isDataInstalled) "نصب شده" else "یافت نشد",
+                                    text = statusTagText,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (state.isDataInstalled) MegaGreenPrimary else AccentDanger,
+                                    color = statusTagColor,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
@@ -180,31 +260,112 @@ fun DownloadScreen(
                             fontWeight = FontWeight.Bold
                         )
 
-                        Button(
-                            onClick = onStartDataDownloadClicked,
-                            enabled = !state.isDownloading && !state.isExtracting,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.FileDownload,
-                                    contentDescription = null,
-                                    tint = Color.Black,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = if (state.isDataInstalled) "دانلود مجدد دیتای بازی" else "دانلود و نصب دیتای بازی",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.Black
-                                )
+                        when {
+                            state.isDataInstalled -> {
+                                Button(
+                                    onClick = { showDeleteConfirmDialog = true },
+                                    enabled = !state.isDownloading && !state.isExtracting,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = AccentDanger)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Text(
+                                            text = "حذف دیتای بازی",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
+                            }
+                            state.isTempZipPresent && !state.isDownloading && !state.isExtracting -> {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Button(
+                                        onClick = onResumeExtractionClicked,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp),
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Unarchive,
+                                                contentDescription = null,
+                                                tint = Color.Black,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(
+                                                text = "استخراج دیتا",
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.Black
+                                            )
+                                        }
+                                    }
+
+                                    OutlinedButton(
+                                        onClick = onCancelDownloadClicked,
+                                        modifier = Modifier.height(48.dp),
+                                        shape = RoundedCornerShape(14.dp),
+                                        border = BorderStroke(1.dp, AccentDanger.copy(alpha = 0.6f))
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.DeleteForever,
+                                            contentDescription = "حذف فایل زیپ",
+                                            tint = AccentDanger,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            else -> {
+                                if (!state.isDownloading && !state.isPaused && !state.isExtracting) {
+                                    Button(
+                                        onClick = onStartDataDownloadClicked,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(48.dp),
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.FileDownload,
+                                                contentDescription = null,
+                                                tint = Color.Black,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                            Text(
+                                                text = "دانلود و نصب دیتای بازی",
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.Black
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -297,7 +458,7 @@ fun DownloadScreen(
                 }
 
                 // Download / Extraction Detailed Progress Section
-                if (state.isDownloading || state.isExtracting) {
+                if (state.isDownloading || state.isPaused || state.isExtracting) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -318,7 +479,11 @@ fun DownloadScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = if (state.isExtracting) "در حال استخراج..." else "در حال دانلود...",
+                                    text = when {
+                                        state.isExtracting -> "در حال استخراج..."
+                                        state.isPaused -> "دانلود متوقف شد"
+                                        else -> "در حال دانلود..."
+                                    },
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MegaTextWhite
@@ -328,7 +493,7 @@ fun DownloadScreen(
                                     text = "${state.progressPercent}%",
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = MegaGreenPrimary
+                                    color = if (state.isPaused) AccentWarning else MegaGreenPrimary
                                 )
                             }
 
@@ -339,7 +504,7 @@ fun DownloadScreen(
                                     .fillMaxWidth()
                                     .height(10.dp)
                                     .clip(RoundedCornerShape(5.dp)),
-                                color = MegaGreenPrimary,
+                                color = if (state.isPaused) AccentWarning else MegaGreenPrimary,
                                 trackColor = MegaDarkBg
                             )
 
@@ -350,7 +515,7 @@ fun DownloadScreen(
                             ) {
                                 if (state.totalMb > 0) {
                                     Text(
-                                        text = String.format("%.1f MB / %.1f MB", state.downloadedMb, state.totalMb),
+                                        text = String.format(Locale.US, "%.1f MB / %.1f MB", state.downloadedMb, state.totalMb),
                                         fontSize = 11.sp,
                                         color = MegaTextMuted
                                     )
@@ -372,13 +537,105 @@ fun DownloadScreen(
                                 }
                             }
 
-                            Button(
-                                onClick = onCancelDownloadClicked,
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = AccentDanger),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text(text = "لغو دانلود", color = Color.White, fontWeight = FontWeight.Bold)
+                            // Download Control Buttons (Pause / Resume / Cancel)
+                            if (state.isDownloading) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Button(
+                                        onClick = onPauseDownloadClicked,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(44.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AccentWarning),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Pause,
+                                                contentDescription = null,
+                                                tint = Color.Black,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(text = "توقف دانلود", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                    }
+
+                                    Button(
+                                        onClick = onCancelDownloadClicked,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(44.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AccentDanger),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = null,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(text = "لغو دانلود", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                    }
+                                }
+                            } else if (state.isPaused) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Button(
+                                        onClick = onResumeDownloadClicked,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(44.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.PlayArrow,
+                                                contentDescription = null,
+                                                tint = Color.Black,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(text = "ادامه دانلود", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                    }
+
+                                    Button(
+                                        onClick = onCancelDownloadClicked,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(44.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AccentDanger),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = null,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(text = "لغو دانلود", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

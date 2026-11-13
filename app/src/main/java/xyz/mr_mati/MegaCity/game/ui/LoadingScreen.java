@@ -22,7 +22,9 @@ public class LoadingScreen {
 
     public void hide()
     {
-        mainLayout.setVisibility(View.INVISIBLE);
+        if (mainLayout != null) {
+            mainLayout.setVisibility(View.GONE);
+        }
     }
 }
 

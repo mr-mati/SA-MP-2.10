@@ -45,25 +45,21 @@ void CPlayerTags::Render(ImGuiRenderer* renderer)
 				{
 					CPlayerPed* pPlayerPed = pRemotePlayer->GetPlayerPed();
 
-					if (pPlayerPed && pPlayerPed->m_pPed->GetDistanceFromCamera() <= pNetGame->m_pNetSet->fNameTagDrawDistance)
+					if (pPlayerPed && pPlayerPed->m_pPed && pPlayerPed->m_pPed->m_pRwObject && pPlayerPed->m_pPed->IsAdded())
 					{
-						/*if (pRemotePlayer->GetState() == PLAYER_STATE_DRIVER &&
-							pRemotePlayer->m_pCurrentVehicle &&
-							pRemotePlayer->m_pCurrentVehicle->IsRCVehicle())
+						if (pPlayerPed->m_pPed->GetDistanceFromCamera() <= pNetGame->m_pNetSet->fNameTagDrawDistance)
 						{
-							pRemotePlayer->m_pCurrentVehicle->GetMatrix(&matPlayer);
-							vecPos.x = matPlayer.pos.x;
-							vecPos.y = matPlayer.pos.y;
-							vecPos.z = matPlayer.pos.z;
-						}
-						else
-						{*/
-							if (!pPlayerPed->m_pPed->IsAdded()) continue;
 							vecPos.x = 0.0f;
 							vecPos.y = 0.0f;
 							vecPos.z = 0.0f;
 							pPlayerPed->GetBonePosition(8, &vecPos);
-						//}
+							if (vecPos.x == 0.0f && vecPos.y == 0.0f && vecPos.z == 0.0f) {
+								matPlayer = pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
+								vecPos.x = matPlayer.pos.x;
+								vecPos.y = matPlayer.pos.y;
+								vecPos.z = matPlayer.pos.z + 0.8f;
+							}
+						}
 
 						CAMERA_AIM* pCam = GameGetInternalAim();
 						dwHitEntity = 0;

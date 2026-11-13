@@ -51,15 +51,17 @@ CRemotePlayer::~CRemotePlayer()
 
 void CRemotePlayer::Process()
 {
-	CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
-	CVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
+	CPlayerPool* pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+	CVehiclePool* pVehiclePool = pNetGame ? pNetGame->GetVehiclePool() : nullptr;
+	if (!pPlayerPool || !pVehiclePool) return;
+
 	CLocalPlayer* pLocalPlayer = pPlayerPool->GetLocalPlayer();
 	CQuaternion quat;
 	CVector vecMoveSpeed;
 	RwMatrix matPlayer;
 	RwMatrix matVehicle;
 
-	if (IsActive())
+	if (IsActive() && m_pPlayerPed && m_pPlayerPed->m_pPed)
 	{
 		// ---- ONFOOT NETWORK PROCESSING ----
 		if (GetState() == PLAYER_STATE_ONFOOT &&

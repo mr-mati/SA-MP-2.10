@@ -109,6 +109,12 @@
         <service android:name=".launcher.UpdateService" android:enabled="true" android:exported="false"/>
 
         <service
+            android:name=".launcher.service.GameDataDownloadService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
             android:name="xyz.mr_mati.MegaCity.launcher.util.FirebaseMessageReceiver"
             android:exported="false">
             <intent-filter>

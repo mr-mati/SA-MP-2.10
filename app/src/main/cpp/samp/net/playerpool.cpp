@@ -7,6 +7,7 @@ CPlayerPool::CPlayerPool()
 {
 	for (PLAYERID playerId = 0; playerId < MAX_PLAYERS; playerId++) {
 		m_bPlayerSlotState[playerId] = false;
+		m_pPlayers[playerId] = nullptr;
 	}
 
 	m_pLocalPlayer = new CLocalPlayer();
@@ -44,35 +45,22 @@ void CPlayerPool::Process()
 // 0.3.7
 bool CPlayerPool::New(PLAYERID playerId, const char* szPlayerName, bool bIsNPC)
 {
-	/*CPlayer *pPlayer = new CPlayer(szPlayerName, bIsNPC);
+	if (playerId >= MAX_PLAYERS) return false;
 
-	if (playerId > MAX_PLAYERS) {
-		return false;
+	if (m_pPlayers[playerId]) {
+		delete m_pPlayers[playerId];
+		m_pPlayers[playerId] = nullptr;
 	}
 
-	m_pPlayers[playerId] = pPlayer;
-	if (pPlayer == nullptr) {
-		return false;
-	}
-
-	pPlayer->m_pRemotePlayer->SetID(playerId);
-
-	if (bIsNPC) {
-		pPlayer->m_pRemotePlayer->SetNPC();
-	}
-
-	m_bPlayerSlotState[playerId] = true;
-
-	this->FindLastPlayerID();
-
-	return true;*/
 	m_pPlayers[playerId] = new CRemotePlayer();
 
-	if(m_pPlayers[playerId])
+	if (m_pPlayers[playerId])
 	{
-		strcpy(m_szPlayerNames[playerId], szPlayerName);
+		memset(m_szPlayerNames[playerId], 0, sizeof(m_szPlayerNames[playerId]));
+		strncpy(m_szPlayerNames[playerId], szPlayerName, MAX_PLAYER_NAME);
+		m_szPlayerNames[playerId][MAX_PLAYER_NAME] = '\0';
 		m_pPlayers[playerId]->SetID(playerId);
-		if(bIsNPC)
+		if (bIsNPC)
 			m_pPlayers[playerId]->SetNPC();
 		m_bPlayerSlotState[playerId] = true;
 
@@ -117,24 +105,20 @@ void CPlayerPool::FindLastPlayerID()
 
 int CPlayerPool::GetPlayerScore(PLAYERID playerId)
 {
-	if (playerId > MAX_PLAYERS) return 0;
+	if (playerId >= MAX_PLAYERS) return 0;
 	return m_iPlayerScores[playerId];
 }
 
 int CPlayerPool::GetPlayerPing(PLAYERID playerId)
 {
-	if (playerId > MAX_PLAYERS) {
-		return false;
-	}
-
-	if (playerId > MAX_PLAYERS) return 0;
+	if (playerId >= MAX_PLAYERS) return 0;
 	return m_dwPlayerPings[playerId];
 }
 
 // 0.3.7
 bool CPlayerPool::IsPlayerNPC(PLAYERID playerId)
 {
-	if (playerId > MAX_PLAYERS) {
+	if (playerId >= MAX_PLAYERS || !m_bPlayerSlotState[playerId] || !m_pPlayers[playerId]) {
 		return false;
 	}
 
@@ -162,7 +146,7 @@ void CPlayerPool::UpdatePlayerScore(PLAYERID playerId, int iScore)
 	}
 	else
 	{
-		if (playerId > MAX_PLAYERS - 1) { return; }
+		if (playerId >= MAX_PLAYERS) { return; }
 		m_iPlayerScores[playerId] = iScore;
 	}
 }
@@ -175,7 +159,7 @@ void CPlayerPool::UpdatePlayerPing(PLAYERID playerId, int iPing)
 	}
 	else
 	{
-		if (playerId > MAX_PLAYERS - 1) { return; }
+		if (playerId >= MAX_PLAYERS) { return; }
 		m_dwPlayerPings[playerId] = iPing;
 	}
 }

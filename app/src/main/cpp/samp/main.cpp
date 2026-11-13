@@ -23,6 +23,7 @@
 #include "vendor/str_obfuscator/str_obfuscator.hpp"
 
 #include "settings.h"
+#include "game/GPS.h"
 
 #include "crashlytics.h"
 
@@ -315,6 +316,82 @@ extern "C" {
 		Java_xyz_mr_1mati_MegaCity_game_SAMP_setCustomHudEnabled(pEnv, thiz, enabled);
 	}
 
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_setWaypoint(JNIEnv *pEnv, jobject thiz, jfloat x, jfloat y)
+	{
+		CGPS::SetWaypoint(x, y);
+	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_setWaypoint(JNIEnv *pEnv, jobject thiz, jfloat x, jfloat y)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_setWaypoint(pEnv, thiz, x, y);
+	}
+
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_clearWaypoint(JNIEnv *pEnv, jobject thiz)
+	{
+		CGPS::ClearWaypoint();
+	}
+	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_clearWaypoint(JNIEnv *pEnv, jobject thiz)
+	{
+		Java_xyz_mr_1mati_MegaCity_game_SAMP_clearWaypoint(pEnv, thiz);
+	}
+
+	JNIEXPORT jfloatArray JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_getGpsRoutePoints(JNIEnv *pEnv, jobject thiz)
+	{
+		std::vector<CVector> route;
+		if (CGPS::GetGpsRoutePoints(route) && route.size() >= 2) {
+			jsize totalElements = static_cast<jsize>(route.size() * 2);
+			jfloatArray resultArray = pEnv->NewFloatArray(totalElements);
+			if (resultArray) {
+				std::vector<jfloat> rawCoords;
+				rawCoords.reserve(totalElements);
+				for (const auto& pt : route) {
+					rawCoords.push_back(pt.x);
+					rawCoords.push_back(pt.y);
+				}
+				pEnv->SetFloatArrayRegion(resultArray, 0, totalElements, rawCoords.data());
+				return resultArray;
+			}
+		}
+		return pEnv->NewFloatArray(0);
+	}
+	JNIEXPORT jfloatArray JNICALL Java_com_samp_mobile_game_SAMP_getGpsRoutePoints(JNIEnv *pEnv, jobject thiz)
+	{
+		return Java_xyz_mr_1mati_MegaCity_game_SAMP_getGpsRoutePoints(pEnv, thiz);
+	}
+
+	JNIEXPORT jfloat JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_getPlayerHeading(JNIEnv *pEnv, jobject thiz)
+	{
+		return CGPS::GetPlayerHeading();
+	}
+	JNIEXPORT jfloat JNICALL Java_com_samp_mobile_game_SAMP_getPlayerHeading(JNIEnv *pEnv, jobject thiz)
+	{
+		return Java_xyz_mr_1mati_MegaCity_game_SAMP_getPlayerHeading(pEnv, thiz);
+	}
+
+	JNIEXPORT jfloatArray JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_getRoadRoute(JNIEnv *pEnv, jobject thiz, jfloat startX, jfloat startY, jfloat targetX, jfloat targetY)
+	{
+		std::vector<CVector> route;
+		if (CGPS::CalculatePath(startX, startY, targetX, targetY, route) && route.size() >= 2) {
+			jsize totalElements = static_cast<jsize>(route.size() * 2);
+			jfloatArray resultArray = pEnv->NewFloatArray(totalElements);
+			if (resultArray) {
+				std::vector<jfloat> rawCoords;
+				rawCoords.reserve(totalElements);
+				for (const auto& pt : route) {
+					rawCoords.push_back(pt.x);
+					rawCoords.push_back(pt.y);
+				}
+				pEnv->SetFloatArrayRegion(resultArray, 0, totalElements, rawCoords.data());
+				return resultArray;
+			}
+		}
+		return pEnv->NewFloatArray(0);
+	}
+
+	JNIEXPORT jfloatArray JNICALL Java_com_samp_mobile_game_SAMP_getRoadRoute(JNIEnv *pEnv, jobject thiz, jfloat startX, jfloat startY, jfloat targetX, jfloat targetY)
+	{
+		return Java_xyz_mr_1mati_MegaCity_game_SAMP_getRoadRoute(pEnv, thiz, startX, startY, targetX, targetY);
+	}
+
 	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
 	{
 		if(pSettings)
@@ -452,6 +529,16 @@ void MainLoop()
 	if (pNetGame) {
 		pNetGame->Process();
 
+		if (g_libGTASA) {
+			uint8_t* pMenuActive = (uint8_t*)(g_libGTASA + (VER_x32 ? 0x8D85B8 : 0xB78B88));
+			if (*pMenuActive != 0) {
+				*pMenuActive = 0;
+				if (pJavaWrapper) {
+					pJavaWrapper->ShowMap();
+				}
+			}
+		}
+
 		if (pJavaWrapper) {
 			CPlayerPed* pLocalPed = nullptr;
 			if (pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
@@ -572,7 +659,10 @@ void MainLoop()
 						s_lastInClip = inClip;
 						s_lastHudVisible = isHudVisible;
 
-						pJavaWrapper->UpdatePlayerStats(hp, maxHp, armour, breath, money, weaponId, ammo, inClip, isHudVisible);
+						float posX = pPed->GetPosition().x;
+						float posY = pPed->GetPosition().y;
+
+						pJavaWrapper->UpdatePlayerStats(hp, maxHp, armour, breath, money, weaponId, ammo, inClip, isHudVisible, posX, posY);
 					}
 				}
 			}

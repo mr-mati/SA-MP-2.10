@@ -11,9 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -98,15 +101,15 @@ fun GlassmorphismChatBox(
             .height(150.dp)
             .clickable { onChatClick() },
         shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 4.dp),
-        backgroundColor = if (isChatBackground) Color(0x1A0F172A) else Color.Transparent, 
-        borderColor = if (isChatBackground) Color(0x15FFFFFF) else Color.Transparent
+        backgroundColor = if (isChatBackground) Color(0x750B0F19) else Color.Transparent, 
+        borderColor = if (isChatBackground) Color(0x25FFFFFF) else Color.Transparent
     ) {
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             itemsIndexed(messages, key = { index, chatMsg -> "${chatMsg.id}_$index" }) { index, chatMsg ->
                 val msgText = buildAnnotatedString {
@@ -126,12 +129,17 @@ fun GlassmorphismChatBox(
                 Text(
                     text = msgText,
                     color = Color.Unspecified,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = targetFontWeight,
                     fontFamily = FontFamily.SansSerif,
-                    lineHeight = 15.sp,
-                    style = androidx.compose.ui.text.TextStyle(
-                        textDirection = TextDirection.ContentOrLtr 
+                    lineHeight = 16.sp,
+                    style = TextStyle(
+                        textDirection = TextDirection.ContentOrLtr,
+                        shadow = Shadow(
+                            color = Color.Black,
+                            offset = Offset(1.5f, 1.5f),
+                            blurRadius = 2f
+                        )
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )

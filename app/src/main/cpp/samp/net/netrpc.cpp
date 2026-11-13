@@ -520,38 +520,40 @@ void ServerJoin(RPCParameters *rpcParams)
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	CRemotePlayer *pRemotePlayer = nullptr;
-	uint8_t byteNameLen;
-	uint8_t byteIsNPC;
-	PLAYERID PlayerID;
-	uint32_t dwMarkerColor;
+	CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+	if (!pPlayerPool) return;
+
+	PLAYERID PlayerID = INVALID_PLAYER_ID;
+	int32_t iScore = 0;
+	uint8_t byteIsNPC = 0;
+	uint8_t byteNameLen = 0;
 	char szPlayerName[256];
 	memset(szPlayerName, 0, sizeof(szPlayerName));
 
 	bsData.Read(PlayerID);
-	bsData.Read(dwMarkerColor);
+	bsData.Read(iScore);
 	bsData.Read(byteIsNPC);
 	bsData.Read(byteNameLen);
+
+	if (byteNameLen > MAX_PLAYER_NAME) {
+		byteNameLen = MAX_PLAYER_NAME;
+	}
+
 	bsData.Read(szPlayerName, byteNameLen);
 	szPlayerName[byteNameLen] = '\0';
 
 	Log::addParameter("PlayerID", PlayerID);
-	Log::addParameter("dwMarkerColor", dwMarkerColor);
+	Log::addParameter("iScore", iScore);
 	Log::addParameter("byteIsNPC", byteIsNPC);
 	Log::addParameter("szPlayerName", szPlayerName);
 
-	if (strlen(szPlayerName) > MAX_PLAYER_NAME) {
+	if (PlayerID == pPlayerPool->GetLocalPlayerID()) {
+		pPlayerPool->UpdatePlayerScore(PlayerID, iScore);
 		return;
 	}
 
 	pPlayerPool->New(PlayerID, szPlayerName, byteIsNPC);
-
-	pRemotePlayer = pPlayerPool->GetAt(PlayerID);
-
-	if (dwMarkerColor && pRemotePlayer) {
-		pRemotePlayer->SetPlayerColor(dwMarkerColor);
-	}
+	pPlayerPool->UpdatePlayerScore(PlayerID, iScore);
 }
 // 0.3.7
 void ServerQuit(RPCParameters *rpcParams)
@@ -562,15 +564,17 @@ void ServerQuit(RPCParameters *rpcParams)
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	PLAYERID playerId;
-	uint8_t byteReason;
+	PLAYERID playerId = INVALID_PLAYER_ID;
+	uint8_t byteReason = 0;
 	bsData.Read(playerId);
 	bsData.Read(byteReason);
 
 	Log::addParameter("playerId", playerId);
 	Log::addParameter("byteReason", byteReason);
 
-	pNetGame->GetPlayerPool()->Delete(playerId, byteReason);
+	if (pNetGame && pNetGame->GetPlayerPool()) {
+		pNetGame->GetPlayerPool()->Delete(playerId, byteReason);
+	}
 }
 // 0.3.7
 void WorldPlayerAdd(RPCParameters *rpcParams)
@@ -581,17 +585,20 @@ void WorldPlayerAdd(RPCParameters *rpcParams)
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+	if (!pPlayerPool) return;
+
 	CRemotePlayer *pRemotePlayer = nullptr;
 	CPlayerPed *pPlayerPed = nullptr;
-	PLAYERID playerId;
-	uint8_t byteTeam;
-	int iSkin;
+	PLAYERID playerId = INVALID_PLAYER_ID;
+	uint8_t byteTeam = NO_TEAM;
+	int32_t iSkin = 0;
 	CVector vecPos;
-	float fRotation;
-	uint32_t dwColor;
-	uint8_t byteFightingStyle;
+	float fRotation = 0.0f;
+	uint32_t dwColor = 0;
+	uint8_t byteFightingStyle = 4;
 	uint16_t wUnkData[11];
+	memset(wUnkData, 0, sizeof(wUnkData));
 
 	bsData.Read(playerId);
 	bsData.Read(byteTeam);
@@ -602,7 +609,9 @@ void WorldPlayerAdd(RPCParameters *rpcParams)
 	bsData.Read(fRotation);
 	bsData.Read(dwColor);
 	bsData.Read(byteFightingStyle);
-	bsData.Read((char*)wUnkData, sizeof(wUnkData));
+	if (bsData.GetNumberOfUnreadBits() >= sizeof(wUnkData) * 8) {
+		bsData.Read((char*)wUnkData, sizeof(wUnkData));
+	}
 
 	Log::addParameter("playerId", playerId);
 	Log::addParameter("byteTeam", byteTeam);
@@ -613,43 +622,22 @@ void WorldPlayerAdd(RPCParameters *rpcParams)
 	Log::addParameter("fRotation", fRotation);
 	Log::addParameter("dwColor", dwColor);
 	Log::addParameter("byteFightingStyle", byteFightingStyle);
-	Log::addParameter("wUnkData[0]", wUnkData[0]);
-	Log::addParameter("wUnkData[1]", wUnkData[1]);
-	Log::addParameter("wUnkData[2]", wUnkData[2]);
-	Log::addParameter("wUnkData[3]", wUnkData[3]);
-	Log::addParameter("wUnkData[4]", wUnkData[4]);
-	Log::addParameter("wUnkData[5]", wUnkData[5]);
-	Log::addParameter("wUnkData[6]", wUnkData[6]);
-	Log::addParameter("wUnkData[7]", wUnkData[7]);
-	Log::addParameter("wUnkData[8]", wUnkData[8]);
-	Log::addParameter("wUnkData[9]", wUnkData[9]);
-	Log::addParameter("wUnkData[10]", wUnkData[10]);
 
-	if (pPlayerPool)
+	if (playerId >= MAX_PLAYERS) return;
+
+	pRemotePlayer = pPlayerPool->GetAt(playerId);
+	if (pRemotePlayer)
 	{
-		pRemotePlayer = pPlayerPool->GetAt(playerId);
-		if (pRemotePlayer) 
+		if (pRemotePlayer->Spawn(byteTeam, iSkin, &vecPos, fRotation, dwColor, byteFightingStyle))
 		{
-			if (pRemotePlayer->Spawn(byteTeam, iSkin, &vecPos, fRotation, dwColor, byteFightingStyle))
-			{
-                FLog("WorldPlayerAdd");
-				pPlayerPed = pRemotePlayer->GetPlayerPed();
-				if (pPlayerPed)
-				{
-					for (int i = 0; i < 11; i++) {
-						//pPlayerPed->SetSkillLevel(i, wUnkData[i]);
-					}
-				}
-
-				if (pPlayerPool->IsPlayerNPC(playerId)) {
-					if (pPlayerPed) {
-						pPlayerPed->SetImmunities(0, 1, 1, 0, 0);
-					}
-				}
+			FLog("WorldPlayerAdd spawned %d", playerId);
+			pPlayerPed = pRemotePlayer->GetPlayerPed();
+			if (pPlayerPool->IsPlayerNPC(playerId) && pPlayerPed) {
+				pPlayerPed->SetImmunities(0, 1, 1, 0, 0);
 			}
-			else {
-				if (pUI) pUI->chat()->addDebugMessage("Warning: Couldn't spawn player(%u)", playerId);
-			}
+		}
+		else {
+			if (pUI) pUI->chat()->addDebugMessage("Warning: Couldn't spawn player(%u)", playerId);
 		}
 	}
 }
@@ -662,15 +650,14 @@ void WorldPlayerRemove(RPCParameters *rpcParams)
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	CRemotePlayer *pRemotePlayer = nullptr;
-	PLAYERID playerId;
+	CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+	PLAYERID playerId = INVALID_PLAYER_ID;
 
 	bsData.Read(playerId);
 	Log::addParameter("playerId", playerId);
 
 	if (pPlayerPool) {
-		pRemotePlayer = pPlayerPool->GetAt(playerId);
+		CRemotePlayer *pRemotePlayer = pPlayerPool->GetAt(playerId);
 		if (pRemotePlayer) {
 			pRemotePlayer->Remove();
 		}

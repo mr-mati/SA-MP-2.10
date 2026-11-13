@@ -10,6 +10,19 @@
 		return; \
 	}
 
+inline JNIEnv* getJNIEnv()
+{
+    if (!javaVM) return nullptr;
+    JNIEnv* env = nullptr;
+    jint res = javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    if (res == JNI_EDETACHED) {
+        if (javaVM->AttachCurrentThread(&env, nullptr) != JNI_OK) {
+            return nullptr;
+        }
+    }
+    return env;
+}
+
 class CJavaWrapper
 {
 public:
@@ -22,6 +35,8 @@ public:
     void HideLoadingScreen();
     void ShowTab();
     void HideTab();
+    void ShowMap();
+    void HideMap();
     void SetTab(int id, char* names, int score, int pings);
     void ClearTab();
     
@@ -31,8 +46,8 @@ public:
 	void exitGame();
 
     jbyteArray as_byte_array(unsigned char* buf, int len) {
-        JNIEnv* p;
-        javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+        JNIEnv* p = getJNIEnv();
+        if (!p) return nullptr;
 		jbyteArray array = p->NewByteArray (len);
 		p->SetByteArrayRegion (array, 0, len, reinterpret_cast<jbyte*>(buf));
 		return array;
@@ -46,7 +61,7 @@ public:
     void AddChatMessage(const char* nick, const char* message);
     void SetNearVehicle(bool nearVehicle);
     void SetInVehicle(bool inVehicle);
-    void UpdatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, bool isHudVisible);
+    void UpdatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, bool isHudVisible, float posX, float posY);
 
     jobject activity;
     jmethodID s_setPauseState;
@@ -54,6 +69,8 @@ public:
     jmethodID s_hideLoadingScreen;
     jmethodID s_ShowDialog;
     jmethodID s_showTab;
+    jmethodID s_showMap;
+    jmethodID s_hideMap;
     jmethodID s_setTab;
     jmethodID s_clearTab;
     jmethodID s_hideTab;

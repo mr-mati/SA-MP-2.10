@@ -211,7 +211,7 @@ uint32_t dwUseHudColors[NUM_RADAR_COLORS];
 
 void SetRadarColor(int nIndex, uint32_t dwColor)
 {
-	if (nIndex < sizeof(dwUseHudColors))
+	if (nIndex >= 0 && nIndex < NUM_RADAR_COLORS)
 		dwUseHudColors[nIndex] = dwColor;
 }
 

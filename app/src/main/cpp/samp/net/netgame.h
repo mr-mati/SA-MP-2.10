@@ -158,6 +158,7 @@ private:
 	void Packet_VoiceChannelOpenReply(Packet* pkt);
 	void Packet_VoiceData(Packet* pkt);
 
+	void ResetPlayerPool();
 	void ResetVehiclePool();
 	void ResetActorPool();
 	void ResetTextDrawPool();

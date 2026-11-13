@@ -415,6 +415,7 @@ void CNetGame::ShutdownForGameModeRestart()
 	SetGameState(GAMESTATE_RESTARTING);
 	GetPlayerPool()->DeactivateAll();
 	GetPlayerPool()->Process();
+	ResetPlayerPool();
 	ResetVehiclePool();
 	ResetActorPool();
 	ResetTextDrawPool();
@@ -476,12 +477,14 @@ void CNetGame::ProcessPools()
 // 0.3.7
 void CNetGame::ProcessLoadingScreen()
 {
-	CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
-	if (pPlayerPed->IsInVehicle()) {
-		pPlayerPed->RemoveFromVehicleAndPutAt(1093.4, -2036.5, 82.710602);
-	}
-	else {
-		pPlayerPed->m_pPed->SetPosn(1133.0504, -2038.4034, 69.099998);
+	CPlayerPed* pPlayerPed = pGame ? pGame->FindPlayerPed() : nullptr;
+	if (pPlayerPed && pPlayerPed->m_pPed) {
+		if (pPlayerPed->IsInVehicle()) {
+			pPlayerPed->RemoveFromVehicleAndPutAt(1093.4, -2036.5, 82.710602);
+		}
+		else {
+			pPlayerPed->m_pPed->SetPosn(1133.0504, -2038.4034, 69.099998);
+		}
 	}
 
 	CCamera::SetPosition(1093.0, -2036.0, 90.0, 0.0, 0.0, 0.0);
@@ -588,6 +591,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	if (pUI) pUI->chat()->addDebugMessage("Connected. Joining the game...");
 
 	SetGameState(GAMESTATE_AWAIT_JOIN);
+	if (pJavaWrapper) pJavaWrapper->HideLoadingScreen();
 
 	uint8_t byteNameLen = strlen(GetPlayerPool()->GetLocalPlayerName());
 	uint8_t byteAuthBSLen = strlen(AUTH_BS);
@@ -663,9 +667,9 @@ void CNetGame::Packet_PlayerSync(Packet *pkt)
 	ONFOOT_SYNC_DATA ofSync;
 	uint32_t dwTime = 0;
 	uint8_t bytePacketId;
-	PLAYERID playerId;
+	PLAYERID playerId = INVALID_PLAYER_ID;
 
-	bool bHasLR, bHasUD;
+	bool bHasLR = false, bHasUD = false;
 
 	if (GetGameState() != GAMESTATE_CONNECTED) return;
 
@@ -673,6 +677,8 @@ void CNetGame::Packet_PlayerSync(Packet *pkt)
 
 	bsData.Read(bytePacketId);
 	bsData.Read(playerId);
+
+	if (playerId >= MAX_PLAYERS) return;
 
 	bsData.Read(bHasLR);
 	if (bHasLR) {
@@ -717,7 +723,7 @@ void CNetGame::Packet_PlayerSync(Packet *pkt)
 	ofSync.vecMoveSpeed.y = vy;
 	ofSync.vecMoveSpeed.z = vz;
 
-	bool bHasVehicleSurfingInfo;
+	bool bHasVehicleSurfingInfo = false;
 	bsData.Read(bHasVehicleSurfingInfo);
 	if (bHasVehicleSurfingInfo)
 	{
@@ -729,7 +735,7 @@ void CNetGame::Packet_PlayerSync(Packet *pkt)
 	else
 		ofSync.wSurfID = INVALID_VEHICLE_ID;
 
-	bool bHasAnimation;
+	bool bHasAnimation = false;
 	bsData.Read(bHasAnimation);
 	if (bHasAnimation) {
 		bsData.Read(ofSync.dwAnimation);
@@ -750,7 +756,7 @@ void CNetGame::Packet_VehicleSync(Packet* pkt)
 	uint32_t dwTime = 0;
 	uint8_t bytePacketId;
 	INCAR_SYNC_DATA icSync;
-	PLAYERID PlayerID;
+	PLAYERID PlayerID = INVALID_PLAYER_ID;
 
 	if (GetGameState() != GAMESTATE_CONNECTED) return;
 
@@ -758,6 +764,9 @@ void CNetGame::Packet_VehicleSync(Packet* pkt)
 
 	bsData.Read(bytePacketId);
 	bsData.Read(PlayerID);
+
+	if (PlayerID >= MAX_PLAYERS) return;
+
 	bsData.Read(icSync.VehicleID);
 	bsData.Read(icSync.lrAnalog);
 	bsData.Read(icSync.udAnalog);
@@ -1027,6 +1036,15 @@ void CNetGame::DisableMapIcon(uint8_t byteIconID)
 {
 	ScriptCommand(&disable_marker, m_dwMapIcon[byteIconID]);
 	m_dwMapIcon[byteIconID] = 0;
+}
+// 0.3.7
+void CNetGame::ResetPlayerPool()
+{
+	if (m_pPools->pPlayerPool) {
+		delete m_pPools->pPlayerPool;
+	}
+
+	m_pPools->pPlayerPool = new CPlayerPool();
 }
 // 0.3.7
 void CNetGame::ResetVehiclePool()

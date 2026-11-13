@@ -69,6 +69,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -335,14 +336,14 @@ fun MainLauncherScreen(
 
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(
-                                            text = "سلام، ${if (nickname.isNotBlank()) nickname else "بازیکن"}",
+                                            text = stringResource(R.string.launcher_welcome_greeting, if (nickname.isNotBlank()) nickname else stringResource(R.string.launcher_default_player)),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = MegaTextWhite,
                                             textAlign = TextAlign.Right
                                         )
                                         Text(
-                                            text = "به سرور Mega City خوش آمدید!",
+                                            text = stringResource(R.string.launcher_welcome_sub),
                                             fontSize = 11.sp,
                                             color = MegaTextMuted,
                                             textAlign = TextAlign.Right
@@ -352,7 +353,7 @@ fun MainLauncherScreen(
 
                                 Icon(
                                     imageVector = Icons.Default.Edit,
-                                    contentDescription = "ویرایش نام",
+                                    contentDescription = stringResource(R.string.launcher_edit_nickname),
                                     tint = MegaGreenPrimary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -387,13 +388,13 @@ fun MainLauncherScreen(
                                         )
                                         Column {
                                             Text(
-                                                text = "مجوزهای ویس چت و حافظه",
+                                                text = stringResource(R.string.launcher_perm_title),
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MegaTextWhite
                                             )
                                             Text(
-                                                text = "برای ویس چت و مدیریت دیتا به مجوز نیاز است.",
+                                                text = stringResource(R.string.launcher_perm_desc),
                                                 fontSize = 10.sp,
                                                 color = MegaTextMuted
                                             )
@@ -406,7 +407,7 @@ fun MainLauncherScreen(
                                         colors = ButtonDefaults.buttonColors(containerColor = AccentWarning)
                                     ) {
                                         Text(
-                                            text = "اعطا",
+                                            text = stringResource(R.string.launcher_perm_grant),
                                             color = Color.Black,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 11.sp
@@ -454,12 +455,12 @@ fun MainLauncherScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.PlayArrow,
-                                        contentDescription = "ورود به سرور",
+                                        contentDescription = stringResource(R.string.launcher_enter_server),
                                         tint = Color.Black,
                                         modifier = Modifier.size(28.dp)
                                     )
                                     Text(
-                                        text = "ورود به سرور",
+                                        text = stringResource(R.string.launcher_enter_server),
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = Color.Black
@@ -476,15 +477,15 @@ fun MainLauncherScreen(
                             ) {
                                 QuickMenuCard(
                                     icon = Icons.Default.FileDownload,
-                                    title = "دانلودها",
-                                    subtitle = "دانلود و مدیریت دیتا",
+                                    title = stringResource(R.string.launcher_menu_downloads),
+                                    subtitle = stringResource(R.string.launcher_menu_downloads_sub),
                                     onClick = onNavigateToDownloads,
                                     modifier = Modifier.weight(1f)
                                 )
                                 QuickMenuCard(
                                     icon = Icons.AutoMirrored.Filled.MenuBook,
-                                    title = "راهنما",
-                                    subtitle = "قوانین و اطلاعات سرور",
+                                    title = stringResource(R.string.launcher_menu_guide),
+                                    subtitle = stringResource(R.string.launcher_menu_guide_sub),
                                     onClick = { showHelpDialog = true },
                                     modifier = Modifier.weight(1f)
                                 )
@@ -496,15 +497,15 @@ fun MainLauncherScreen(
                             ) {
                                 QuickMenuCard(
                                     icon = Icons.Default.Groups,
-                                    title = "درباره سرور",
-                                    subtitle = "Mega City Roleplay",
+                                    title = stringResource(R.string.launcher_menu_about),
+                                    subtitle = stringResource(R.string.launcher_menu_about_sub),
                                     onClick = { showAboutDialog = true },
                                     modifier = Modifier.weight(1f)
                                 )
                                 QuickMenuCard(
                                     icon = Icons.Default.Forum,
-                                    title = "ارتباط با ما",
-                                    subtitle = "Discord / Support",
+                                    title = stringResource(R.string.launcher_menu_contact),
+                                    subtitle = stringResource(R.string.launcher_menu_contact_sub),
                                     onClick = {
                                         try {
                                             val intent = Intent(

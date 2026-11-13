@@ -33,6 +33,7 @@
 #include "Renderer.h"
 #include "CrossHair.h"
 #include "World.h"
+#include "Widgets/WidgetRadar.h"
 #include "Widgets/TouchInterface.h"
 
 extern UI* pUI;
@@ -152,11 +153,16 @@ void Render2dStuff()
     if (g_bCustomHudEnabled)
     {
         *(uint8_t*)(g_libGTASA + (VER_x32 ? 0x819D88 : 0x9FF3A8)) = 0;
-        CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x00437B0C + 1 : 0x51CFF0)); // CHud::DrawRadar
+        // CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x00437B0C + 1 : 0x51CFF0)); // CHud::DrawRadar
         CHook::CallFunction<void>("_ZN4CHud14DrawCrossHairsEv"); // CHud::DrawCrossHairs
 
-        if (CTouchInterface::m_pWidgets && CTouchInterface::m_pWidgets[WIDGET_SWAP_WEAPONS]) {
-            CTouchInterface::m_pWidgets[WIDGET_SWAP_WEAPONS]->m_bEnabled = false;
+        if (CTouchInterface::m_pWidgets) {
+            if (CTouchInterface::m_pWidgets[WIDGET_SWAP_WEAPONS]) {
+                CTouchInterface::m_pWidgets[WIDGET_SWAP_WEAPONS]->m_bEnabled = false;
+            }
+            if (CTouchInterface::m_pWidgets[WIDGET_RADAR]) {
+                CTouchInterface::m_pWidgets[WIDGET_RADAR]->m_bEnabled = false;
+            }
         }
     }
     else
@@ -903,6 +909,7 @@ void CRenderer_RenderEverythingBarRoads_hook() {
 #include "COcclusion.h"
 #include "RealTimeShadowManager.h"
 #include "game/Widgets/WidgetGta.h"
+#include "game/Widgets/WidgetRadar.h"
 
 CFPSFix g_fps;
 
@@ -1390,6 +1397,7 @@ static void DetectAndSetValidStorageRoot()
 
         if (file_exists_at(base + "TEXT/AMERICAN.GXT") ||
             file_exists_at(base + "text/american.gxt") ||
+            file_exists_at(base + "Text/american.gxt") ||
             file_exists_at(base + "data/gta.dat") ||
             file_exists_at(base + "DATA/GTA.DAT") ||
             file_exists_at(base + "texdb/gta3.img") ||
@@ -1916,6 +1924,7 @@ void InjectHooks()
     CPlaceable::InjectHooks(); //
     CMatrix::InjectHooks(); //
     CCollision::InjectHooks(); //
+    CColModel::InjectHooks();
     //CIdleCam::InjectHooks(); //
     CTouchInterface::InjectHooks(); //
     CWidgetGta::InjectHooks();
@@ -1955,7 +1964,8 @@ void InjectHooks()
     TextureDatabaseEntry::InjectHooks();
     TextureDatabaseRuntime::InjectHooks();
     CCustomBuildingDNPipeline::InjectHooks();
-    //CWidgetRadar::InjectHooks();
+    CWidgetRadar::InjectHooks();
+    CHook::RET("_ZN4CHud9DrawRadarEv");
 
     //CRealTimeShadowManager::InjectHooks();
     CHook::Write(g_libGTASA+(VER_x32 ? 0xA41140 : 0xCE3EE8), &COcclusion::aOccluders);

@@ -3,9 +3,12 @@
 //
 
 #include <dlfcn.h>
+#include <unordered_set>
+#include <string>
 #include "CUtil.h"
 #include "game/Textures/TextureDatabaseRuntime.h"
 
+static std::unordered_set<std::string> s_failedTextures;
 
 uintptr_t CUtil::FindLib(const char* libname)
 {
@@ -29,7 +32,11 @@ RwTexture* CUtil::LoadTextureFromDB(const char* dbname, const char* texture)
     TextureDatabaseRuntime* db_handle = TextureDatabaseRuntime::GetDatabase(dbname);
     if(!db_handle)
     {
-        FLog("Error: Database not found! (%s)", dbname);
+        std::string key = std::string(dbname ? dbname : "") + ":" + (texture ? texture : "");
+        if (s_failedTextures.find(key) == s_failedTextures.end()) {
+            s_failedTextures.insert(key);
+            FLog("Error: Database not found! (%s)", dbname);
+        }
         return nullptr;
     }
 
@@ -38,7 +45,12 @@ RwTexture* CUtil::LoadTextureFromDB(const char* dbname, const char* texture)
     auto tex = CUtil::GetTexture(texture);
     if(!tex)
     {
-        FLog("Error: Texture (%s) not found in database (%s)", dbname, texture);
+        std::string key = std::string(dbname ? dbname : "") + ":" + (texture ? texture : "");
+        if (s_failedTextures.find(key) == s_failedTextures.end()) {
+            s_failedTextures.insert(key);
+            FLog("Error: Texture (%s) not found in database (%s)", dbname, texture);
+        }
+        TextureDatabaseRuntime::Unregister(db_handle);
         return nullptr;
     }
 
@@ -52,8 +64,10 @@ RwTexture* CUtil::GetTexture(const char* name)
     auto tex = TextureDatabaseRuntime::GetTexture(name);
     if (!tex)
     {
-        //tex = CUtil::LoadTextureFromDB("gta3", "ahoodfence2");
-        FLog("WARNING! No tex = %s", name);
+        if (name && s_failedTextures.find(name) == s_failedTextures.end()) {
+            s_failedTextures.insert(name);
+            FLog("WARNING! No tex = %s", name);
+        }
         return nullptr;
     }
     ++tex->refCount;

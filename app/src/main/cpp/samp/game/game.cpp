@@ -653,10 +653,13 @@ bool CGame::InitialiseRenderWare() {
 
     CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
 
+    FLog("CTxdStore::Initialise()");
     CTxdStore::Initialise();
+    FLog("CVisibilityPlugins::Initialise()");
     CVisibilityPlugins::Initialise();
 
 #if VER_SAMP
+    FLog("Loading texture databases (VER_SAMP)");
     TextureDatabaseRuntime::Load("mobile", false, TextureDatabaseFormat::DF_Default);
     TextureDatabaseRuntime::Load("txd", false, TextureDatabaseFormat::DF_Default);
     TextureDatabaseRuntime::Load("gta3", false, TextureDatabaseFormat::DF_Default);
@@ -665,6 +668,7 @@ bool CGame::InitialiseRenderWare() {
     TextureDatabaseRuntime::Load("player", false, TextureDatabaseFormat::DF_PVR);
     TextureDatabaseRuntime::Load("menu", false, TextureDatabaseFormat::DF_PVR);
 #else
+    FLog("Loading texture databases (NOT VER_SAMP)");
     TextureDatabaseRuntime::Load("samp", false, TextureDatabaseFormat::DF_Default);
     TextureDatabaseRuntime::Load("mobile", false, TextureDatabaseFormat::DF_Default);
     TextureDatabaseRuntime::Load("txd", false, TextureDatabaseFormat::DF_Default);
@@ -673,18 +677,9 @@ bool CGame::InitialiseRenderWare() {
     TextureDatabaseRuntime::Load("player", false, TextureDatabaseFormat::DF_PVR);
     TextureDatabaseRuntime::Load("menu", false, TextureDatabaseFormat::DF_PVR);
     //TextureDatabaseRuntime::Load("cutscene", false, TextureDatabaseFormat::DF_Default);
-
-    /*TextureDatabaseRuntime* radar = TextureDatabaseRuntime::Load("radar", false, TextureDatabaseFormat::DF_ETC);
-    TextureDatabaseRuntime::Register(radar);
-
-    //skins
-    TextureDatabaseRuntime* skins = TextureDatabaseRuntime::Load("skins", false, TextureDatabaseFormat::DF_ETC);
-    TextureDatabaseRuntime::Register(skins);
-
-    // cars
-    TextureDatabaseRuntime* cars = TextureDatabaseRuntime::Load("cars", false, TextureDatabaseFormat::DF_ETC);
-    TextureDatabaseRuntime::Register(cars);*/
 #endif
+
+    FLog("InitialiseRenderWare done with DBs");
 
 
     const auto camera = RwCameraCreate();

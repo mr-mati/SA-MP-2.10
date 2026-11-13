@@ -41,12 +41,12 @@
 typedef struct _PLAYER_SPAWN_INFO
 {
 	uint8_t byteTeam;
-	int iSkin;
+	int32_t iSkin;
 	uint8_t unk;
 	CVector vecPos;
 	float fRotation;
-	int iSpawnWeapons[3];
-	int iSpawnWeaponsAmmo[3];
+	int32_t iSpawnWeapons[3];
+	int32_t iSpawnWeaponsAmmo[3];
 } PLAYER_SPAWN_INFO;
 #pragma pack(pop)
 

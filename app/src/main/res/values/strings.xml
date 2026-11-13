@@ -1,12 +1,116 @@
 <resources>
     <string name="app_name">MEGACITY SA-MP</string>
-    <string name="action_settings">Settings</string>
-    <!-- Strings used for fragments for navigation -->
-    <string name="first_fragment_label">First Fragment</string>
-    <string name="second_fragment_label">Second Fragment</string>
-    <string name="next">Next</string>
-    <string name="previous">Previous</string>
+    <string name="action_settings">تنظیمات</string>
 
-    <string name="hello_first_fragment">Hello first fragment</string>
-    <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
+    <!-- Splash Screen -->
+    <string name="splash_title">MEGA CITY</string>
+    <string name="splash_subtitle">SAMP MOBILE ROLEPLAY</string>
+    <string name="splash_loading">L O A D I N G . . .</string>
+    <string name="splash_original_launcher">استفاده از لانچر اصلی</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">سلام، %1$s</string>
+    <string name="launcher_default_player">بازیکن</string>
+    <string name="launcher_welcome_sub">به سرور Mega City خوش آمدید!</string>
+    <string name="launcher_edit_nickname">ویرایش نام</string>
+    <string name="launcher_perm_title">مجوزهای ویس چت و حافظه</string>
+    <string name="launcher_perm_desc">برای ویس چت و مدیریت دیتا به مجوز نیاز است.</string>
+    <string name="launcher_perm_grant">اعطا</string>
+    <string name="launcher_enter_server">ورود به سرور</string>
+    <string name="launcher_menu_downloads">دانلودها</string>
+    <string name="launcher_menu_downloads_sub">دانلود و مدیریت دیتا</string>
+    <string name="launcher_menu_guide">راهنما</string>
+    <string name="launcher_menu_guide_sub">قوانین و اطلاعات سرور</string>
+    <string name="launcher_menu_about">درباره سرور</string>
+    <string name="launcher_menu_about_sub">Mega City Roleplay</string>
+    <string name="launcher_menu_contact">ارتباط با ما</string>
+    <string name="launcher_menu_contact_sub">Discord / Support</string>
+    <string name="launcher_server_info_title">سرور آنلاین Mega City</string>
+    <string name="launcher_server_mode">Mega City RP v2.10</string>
+    <string name="launcher_server_desc">بهترین تجربه بازی سمپ اندروید با گرافیک بهینه‌شده و سیستم Voice Chat اختصاصی.</string>
+    <string name="launcher_server_address">Address: play.megacity.ir:7777</string>
+    <string name="launcher_close">بستن</string>
+    <string name="launcher_guide_title">راهنمای بازی Mega City</string>
+    <string name="launcher_guide_content">۱. نام کاربری شما باید به صورت Name_Name باشد.\n۲. قوانین RolePlay سرور را رعایت کنید.\n۳. از زدن مد یا چیت در سرور خودداری کنید.</string>
+    <string name="launcher_about_title">درباره Mega City Roleplay</string>
+    <string name="launcher_about_content">سرور مگا سیتی یکی از پیشرفته‌ترین سرورهای سمپ اندروید در ایران با سیستم‌های اختصاصی از جمله ویس چت آنلاین می‌باشد.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">تنظیمات بازی</string>
+    <string name="settings_back">بازگشت</string>
+    <string name="settings_save">ذخیره</string>
+    <string name="settings_account_title">نام کاربری (Nickname)</string>
+    <string name="settings_account_hint">مثلا: Ali_Reza</string>
+    <string name="settings_graphics_title">تنظیمات گرافیک و تصویر</string>
+    <string name="settings_fps_limit">محدودیت فریم (FPS Limit)</string>
+    <string name="settings_draw_distance">فاصله دید (Draw Distance)</string>
+    <string name="settings_shadows">کیفیت سایه‌ها</string>
+    <string name="settings_shadow_off">خاموش</string>
+    <string name="settings_shadow_low">کم</string>
+    <string name="settings_shadow_medium">متوسط</string>
+    <string name="settings_shadow_high">زیاد</string>
+    <string name="settings_fps_counter">نمایش شمارشگر فریم (FPS Counter)</string>
+    <string name="settings_pc_money">استایل پول به سبک PC</string>
+    <string name="settings_hud_title">تنظیمات HUD و چت</string>
+    <string name="settings_hud_custom">فعال‌سازی HUD اختصاصی</string>
+    <string name="settings_chat_bg">بک‌گراند چت</string>
+    <string name="settings_chat_weight">ضخامت فونت چت</string>
+    <string name="settings_chat_weight_normal">عادی</string>
+    <string name="settings_chat_weight_medium">متوسط</string>
+    <string name="settings_chat_weight_bold">ضخیم</string>
+    <string name="settings_chat_pos_x">موقعیت افقی چت (X)</string>
+    <string name="settings_chat_pos_y">موقعیت عمودی چت (Y)</string>
+    <string name="settings_chat_scale">مقیاس چت (Scale)</string>
+    <string name="settings_voice_title">ویس چت (Voice Chat)</string>
+    <string name="settings_voice_enable">نمایش دکمه ویس چت</string>
+    <string name="settings_vehicle_panel">پنل مدیریت خودرو</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">دانلود دیتای بازی</string>
+    <string name="download_status_installed">دیتا نصب شده و آماده اجرا است</string>
+    <string name="download_status_temp_zip">فایل دیتای دانلود شده موجود است (آماده استخراج)</string>
+    <string name="download_status_missing">دیتا یافت نشد (نیاز به دانلود)</string>
+
+    <string name="download_btn_start">شروع دانلود دیتای جدید</string>
+    <string name="download_btn_resume">ادامه دانلود دیتا</string>
+    <string name="download_btn_extract">استخراج مجدد دیتای موجود</string>
+    <string name="download_btn_pause">توقف دانلود</string>
+    <string name="download_btn_cancel">لغو</string>
+    <string name="download_btn_delete">حذف کامل دیتای بازی</string>
+
+    <string name="download_preparing">در حال آماده‌سازی...</string>
+    <string name="download_extracting">در حال استخراج...</string>
+    <string name="download_downloading">در حال دانلود...</string>
+    <string name="download_paused">دانلود متوقف شد</string>
+    <string name="download_speed">سرعت: %1$s</string>
+    <string name="download_check_updates">بررسی بروزرسانی‌های سرور</string>
+
+    <string name="download_data_presence_ok">دیتا روی دستگاه شما قرار دارد و تایید گردید.</string>
+    <string name="download_data_presence_missing">برای اجرای بازی، دانلود کامل دیتا الزامی است.</string>
+    <string name="download_install_path">مسیر نصب: %1$s</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">دیتای بازی یافت نشد یا ناقص است!</string>
+    <string name="dialog_missing_data_desc">برای اجرای بازی، دیتای بازی باید به طور کامل دانلود و استخراج شده باشد.\nفایل‌های دیتای بازی روی دستگاه شما یافت نشد یا ناقص است.\n\nآیا مایلید هم‌اکنون وارد بخش دانلود دیتا شوید؟</string>
+    <string name="dialog_btn_download">دانلود دیتای بازی</string>
+    <string name="dialog_btn_cancel">انصراف</string>
+    <string name="dialog_btn_confirm">تایید</string>
+    <string name="dialog_btn_ok">باشه</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">پشتیبانی و ارتباط با ما</string>
+    <string name="support_discord">سرور دیسکورد</string>
+    <string name="support_telegram">کانال تلگرام</string>
+    <string name="support_website">وب‌سایت رسمی</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">دانلود دیتای بازی</string>
+    <string name="notification_channel_desc">پیشرفت دانلود و استخراج دیتای بازی Mega City</string>
+    <string name="notification_title_extracting">در حال استخراج دیتای بازی Mega City</string>
+    <string name="notification_title_paused">دانلود دیتای بازی (متوقف شده)</string>
+    <string name="notification_title_downloading">در حال دانلود دیتای بازی Mega City</string>
+    <string name="notification_action_resume">ادامه</string>
+    <string name="notification_action_pause">توقف</string>
+    <string name="notification_action_cancel">لغو</string>
+
 </resources>

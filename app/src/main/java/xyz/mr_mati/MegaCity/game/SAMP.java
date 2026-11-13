@@ -43,6 +43,54 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public native void reloadSettings();
     public native void setCustomHudEnabled(boolean enabled);
     public native void setVoiceRecording(boolean active);
+    public native void setWaypoint(float x, float y);
+    public native void clearWaypoint();
+    public native float[] getGpsRoutePoints();
+    public native float getPlayerHeading();
+    public native float[] getRoadRoute(float startX, float startY, float targetX, float targetY);
+
+    public static void clearTargetWaypoint() {
+        if (instance != null) {
+            try {
+                instance.clearWaypoint();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public static float[] getActiveGpsRoute() {
+        if (instance != null) {
+            try {
+                return instance.getGpsRoutePoints();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }
+        return new float[0];
+    }
+
+    public static float[] getRoute(float startX, float startY, float targetX, float targetY) {
+        if (instance != null) {
+            try {
+                return instance.getRoadRoute(startX, startY, targetX, targetY);
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }
+        return new float[0];
+    }
+
+    public static float getHeading() {
+        if (instance != null) {
+            try {
+                return instance.getPlayerHeading();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }
+        return 0.0f;
+    }
 
     public void checkAndRequestAudioPermission() {
         if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -79,15 +127,16 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    public void updatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, boolean isHudVisible) {
+    public void updatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, boolean isHudVisible, float posX, float posY) {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
-                mGameOverlayManager.updatePlayerStats(health, maxHealth, armour, breath, money, weaponId, ammo, inClip, isHudVisible);
+                mGameOverlayManager.updatePlayerStats(health, maxHealth, armour, breath, money, weaponId, ammo, inClip, isHudVisible, posX, posY);
             }
         });
     }
 
-    private void showTab()
+    @androidx.annotation.Keep
+    public void showTab()
     {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
@@ -96,7 +145,28 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    private void hideTab()
+    @androidx.annotation.Keep
+    public void showMap()
+    {
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.isMapVisible.setValue(true);
+            }
+        });
+    }
+
+    @androidx.annotation.Keep
+    public void hideMap()
+    {
+        runOnUiThread(() -> {
+            if (mGameOverlayManager != null) {
+                mGameOverlayManager.isMapVisible.setValue(false);
+            }
+        });
+    }
+
+    @androidx.annotation.Keep
+    public void hideTab()
     {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
@@ -105,7 +175,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    private void clearTab()
+    @androidx.annotation.Keep
+    public void clearTab()
     {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
@@ -114,7 +185,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    private void setTab(int id, String name, int score, int ping)
+    @androidx.annotation.Keep
+    public void setTab(int id, String name, int score, int ping)
     {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
@@ -127,9 +199,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-
-
-    private void showLoadingScreen()
+    @androidx.annotation.Keep
+    public void showLoadingScreen()
     {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
@@ -138,7 +209,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    private void hideLoadingScreen()
+    @androidx.annotation.Keep
+    public void hideLoadingScreen()
     {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
@@ -150,6 +222,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
+    @androidx.annotation.Keep
     public void setPauseState(boolean pause) {
         runOnUiThread(new Runnable() {
             @Override
@@ -168,6 +241,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
+    @androidx.annotation.Keep
     public void exitGame(){
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false);
 
@@ -175,6 +249,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         System.exit(0);
     }
 
+    @androidx.annotation.Keep
     public void showDialog(int dialogId, int dialogTypeId, byte[] bArr, byte[] bArr2, byte[] bArr3, byte[] bArr4) {
         final String caption = new String(bArr, StandardCharsets.UTF_8);
         final String content = new String(bArr2, StandardCharsets.UTF_8);
@@ -208,7 +283,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
     }
 
-    private void showKeyboard()
+    @androidx.annotation.Keep
+    public void showKeyboard()
     {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
@@ -217,7 +293,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    private void hideKeyboard()
+    @androidx.annotation.Keep
+    public void hideKeyboard()
     {
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
@@ -226,7 +303,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    private void showEditObject()
+    @androidx.annotation.Keep
+    public void showEditObject()
     {
         runOnUiThread(new Runnable() {
             @Override
@@ -236,7 +314,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    private void hideEditObject()
+    @androidx.annotation.Keep
+    public void hideEditObject()
     {
         runOnUiThread(new Runnable() {
             @Override
@@ -268,8 +347,31 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         return internalFiles;
     }
 
+    private boolean isGameDataValid() {
+        java.io.File[] candidatePaths = new java.io.File[] {
+            getExternalFilesDir(null),
+            new java.io.File(getFilesDir(), "")
+        };
+        for (java.io.File dir : candidatePaths) {
+            if (xyz.mr_mati.MegaCity.launcher.util.GameDataChecker.isGameDataValid(dir)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        
+        if (!isGameDataValid()) {
+            android.content.Intent intent = new android.content.Intent(this, xyz.mr_mati.MegaCity.launcher.MainActivity.class);
+            intent.putExtra("MISSING_DATA", true);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         Log.i(TAG, "**** onCreate");
 
         checkAndRequestStoragePermissions();
@@ -345,8 +447,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         } catch (Exception e) {
             Log.e(TAG, "Error setting settings.ini or fonts: " + e.getMessage());
         }
-
-        super.onCreate(savedInstanceState);
 
         //if(!SignatureChecker.isSignatureValid(this, getPackageName()))
         //{

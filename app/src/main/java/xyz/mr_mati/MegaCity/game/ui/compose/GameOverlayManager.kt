@@ -18,6 +18,12 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val isKeyboardVisible = mutableStateOf(false)
     @JvmField val isScoreboardVisible = mutableStateOf(false)
     @JvmField val isSettingsVisible = mutableStateOf(false)
+    @JvmField val isMapVisible = mutableStateOf(false)
+    @JvmField val isSatelliteMap = mutableStateOf(false)
+    @JvmField val playerX = mutableStateOf(0f)
+    @JvmField val playerY = mutableStateOf(0f)
+    @JvmField val targetWorldX = mutableStateOf<Float?>(null)
+    @JvmField val targetWorldY = mutableStateOf<Float?>(null)
     @JvmField val isDialogVisible = mutableStateOf(false)
     @JvmField val isLoadingVisible = mutableStateOf(true)
     @JvmField val keyboardHeightDp = mutableStateOf(0f)
@@ -139,7 +145,11 @@ class GameOverlayManager(private val activity: Activity) {
                 isKeyboardVisible = isKeyboardVisible,
                 isScoreboardVisible = isScoreboardVisible,
                 isSettingsVisible = isSettingsVisible,
+                isMapVisible = isMapVisible,
+                isSatelliteMap = isSatelliteMap,
                 isDialogVisible = isDialogVisible,
+                playerX = playerX,
+                playerY = playerY,
                 isLoadingVisible = isLoadingVisible,
                 inputText = inputText,
                 chatMessages = chatMessages,
@@ -297,6 +307,7 @@ class GameOverlayManager(private val activity: Activity) {
         dialogInputText.value = ""
         dialogSelectedItem.value = if (dialogTypeId == 2 || dialogTypeId == 4 || dialogTypeId == 5) 0 else -1
         isDialogVisible.value = true
+        isLoadingVisible.value = false
     }
 
     fun loadSettings() {
@@ -312,6 +323,7 @@ class GameOverlayManager(private val activity: Activity) {
                     hud.get("chat_scale")?.toFloatOrNull()?.let { if (it > 0.2f) chatScale.value = it }
                     hud.get("chat_background")?.toBooleanStrictOrNull()?.let { isChatBackground.value = it }
                     hud.get("chat_font_weight")?.toIntOrNull()?.let { chatFontWeight.value = it }
+                    hud.get("is_satellite_map")?.toBooleanStrictOrNull()?.let { isSatelliteMap.value = it }
 
                     hud.get("samp_menu_pos_x")?.toFloatOrNull()?.let { sampMenuPosX.value = it }
                     hud.get("samp_menu_pos_y")?.toFloatOrNull()?.let { sampMenuPosY.value = it }
@@ -406,6 +418,7 @@ class GameOverlayManager(private val activity: Activity) {
             wini.put("hud", "chat_scale", chatScale.value)
             wini.put("hud", "chat_background", isChatBackground.value)
             wini.put("hud", "chat_font_weight", chatFontWeight.value)
+            wini.put("hud", "is_satellite_map", isSatelliteMap.value)
 
             wini.put("hud", "samp_menu_pos_x", sampMenuPosX.value)
             wini.put("hud", "samp_menu_pos_y", sampMenuPosY.value)
@@ -492,7 +505,7 @@ class GameOverlayManager(private val activity: Activity) {
         isInVehicle.value = inVeh
     }
 
-    fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, breath: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int, isHudVisible: Boolean = true) {
+    fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, breath: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int, isHudVisible: Boolean, posX: Float, posY: Float) {
         playerHealth.value = health
         playerMaxHealth.value = if (maxHealth > 0f) maxHealth else 100f
         playerArmour.value = armour
@@ -502,6 +515,12 @@ class GameOverlayManager(private val activity: Activity) {
         playerAmmo.value = ammo
         playerInClip.value = inClip
         isGameHudVisible.value = isHudVisible
+        playerX.value = posX
+        playerY.value = posY
+    }
+
+    fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, breath: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int, isHudVisible: Boolean = true) {
+        updatePlayerStats(health, maxHealth, armour, breath, money, weaponId, ammo, inClip, isHudVisible, playerX.value, playerY.value)
     }
 
     fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, breath: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int) {

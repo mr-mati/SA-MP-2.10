@@ -17,7 +17,27 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -27,6 +47,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.ini4j.Wini
+import xyz.mr_mati.MegaCity.R
 import xyz.mr_mati.MegaCity.game.SAMP
 import xyz.mr_mati.MegaCity.launcher.config.Config
 import xyz.mr_mati.MegaCity.launcher.ui.component.ServerUpdateSyncDialog
@@ -37,7 +58,12 @@ import xyz.mr_mati.MegaCity.launcher.ui.settingsScreen.SettingsScreen
 import xyz.mr_mati.MegaCity.launcher.ui.settingsScreen.SettingsUiEvent
 import xyz.mr_mati.MegaCity.launcher.ui.settingsScreen.SettingsViewModel
 import xyz.mr_mati.MegaCity.launcher.ui.supportScreen.SupportScreen
+import xyz.mr_mati.MegaCity.launcher.ui.theme.AccentDanger
 import xyz.mr_mati.MegaCity.launcher.ui.theme.LauncherTheme
+import xyz.mr_mati.MegaCity.launcher.ui.theme.MegaDarkSurface
+import xyz.mr_mati.MegaCity.launcher.ui.theme.MegaGreenPrimary
+import xyz.mr_mati.MegaCity.launcher.ui.theme.MegaTextMuted
+import xyz.mr_mati.MegaCity.launcher.ui.theme.MegaTextWhite
 import xyz.mr_mati.MegaCity.launcher.util.ConfigValidator
 import xyz.mr_mati.MegaCity.launcher.util.DataMigrationManager
 import xyz.mr_mati.MegaCity.launcher.util.ModSyncManager
@@ -97,6 +123,8 @@ class MainActivity : AppCompatActivity() {
         this.isSyncingModsStateRef = { isSyncingModsState = it }
         this.syncProgressStateRef = { syncProgressState = it }
 
+        val isMissingDataFromIntent = intent?.getBooleanExtra("MISSING_DATA", false) == true
+
         setContent {
             LauncherTheme {
                 var currentScreen by remember { mutableIntStateOf(0) } // 0=Home, 1=Settings, 2=Downloads, 3=Support
@@ -104,6 +132,7 @@ class MainActivity : AppCompatActivity() {
 
                 var clientUpdateInfo by remember { mutableStateOf<ClientUpdateInfo?>(null) }
                 var dataUpdateInfo by remember { mutableStateOf<DataUpdateInfo?>(null) }
+                var showMissingDataDialogState by remember { mutableStateOf(isMissingDataFromIntent) }
 
                 val settingsState = settingsViewModel.uiState
                 val downloadState = downloadViewModel.uiState
@@ -112,6 +141,72 @@ class MainActivity : AppCompatActivity() {
                     isVisible = isSyncingModsState,
                     progress = syncProgressState
                 )
+
+                if (showMissingDataDialogState) {
+                    AlertDialog(
+                        onDismissRequest = { showMissingDataDialogState = false },
+                        title = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Warning,
+                                    contentDescription = null,
+                                    tint = AccentDanger,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.dialog_missing_data_title),
+                                    fontWeight = FontWeight.Bold,
+                                    color = MegaTextWhite,
+                                    fontSize = 16.sp
+                                )
+                            }
+                        },
+                        text = {
+                            Text(
+                                text = stringResource(R.string.dialog_missing_data_desc),
+                                color = MegaTextMuted,
+                                fontSize = 13.sp,
+                                lineHeight = 20.sp
+                            )
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    showMissingDataDialogState = false
+                                    downloadViewModel.checkGameDataPresence()
+                                    currentScreen = 2 // Navigate to Downloads screen
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Download,
+                                        contentDescription = null,
+                                        tint = Color.Black,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(stringResource(R.string.dialog_btn_download), color = Color.Black, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showMissingDataDialogState = false }) {
+                                Text(stringResource(R.string.dialog_btn_cancel), color = MegaTextWhite)
+                            }
+                        },
+                        containerColor = MegaDarkSurface,
+                        titleContentColor = MegaTextWhite,
+                        textContentColor = MegaTextMuted,
+                        shape = RoundedCornerShape(18.dp)
+                    )
+                }
 
                 // Periodically check active internet connection and Google server reachability
                 LaunchedEffect(Unit) {
@@ -188,7 +283,13 @@ class MainActivity : AppCompatActivity() {
                             settingsViewModel.onEvent(SettingsUiEvent.ChangeNickname(newNick))
                         },
                         onPlayClicked = {
-                            startGame()
+                            val isBusy = downloadState.isDownloading || downloadState.isExtracting
+                            if (isGameDataValid() && !isBusy) {
+                                startGame()
+                            } else {
+                                downloadViewModel.checkGameDataPresence()
+                                currentScreen = 2 // Navigate to Downloads screen
+                            }
                         },
                         onNavigateToSettings = { currentScreen = 1 },
                         onNavigateToDownloads = {
@@ -211,6 +312,10 @@ class MainActivity : AppCompatActivity() {
                         state = downloadState,
                         onCheckUpdateClicked = { downloadViewModel.checkForLauncherUpdates() },
                         onStartDataDownloadClicked = { downloadViewModel.startDownloadGameData() },
+                        onPauseDownloadClicked = { downloadViewModel.pauseDownload() },
+                        onResumeDownloadClicked = { downloadViewModel.resumeDownload() },
+                        onResumeExtractionClicked = { downloadViewModel.resumeExtraction() },
+                        onDeleteDataClicked = { downloadViewModel.deleteGameData() },
                         onCancelDownloadClicked = { downloadViewModel.cancelDownload() },
                         onBack = { currentScreen = 0 }
                     )
@@ -219,6 +324,14 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun isGameDataValid(): Boolean {
+        val candidatePaths = listOfNotNull(
+            getExternalFilesDir(null),
+            File(filesDir, "")
+        )
+        return xyz.mr_mati.MegaCity.launcher.util.GameDataChecker.isAnyGameDataValid(candidatePaths)
     }
 
     override fun onResume() {

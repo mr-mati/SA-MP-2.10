@@ -70,7 +70,7 @@ public:
 
 	void ResetAllSyncAttributes();
 	bool IsActive() {
-		if (m_pPlayerPed && m_byteState != PLAYER_STATE_NONE) {
+		if (m_pPlayerPed && m_pPlayerPed->m_pPed && m_byteState != PLAYER_STATE_NONE) {
 			return true;
 		}
 		else {

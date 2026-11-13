@@ -15,6 +15,8 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
 
     s_showTab = env->GetMethodID(clas, "showTab", "()V");
     s_hideTab = env->GetMethodID(clas, "hideTab", "()V");
+    s_showMap = env->GetMethodID(clas, "showMap", "()V");
+    s_hideMap = env->GetMethodID(clas, "hideMap", "()V");
     s_clearTab = env->GetMethodID(clas, "clearTab", "()V");
     s_setTab = env->GetMethodID(clas, "setTab", "(ILjava/lang/String;II)V");
 
@@ -36,64 +38,64 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
     s_addChatMessage = env->GetMethodID(clas, "addChatMessage", "(Ljava/lang/String;Ljava/lang/String;)V");
     s_setNearVehicle = env->GetMethodID(clas, "setNearVehicle", "(Z)V");
     s_setInVehicle = env->GetMethodID(clas, "setInVehicle", "(Z)V");
-    s_updatePlayerStats = env->GetMethodID(clas, "updatePlayerStats", "(FFFFIIIIZ)V");
+    s_updatePlayerStats = env->GetMethodID(clas, "updatePlayerStats", "(FFFFIIIIZFF)V");
 
     env->DeleteLocalRef(clas);
 }
 
 void CJavaWrapper::ShowKeyboard()
 {
-    JNIEnv* p;
-    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_showInputLayout) return;
     p->CallVoidMethod(activity, s_showInputLayout);
     EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::HideKeyboard()
 {
-    JNIEnv* p;
-    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_hideInputLayout) return;
     p->CallVoidMethod(activity, s_hideInputLayout);
     EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::ShowLoadingScreen()
 {
-    JNIEnv* p;
-    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_showLoadingScreen) return;
     p->CallVoidMethod(activity, s_showLoadingScreen);
     EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::HideLoadingScreen()
 {
-    JNIEnv* p;
-    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_hideLoadingScreen) return;
     p->CallVoidMethod(activity, s_hideLoadingScreen);
     EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::SetPauseState(bool pause)
 {
-    JNIEnv* p;
-    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_setPauseState) return;
     p->CallVoidMethod(activity, s_setPauseState, pause);
     EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::SetTab(int id, char* names, int score, int pings)
 {
-    JNIEnv* global_env;
-    javaVM->GetEnv((void**)&global_env, JNI_VERSION_1_6);
+    JNIEnv* global_env = getJNIEnv();
 
-	if (!global_env)
+	if (!global_env || !activity || !s_setTab || !names)
 	{
 		LOGI("No env");
 		return;
 	}
 
 	jclass strClass = global_env->FindClass("java/lang/String"); 
-	jmethodID ctorID = global_env->GetMethodID(strClass, "<init>", "([BLjava/lang/String;)V"); 
+	if (!strClass) return;
+	jmethodID ctorID = global_env->GetMethodID(strClass, "<init>", "([BLjava/lang/String;)V");
 	jstring encoding = global_env->NewStringUTF("UTF-8"); 
 
 	jbyteArray bytes = global_env->NewByteArray(strlen(names)); 
@@ -102,48 +104,68 @@ void CJavaWrapper::SetTab(int id, char* names, int score, int pings)
 
     global_env->CallVoidMethod(activity, s_setTab, id, str1, score, pings);
 
+    if (strClass) global_env->DeleteLocalRef(strClass);
+    if (encoding) global_env->DeleteLocalRef(encoding);
+    if (bytes) global_env->DeleteLocalRef(bytes);
+    if (str1) global_env->DeleteLocalRef(str1);
+
     EXCEPTION_CHECK(global_env);
 }
 
 void CJavaWrapper::ShowTab()
 {
-    JNIEnv* p;
-    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_showTab) return;
     p->CallVoidMethod(activity, s_showTab);
     EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::HideTab()
 {
-    JNIEnv* p;
-    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_hideTab) return;
     p->CallVoidMethod(activity, s_hideTab);
+    EXCEPTION_CHECK(p);
+}
+
+void CJavaWrapper::ShowMap()
+{
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_showMap) return;
+    p->CallVoidMethod(activity, s_showMap);
+    EXCEPTION_CHECK(p);
+}
+
+void CJavaWrapper::HideMap()
+{
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_hideMap) return;
+    p->CallVoidMethod(activity, s_hideMap);
     EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::ClearTab()
 {
-    JNIEnv* p;
-    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    JNIEnv* p = getJNIEnv();
+    if (!p || !activity || !s_clearTab) return;
     p->CallVoidMethod(activity, s_clearTab);
     EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::ShowDialog(int dialogStyle, int dialogID, char* title, char* text, char* button1, char* button2)
 {
-	JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+	JNIEnv* env = getJNIEnv();
 
-	if (!env)
+	if (!env || !activity || !s_ShowDialog)
 	{
 		FLog("No env");
 		return;
 	}
 
-	std::string sTitle(title);
-	std::string sText(text);
-	std::string sButton1(button1);
-	std::string sButton2(button2);
+	std::string sTitle(title ? title : "");
+	std::string sText(text ? text : "");
+	std::string sButton1(button1 ? button1 : "");
+	std::string sButton2(button2 ? button2 : "");
 
 	jbyteArray jstrTitle = as_byte_array((unsigned char*)sTitle.c_str(), sTitle.length());
 	jbyteArray jstrText = as_byte_array((unsigned char*)sText.c_str(), sText.length());
@@ -152,15 +174,19 @@ void CJavaWrapper::ShowDialog(int dialogStyle, int dialogID, char* title, char* 
 
 	env->CallVoidMethod(activity, s_ShowDialog, dialogID, dialogStyle, jstrTitle, jstrText, jstrButton1, jstrButton2);
 
+	if (jstrTitle) env->DeleteLocalRef(jstrTitle);
+	if (jstrText) env->DeleteLocalRef(jstrText);
+	if (jstrButton1) env->DeleteLocalRef(jstrButton1);
+	if (jstrButton2) env->DeleteLocalRef(jstrButton2);
+
 	EXCEPTION_CHECK(env);
 }
 
 void CJavaWrapper::exitGame() {
 
-    JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    JNIEnv* env = getJNIEnv();
 
-    if (!env)
+    if (!env || !activity || !s_exitGame)
     {
         FLog("No env");
         return;
@@ -171,10 +197,9 @@ void CJavaWrapper::exitGame() {
 
 void CJavaWrapper::ShowEditObject() {
 
-    JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    JNIEnv* env = getJNIEnv();
 
-    if (!env)
+    if (!env || !activity || !s_showEditObject)
     {
         FLog("No env");
         return;
@@ -185,29 +210,15 @@ void CJavaWrapper::ShowEditObject() {
 
 void CJavaWrapper::HideEditObject() {
 
-    JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    JNIEnv* env = getJNIEnv();
 
-    if (!env)
+    if (!env || !activity || !s_hideEditObject)
     {
         FLog("No env");
         return;
     }
 
     env->CallVoidMethod(this->activity, this->s_hideEditObject);
-}
-
-static JNIEnv* getJNIEnv()
-{
-    if (!javaVM) return nullptr;
-    JNIEnv* env = nullptr;
-    jint res = javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
-    if (res == JNI_EDETACHED) {
-        if (javaVM->AttachCurrentThread(&env, nullptr) != JNI_OK) {
-            return nullptr;
-        }
-    }
-    return env;
 }
 
 void CJavaWrapper::AddChatMessage(const char* nick, const char* message)
@@ -246,12 +257,12 @@ void CJavaWrapper::SetInVehicle(bool inVehicle)
     EXCEPTION_CHECK(env);
 }
 
-void CJavaWrapper::UpdatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, bool isHudVisible)
+void CJavaWrapper::UpdatePlayerStats(float health, float maxHealth, float armour, float breath, int money, int weaponId, int ammo, int inClip, bool isHudVisible, float posX, float posY)
 {
     JNIEnv* env = getJNIEnv();
     if (!env || !activity || !s_updatePlayerStats) return;
 
-    env->CallVoidMethod(activity, s_updatePlayerStats, health, maxHealth, armour, breath, money, weaponId, ammo, inClip, (jboolean)isHudVisible);
+    env->CallVoidMethod(activity, s_updatePlayerStats, health, maxHealth, armour, breath, money, weaponId, ammo, inClip, (jboolean)isHudVisible, posX, posY);
 
     EXCEPTION_CHECK(env);
 }

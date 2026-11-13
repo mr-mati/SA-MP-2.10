@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +47,7 @@ fun GlassmorphismMiniMap(
     val mapBoxSize = 135.dp
     val density = LocalDensity.current
     val mapBoxSizePx = with(density) { mapBoxSize.toPx() }
+    val context = LocalContext.current
 
     Box(
         modifier = modifier
@@ -105,7 +107,11 @@ fun GlassmorphismMiniMap(
 
                 // Render GPS Route Line on Mini-Map
                 if (targetWorldX != null && targetWorldY != null) {
-                    val routePoints = SanAndreasRoadGraph.findRoadRoute(playerX, playerY, targetWorldX, targetWorldY)
+                    val routePoints = SanAndreasRoadGraph.findRoadRoute(
+                        playerX, playerY,
+                        targetWorldX, targetWorldY,
+                        context
+                    )
                     if (routePoints.size >= 2) {
                         val miniMapPts = routePoints.map { pt ->
                             val ptNormX = ((pt.x + 3000f) / 6000f).coerceIn(0f, 1f)
@@ -137,7 +143,7 @@ fun GlassmorphismMiniMap(
                 // Render Red Waypoint Target Blip on Mini-Map if present
                 if (targetWorldX != null && targetWorldY != null) {
                     val tNormX = ((targetWorldX + 3000f) / 6000f).coerceIn(0f, 1f)
-                    val tNormY = ((3000f - targetWorldY) / 6000f).coerceIn(0f, 1f)
+                    val tNormY = ((targetWorldY + 3000f) / 6000f).coerceIn(0f, 1f)
 
                     val tTransX = (tNormX - normX) * mapBoxSizePx * miniMapScale
                     val tTransY = (tNormY - normY) * mapBoxSizePx * miniMapScale

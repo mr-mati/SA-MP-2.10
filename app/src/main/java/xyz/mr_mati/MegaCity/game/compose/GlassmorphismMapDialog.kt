@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -93,11 +94,16 @@ fun GlassmorphismMapDialog(
         var scale by remember { mutableFloatStateOf(2.5f) }
         var offset by remember { mutableStateOf(Offset.Zero) }
 
+        val context = LocalContext.current
         val currentMapType = if (isSatelliteMap.value) MapType.SATELLITE else MapType.STANDARD
 
         val roadRoute = remember(playerX, playerY, targetWorldX.value, targetWorldY.value) {
             if (targetWorldX.value != null && targetWorldY.value != null) {
-                SanAndreasRoadGraph.findRoadRoute(playerX, playerY, targetWorldX.value!!, targetWorldY.value!!)
+                SanAndreasRoadGraph.findRoadRoute(
+                    playerX, playerY,
+                    targetWorldX.value!!, targetWorldY.value!!,
+                    context
+                )
             } else {
                 emptyList()
             }

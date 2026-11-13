@@ -17,6 +17,8 @@ fun GameControlsContent(
     isSettingsVisible: MutableState<Boolean>,
     isMapVisible: MutableState<Boolean> = remember { mutableStateOf(false) },
     isSatelliteMap: MutableState<Boolean> = remember { mutableStateOf(false) },
+    is3DMap: MutableState<Boolean> = remember { mutableStateOf(true) },
+    playerHeading: MutableState<Float> = remember { mutableStateOf(0f) },
     isDialogVisible: MutableState<Boolean>,
     isLoadingVisible: MutableState<Boolean>,
     
@@ -206,7 +208,9 @@ fun GameControlsContent(
                 GlassmorphismMiniMap(
                     playerX = playerX.value,
                     playerY = playerY.value,
+                    playerHeading = playerHeading.value,
                     isSatelliteMap = isSatelliteMap.value,
+                    is3DMap = is3DMap.value,
                     targetWorldX = targetWorldX.value,
                     targetWorldY = targetWorldY.value,
                     onMapClick = {
@@ -311,6 +315,7 @@ fun GameControlsContent(
                 playerX = playerX.value,
                 playerY = playerY.value,
                 isSatelliteMap = isSatelliteMap,
+                is3DMap = is3DMap,
                 targetWorldX = targetWorldX,
                 targetWorldY = targetWorldY
             )

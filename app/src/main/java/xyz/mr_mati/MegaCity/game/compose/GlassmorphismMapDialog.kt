@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import xyz.mr_mati.MegaCity.R
 import xyz.mr_mati.MegaCity.game.SAMP
+import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
@@ -86,6 +87,7 @@ fun GlassmorphismMapDialog(
     playerX: Float = 0f,
     playerY: Float = 0f,
     isSatelliteMap: MutableState<Boolean> = remember { mutableStateOf(false) },
+    is3DMap: MutableState<Boolean> = remember { mutableStateOf(true) },
     targetWorldX: MutableState<Float?> = remember { mutableStateOf(null) },
     targetWorldY: MutableState<Float?> = remember { mutableStateOf(null) }
 ) {
@@ -96,13 +98,12 @@ fun GlassmorphismMapDialog(
     ) {
         var scale by remember { mutableFloatStateOf(2.5f) }
         var offset by remember { mutableStateOf(Offset.Zero) }
-        var is3DView by remember { mutableStateOf(true) }
 
         val context = LocalContext.current
         val currentMapType = if (isSatelliteMap.value) MapType.SATELLITE else MapType.STANDARD
 
         val animatedTilt by animateFloatAsState(
-            targetValue = if (is3DView) 32f else 0f,
+            targetValue = if (is3DMap.value) 32f else 0f,
             label = "mapTilt"
         )
 
@@ -172,7 +173,7 @@ fun GlassmorphismMapDialog(
                                     color = Color.White
                                 )
                                 Text(
-                                    text = if (is3DView) stringResource(R.string.map_dialog_sub_3d) else stringResource(R.string.map_dialog_sub_2d),
+                                    text = if (is3DMap.value) stringResource(R.string.map_dialog_sub_3d) else stringResource(R.string.map_dialog_sub_2d),
                                     fontSize = 10.sp,
                                     color = Color(0xFF94A3B8)
                                 )
@@ -478,7 +479,14 @@ fun GlassmorphismMapDialog(
                         ) {
                             FloatingMapButton(
                                 icon = Icons.Default.ViewInAr,
-                                onClick = { is3DView = !is3DView }
+                                onClick = {
+                                    is3DMap.value = !is3DMap.value
+                                    try {
+                                        SAMP.getInstance()?.gameOverlayManager?.saveSettings()
+                                    } catch (e: Exception) {
+                                        e.printStackTrace()
+                                    }
+                                }
                             )
                             FloatingMapButton(
                                 icon = Icons.Default.Layers,

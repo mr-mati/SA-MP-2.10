@@ -1,5 +1,8 @@
 package xyz.mr_mati.MegaCity.game.ui.compose
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -13,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +46,7 @@ fun GlassmorphismMiniMap(
     playerHeading: Float = 0f,
     onMapClick: () -> Unit,
     isSatelliteMap: Boolean = false,
+    is3DMap: Boolean = true,
     targetWorldX: Float? = null,
     targetWorldY: Float? = null,
     modifier: Modifier = Modifier
@@ -50,6 +55,17 @@ fun GlassmorphismMiniMap(
     val density = LocalDensity.current
     val mapBoxSizePx = with(density) { mapBoxSize.toPx() }
     val context = LocalContext.current
+
+    val animatedTilt by animateFloatAsState(
+        targetValue = if (is3DMap) 40f else 0f,
+        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+        label = "miniMapTilt"
+    )
+    val animatedScale by animateFloatAsState(
+        targetValue = if (is3DMap) 1.22f else 1.0f,
+        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+        label = "miniMapScale"
+    )
 
     Box(
         modifier = modifier
@@ -60,15 +76,15 @@ fun GlassmorphismMiniMap(
             .clickable { onMapClick() },
         contentAlignment = Alignment.Center
     ) {
-        // Outer 3D Perspective Tilt Layer (GTA: The Trilogy - Definitive Edition Style)
+        // Outer 3D Perspective Tilt Layer
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(CircleShape)
                 .graphicsLayer {
-                    rotationX = 40f
-                    scaleX = 1.22f
-                    scaleY = 1.22f
+                    rotationX = animatedTilt
+                    scaleX = animatedScale
+                    scaleY = animatedScale
                     cameraDistance = 10f * density.density
                 },
             contentAlignment = Alignment.Center
@@ -168,7 +184,7 @@ fun GlassmorphismMiniMap(
                     // Render Red Waypoint Target Blip on Mini-Map if present
                     if (targetWorldX != null && targetWorldY != null) {
                         val tNormX = ((targetWorldX + 3000f) / 6000f).coerceIn(0f, 1f)
-                        val tNormY = ((targetWorldY + 3000f) / 6000f).coerceIn(0f, 1f)
+                        val tNormY = ((3000f - targetWorldY) / 6000f).coerceIn(0f, 1f)
 
                         val tTransX = (tNormX - normX) * mapBoxSizePx * miniMapScale
                         val tTransY = (tNormY - normY) * mapBoxSizePx * miniMapScale
@@ -199,22 +215,24 @@ fun GlassmorphismMiniMap(
             }
         }
 
-        // Top Horizon Depth Gradient for True 3D Horizon Effect
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(38.dp)
-                .align(Alignment.TopCenter)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xDD050811),
-                            Color(0x66050811),
-                            Color.Transparent
+        // Top Horizon Depth Gradient for True 3D Horizon Effect (Visible when in 3D Mode)
+        if (is3DMap) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(38.dp)
+                    .align(Alignment.TopCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xDD050811),
+                                Color(0x66050811),
+                                Color.Transparent
+                            )
                         )
                     )
-                )
-        )
+            )
+        }
 
         // Circular Glassmorphic Border Ring
         Surface(

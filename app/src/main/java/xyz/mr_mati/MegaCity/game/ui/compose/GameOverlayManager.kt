@@ -20,6 +20,8 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val isSettingsVisible = mutableStateOf(false)
     @JvmField val isMapVisible = mutableStateOf(false)
     @JvmField val isSatelliteMap = mutableStateOf(false)
+    @JvmField val is3DMap = mutableStateOf(true)
+    @JvmField val playerHeading = mutableStateOf(0f)
     @JvmField val playerX = mutableStateOf(0f)
     @JvmField val playerY = mutableStateOf(0f)
     @JvmField val targetWorldX = mutableStateOf<Float?>(null)
@@ -147,6 +149,8 @@ class GameOverlayManager(private val activity: Activity) {
                 isSettingsVisible = isSettingsVisible,
                 isMapVisible = isMapVisible,
                 isSatelliteMap = isSatelliteMap,
+                is3DMap = is3DMap,
+                playerHeading = playerHeading,
                 isDialogVisible = isDialogVisible,
                 playerX = playerX,
                 playerY = playerY,
@@ -324,6 +328,7 @@ class GameOverlayManager(private val activity: Activity) {
                     hud.get("chat_background")?.toBooleanStrictOrNull()?.let { isChatBackground.value = it }
                     hud.get("chat_font_weight")?.toIntOrNull()?.let { chatFontWeight.value = it }
                     hud.get("is_satellite_map")?.toBooleanStrictOrNull()?.let { isSatelliteMap.value = it }
+                    hud.get("is_3d_map")?.toBooleanStrictOrNull()?.let { is3DMap.value = it }
 
                     hud.get("samp_menu_pos_x")?.toFloatOrNull()?.let { sampMenuPosX.value = it }
                     hud.get("samp_menu_pos_y")?.toFloatOrNull()?.let { sampMenuPosY.value = it }
@@ -419,6 +424,7 @@ class GameOverlayManager(private val activity: Activity) {
             wini.put("hud", "chat_background", isChatBackground.value)
             wini.put("hud", "chat_font_weight", chatFontWeight.value)
             wini.put("hud", "is_satellite_map", isSatelliteMap.value)
+            wini.put("hud", "is_3d_map", is3DMap.value)
 
             wini.put("hud", "samp_menu_pos_x", sampMenuPosX.value)
             wini.put("hud", "samp_menu_pos_y", sampMenuPosY.value)
@@ -517,6 +523,11 @@ class GameOverlayManager(private val activity: Activity) {
         isGameHudVisible.value = isHudVisible
         playerX.value = posX
         playerY.value = posY
+        try {
+            playerHeading.value = SAMP.getHeading()
+        } catch (e: Exception) {
+            // Ignore
+        }
     }
 
     fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, breath: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int, isHudVisible: Boolean = true) {

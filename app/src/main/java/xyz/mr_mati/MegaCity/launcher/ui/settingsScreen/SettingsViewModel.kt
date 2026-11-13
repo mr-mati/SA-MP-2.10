@@ -5,6 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.ini4j.Wini
 import xyz.mr_mati.MegaCity.launcher.util.SharedPreferenceCore
 import java.io.File
@@ -44,31 +48,38 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
     }
 
     fun loadSettings() {
-        try {
-            val prefsNick = prefCore.getString(context, "PLAYER_NICK")
-            val iniNick = readNickFromIni()
-            val loadedNick = when {
-                !prefsNick.isNullOrBlank() -> prefsNick
-                !iniNick.isNullOrBlank() -> iniNick
-                else -> "Mati_Mohammadi"
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val prefsNick = prefCore.getString(context, "PLAYER_NICK")
+                val iniNick = readNickFromIni()
+                val loadedNick = when {
+                    !prefsNick.isNullOrBlank() -> prefsNick
+                    !iniNick.isNullOrBlank() -> iniNick
+                    else -> "Mati_Mohammadi"
+                }
+
+                val fps = prefCore.getInt(context, "FPS_LIMIT", 60).let { if (it == 0) 60 else it }
+                val quality = prefCore.getString(context, "GRAPHIC_QUALITY")?.ifEmpty { "متوسط" } ?: "متوسط"
+
+                val newState = SettingsUiState(
+                    nickname = loadedNick,
+                    isVoiceEnabled = prefCore.getBoolean(context, "AIM"),
+                    isFastConnectEnabled = prefCore.getBoolean(context, "FAST_CONNECT"),
+                    isFpsCounterEnabled = prefCore.getBoolean(context, "FPS_DISPLAY"),
+                    isAutoReconnectEnabled = prefCore.getBoolean(context, "AUTO_RECONNECT"),
+                    isWidescreenFixEnabled = prefCore.getBoolean(context, "WIDESCREEN_FIX"),
+                    fpsLimit = fps,
+                    graphicQuality = quality
+                )
+                withContext(Dispatchers.Main) {
+                    uiState = newState
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    uiState = SettingsUiState(nickname = "Mati_Mohammadi")
+                }
             }
-
-            val fps = prefCore.getInt(context, "FPS_LIMIT", 60).let { if (it == 0) 60 else it }
-            val quality = prefCore.getString(context, "GRAPHIC_QUALITY")?.ifEmpty { "متوسط" } ?: "متوسط"
-
-            uiState = SettingsUiState(
-                nickname = loadedNick,
-                isVoiceEnabled = prefCore.getBoolean(context, "AIM"),
-                isFastConnectEnabled = prefCore.getBoolean(context, "FAST_CONNECT"),
-                isFpsCounterEnabled = prefCore.getBoolean(context, "FPS_DISPLAY"),
-                isAutoReconnectEnabled = prefCore.getBoolean(context, "AUTO_RECONNECT"),
-                isWidescreenFixEnabled = prefCore.getBoolean(context, "WIDESCREEN_FIX"),
-                fpsLimit = fps,
-                graphicQuality = quality
-            )
-        } catch (e: Exception) {
-            e.printStackTrace()
-            uiState = SettingsUiState(nickname = "Mati_Mohammadi")
         }
     }
 
@@ -76,79 +87,97 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
         when (event) {
             is SettingsUiEvent.ChangeNickname -> {
                 uiState = uiState.copy(nickname = event.nickname)
-                try {
-                    prefCore.setString(context, "PLAYER_NICK", event.nickname)
-                    saveNickToIni(event.nickname)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        prefCore.setString(context, "PLAYER_NICK", event.nickname)
+                        saveNickToIni(event.nickname)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             is SettingsUiEvent.ToggleVoice -> {
                 uiState = uiState.copy(isVoiceEnabled = event.enabled)
-                try {
-                    prefCore.setBoolean(context, "AIM", event.enabled)
-                    saveIniKey("gui", "autoaim", if (event.enabled) "1" else "0")
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        prefCore.setBoolean(context, "AIM", event.enabled)
+                        saveIniKey("gui", "autoaim", if (event.enabled) "1" else "0")
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             is SettingsUiEvent.ToggleFastConnect -> {
                 uiState = uiState.copy(isFastConnectEnabled = event.enabled)
-                try {
-                    prefCore.setBoolean(context, "FAST_CONNECT", event.enabled)
-                    saveIniKey("gui", "fastconnect", if (event.enabled) "1" else "0")
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        prefCore.setBoolean(context, "FAST_CONNECT", event.enabled)
+                        saveIniKey("gui", "fastconnect", if (event.enabled) "1" else "0")
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             is SettingsUiEvent.ToggleFpsCounter -> {
                 uiState = uiState.copy(isFpsCounterEnabled = event.enabled)
-                try {
-                    prefCore.setBoolean(context, "FPS_DISPLAY", event.enabled)
-                    saveIniKey("gui", "fps", if (event.enabled) "1" else "0")
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        prefCore.setBoolean(context, "FPS_DISPLAY", event.enabled)
+                        saveIniKey("gui", "fps", if (event.enabled) "1" else "0")
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             is SettingsUiEvent.ToggleAutoReconnect -> {
                 uiState = uiState.copy(isAutoReconnectEnabled = event.enabled)
-                try {
-                    prefCore.setBoolean(context, "AUTO_RECONNECT", event.enabled)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        prefCore.setBoolean(context, "AUTO_RECONNECT", event.enabled)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             is SettingsUiEvent.ToggleWidescreenFix -> {
                 uiState = uiState.copy(isWidescreenFixEnabled = event.enabled)
-                try {
-                    prefCore.setBoolean(context, "WIDESCREEN_FIX", event.enabled)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        prefCore.setBoolean(context, "WIDESCREEN_FIX", event.enabled)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             is SettingsUiEvent.ChangeFpsLimit -> {
                 uiState = uiState.copy(fpsLimit = event.fps)
-                try {
-                    prefCore.setInt(context, "FPS_LIMIT", event.fps)
-                    saveIniKey("gui", "FPSLimit", event.fps.toString())
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        prefCore.setInt(context, "FPS_LIMIT", event.fps)
+                        saveIniKey("gui", "FPSLimit", event.fps.toString())
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             is SettingsUiEvent.ChangeGraphicQuality -> {
                 uiState = uiState.copy(graphicQuality = event.quality)
-                try {
-                    prefCore.setString(context, "GRAPHIC_QUALITY", event.quality)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        prefCore.setString(context, "GRAPHIC_QUALITY", event.quality)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             is SettingsUiEvent.SaveSettings -> {
-                try {
-                    saveNickToIni(uiState.nickname)
-                    saveIniKey("gui", "FPSLimit", uiState.fpsLimit.toString())
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        saveNickToIni(uiState.nickname)
+                        saveIniKey("gui", "FPSLimit", uiState.fpsLimit.toString())
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
         }

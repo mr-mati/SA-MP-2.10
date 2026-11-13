@@ -10,8 +10,6 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
-import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.compose.setContent
@@ -73,6 +71,7 @@ import xyz.mr_mati.MegaCity.launcher.util.UpdateManager
 import xyz.mr_mati.MegaCity.launcher.util.ClientUpdateInfo
 import xyz.mr_mati.MegaCity.launcher.util.DataUpdateInfo
 import xyz.mr_mati.MegaCity.launcher.ui.component.UpdateDialog
+import xyz.mr_mati.MegaCity.launcher.util.GameDataChecker
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -91,19 +90,21 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
 
         Config.currentContext = this
-        try {
-            ConfigValidator.validateConfigFiles(this)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-        try {
-            val updateFile = File(getExternalFilesDir(null), "download/update.apk")
-            if (updateFile.exists()) {
-                updateFile.delete()
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                ConfigValidator.validateConfigFiles(this@MainActivity)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
+
+            try {
+                val updateFile = File(getExternalFilesDir(null), "download/update.apk")
+                if (updateFile.exists()) {
+                    updateFile.delete()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
 
         settingsViewModel = SettingsViewModel(applicationContext)
@@ -284,11 +285,16 @@ class MainActivity : AppCompatActivity() {
                         },
                         onPlayClicked = {
                             val isBusy = downloadState.isDownloading || downloadState.isExtracting
-                            if (isGameDataValid() && !isBusy) {
-                                startGame()
-                            } else {
-                                downloadViewModel.checkGameDataPresence()
-                                currentScreen = 2 // Navigate to Downloads screen
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                val isDataValid = isGameDataValidAsync()
+                                withContext(Dispatchers.Main) {
+                                    if (isDataValid && !isBusy) {
+                                        startGame()
+                                    } else {
+                                        downloadViewModel.checkGameDataPresence()
+                                        currentScreen = 2 // Navigate to Downloads screen
+                                    }
+                                }
                             }
                         },
                         onNavigateToSettings = { currentScreen = 1 },
@@ -326,12 +332,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun isGameDataValid(): Boolean {
+    private suspend fun isGameDataValidAsync(): Boolean = withContext(Dispatchers.IO) {
         val candidatePaths = listOfNotNull(
             getExternalFilesDir(null),
             File(filesDir, "")
         )
-        return xyz.mr_mati.MegaCity.launcher.util.GameDataChecker.isAnyGameDataValid(candidatePaths)
+        GameDataChecker.isAnyGameDataValid(candidatePaths)
     }
 
     override fun onResume() {
@@ -404,10 +410,12 @@ class MainActivity : AppCompatActivity() {
     private var syncProgressStateRef: ((ModSyncProgress) -> Unit)? = null
 
     private fun startGame() {
-        lifecycleScope.launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
-                isSyncingModsStateRef?.invoke(true)
-                syncProgressStateRef?.invoke(ModSyncProgress(statusText = "در حال بررسی بروزرسانی سرور..."))
+                withContext(Dispatchers.Main) {
+                    isSyncingModsStateRef?.invoke(true)
+                    syncProgressStateRef?.invoke(ModSyncProgress(statusText = "در حال بررسی بروزرسانی سرور..."))
+                }
 
                 ModSyncManager.syncMods(applicationContext) { progress ->
                     runOnUiThread {
@@ -417,7 +425,9 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
-                isSyncingModsStateRef?.invoke(false)
+                withContext(Dispatchers.Main) {
+                    isSyncingModsStateRef?.invoke(false)
+                }
             }
 
             try {
@@ -446,12 +456,16 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
 
-                val sampIntent = Intent(this@MainActivity, SAMP::class.java)
-                startActivity(sampIntent)
-                finish()
+                withContext(Dispatchers.Main) {
+                    val sampIntent = Intent(this@MainActivity, SAMP::class.java)
+                    startActivity(sampIntent)
+                    finish()
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
-                Toast.makeText(this@MainActivity, "خطا در اجرای بازی: ${e.message}", Toast.LENGTH_LONG).show()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@MainActivity, "خطا در اجرای بازی: ${e.message}", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }

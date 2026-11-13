@@ -132,7 +132,7 @@ CPlayerPed::CPlayerPed(int iNum, int iSkin, float fX, float fY, float fZ, float 
 
 CPlayerPed::~CPlayerPed()
 {
-    auto modelId = m_pPed->m_nModelIndex;
+    int modelId = m_pPed ? m_pPed->m_nModelIndex : 0;
 	FLog("Destroying PlayerPed(%d)", m_bytePlayerNumber);
 
 	memset(&RemotePlayerKeys[m_bytePlayerNumber], 0, sizeof(PAD_KEYS));
@@ -206,11 +206,13 @@ void CPlayerPed::RemoveFromVehicleAndPutAt(float fX, float fY, float fZ)
 // 0.3.7
 uint8_t CPlayerPed::GetActionTrigger()
 {
+    if (!m_pPed) return 0;
     return (uint8_t)m_pPed->m_nPedState;
 }
 
 void CPlayerPed::SetActionTrigger(uint8_t action)
 {
+    if (!m_pPed) return;
 	m_pPed->m_nPedState = (ePedState)action;
 }
 
@@ -297,6 +299,7 @@ void CPlayerPed::SetArmour(float fArmour)
 // 0.3.7
 CVehicleGTA* CPlayerPed::GetGtaVehicle()
 {
+    if (!m_pPed) return nullptr;
     return (CVehicleGTA*)m_pPed->pVehicle;
 }
 
@@ -490,7 +493,10 @@ void CPlayerPed::PlayAnimationFromIndex(int iIndex, float fDelta)
 // 0.3.7
 uint8_t CPlayerPed::GetCurrentWeapon()
 {
-    return GetCurrentWeaponSlot()->dwType;
+    if (!m_pPed) return 0;
+    CWeapon* pWeapon = GetCurrentWeaponSlot();
+    if (!pWeapon) return 0;
+    return pWeapon->dwType;
 }
 // 0.3.7
 void CPlayerPed::RemoveWeaponWhenEnteringVehicle()
@@ -503,6 +509,7 @@ void CPlayerPed::RemoveWeaponWhenEnteringVehicle()
 // 0.3.7
 void CPlayerPed::SetInitialState()
 {
+    if (!m_pPed) return;
 	// CPlayerPed::SetInitialState
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x004C37B4 + 1 : 0x5C0D50), m_pPed);
 }
@@ -794,11 +801,13 @@ void CPlayerPed::DestroyFollowPedTask()
 // 0.3.7
 void CPlayerPed::GetBonePosition(int iBoneID, CVector* vecOut)
 {
+    if (!m_pPed) return;
 	m_pPed->GetBonePosition(vecOut, iBoneID, 0);
 }
 // 0.3.7
 void CPlayerPed::GetTransformedBonePosition(int iBoneID, CVector* vecOut)
 {
+    if (!m_pPed) return;
 	if (!m_pPed) return;
 
 	// CPed::GetTransformedBonePosition
@@ -1080,7 +1089,7 @@ CWeapon* CPlayerPed::FindWeaponSlot(uint8_t byteWeapon)
 // 0.3.7
 int CPlayerPed::GetVehicleSeatID()
 {
-    if(!m_pPed->pVehicle)
+    if(!m_pPed || !m_pPed->pVehicle)
         return -1;
 
     if( m_pPed->pVehicle->pDriver == m_pPed) return 0;
@@ -2169,11 +2178,13 @@ void CPlayerPed::ProcessCuffAndCarry()
 
 void CPlayerPed::SetCurrentWeapon(uint8_t weaponType)
 {
+    if (!m_pPed) return;
 	((int(*)(uintptr_t, uint8_t))(g_libGTASA + 0x4A51AC + 1))((uintptr_t)m_pPed, weaponType);
 }
 
 float CPlayerPed::GetDistanceFromVehicle(CVehicle *pVehicle)
 {
+    if (!m_pPed || !pVehicle || !pVehicle->m_pVehicle) return 10000.0f;
 	RwMatrix matFromPlayer, matThis;
 	CVector vecDistance;
 
@@ -2268,6 +2279,7 @@ int GetInternalBoneIDFromSampID(int sampid);
 
 void CPlayerPed::AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot)
 {
+    if (!m_pPed) return;
     if (GetAttachedObject(iSlot))
     {
         DeattachObject(iSlot);

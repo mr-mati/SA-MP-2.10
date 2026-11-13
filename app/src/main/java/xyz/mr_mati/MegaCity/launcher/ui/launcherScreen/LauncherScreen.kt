@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Forum
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -503,14 +505,14 @@ fun MainLauncherScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 QuickMenuCard(
-                                    icon = Icons.Default.Forum,
+                                    icon = Icons.AutoMirrored.Filled.Send,
                                     title = stringResource(R.string.launcher_menu_contact),
                                     subtitle = stringResource(R.string.launcher_menu_contact_sub),
                                     onClick = {
                                         try {
                                             val intent = Intent(
                                                 Intent.ACTION_VIEW,
-                                                Uri.parse("https://discord.gg/jvKM7HR3Dc")
+                                                Uri.parse("https://t.me/MegaCity_Mobile")
                                             )
                                             context.startActivity(intent)
                                         } catch (e: Exception) {

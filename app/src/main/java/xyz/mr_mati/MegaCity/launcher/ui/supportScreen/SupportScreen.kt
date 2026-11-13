@@ -79,7 +79,7 @@ fun SupportScreen() {
                     title = "کانال تلگرام (Telegram)",
                     subtitle = "دریافت آخرین اخبار، آپدیت‌ها و کدهای هدیه",
                     onClick = {
-                        openUrl(context, "https://t.me/samp_megacity")
+                        openUrl(context, "https://t.me/MegaCity_Mobile")
                     }
                 )
 

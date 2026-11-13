@@ -376,7 +376,7 @@ void CRemotePlayer::InterpolateAndRotate()
 // 0.3.7
 void CRemotePlayer::UpdateOnFootTargetPosition()
 {
-	if(!m_pPlayerPed) return;
+	if(!m_pPlayerPed || !m_pPlayerPed->m_pPed) return;
 
 	RwMatrix matPlayer = m_pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
 
@@ -520,7 +520,7 @@ bool CRemotePlayer::Spawn(uint8_t byteTeam, int iSkin, CVector *vecPos, float fR
 	}
 
 	CPlayerPed* pPlayerPed = pGame->NewPlayer(iSkin, vecPos->x, vecPos->y, vecPos->z, fRotation, true, m_bIsNPC);
-	if (pPlayerPed)
+	if (pPlayerPed && pPlayerPed->m_pPed != nullptr)
 	{
         FLog("CRemotePlayer::Spawn 1");
 		if (dwColor) {
@@ -660,7 +660,7 @@ float DecompressAspectRatio(char v)
 // 0.3.7
 void CRemotePlayer::StoreAimFullSyncData(AIM_SYNC_DATA* paimSync)
 {
-	if (!m_pPlayerPed) return;
+	if (!m_pPlayerPed || !m_pPlayerPed->m_pPed) return;
 	m_pPlayerPed->SetCameraMode(paimSync->byteCamMode);
 
 	CAMERA_AIM Aim;
@@ -708,6 +708,7 @@ void CRemotePlayer::StoreAimFullSyncData(AIM_SYNC_DATA* paimSync)
 // 0.3.7
 void CRemotePlayer::StorePassengerFullSyncData(PASSENGER_SYNC_DATA* psSync)
 {
+	if (!m_pPlayerPed || !m_pPlayerPed->m_pPed) return;
 	memcpy(&m_psSync, psSync, sizeof(PASSENGER_SYNC_DATA));
 	m_VehicleID = psSync->VehicleID;
 
@@ -744,7 +745,7 @@ void CRemotePlayer::StorePassengerFullSyncData(PASSENGER_SYNC_DATA* psSync)
 // 0.3.7
 void CRemotePlayer::StoreBulletFullSyncData(BULLET_SYNC_DATA* btSync)
 {
-	if (!m_pPlayerPed || !m_pPlayerPed->m_pPed->IsAdded()) return;
+	if (!m_pPlayerPed || !m_pPlayerPed->m_pPed || !m_pPlayerPed->m_pPed->IsAdded()) return;
 
 	BULLET_DATA btData;
 	memset(&btData, 0, sizeof(BULLET_DATA));
@@ -1001,7 +1002,7 @@ void CRemotePlayer::PutInCurrentVehicle()
 // 0.3.7
 float CRemotePlayer::GetDistanceFromLocalPlayer()
 {
-	if (!m_pPlayerPed) return 10000.0f;
+	if (!m_pPlayerPed || !m_pPlayerPed->m_pPed) return 10000.0f;
 
 	if (GetState() == PLAYER_STATE_DRIVER && m_pCurrentVehicle && m_pPlayerPed->IsInVehicle()) {
 		return m_pCurrentVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed();
@@ -1086,8 +1087,10 @@ void CRemotePlayer::StateChange(uint8_t byteNewState, uint8_t byteOldState)
 
 				if (pVehiclePool->FindIDFromGtaPtr(pGtaVehicle) == m_VehicleID)
 				{
-					RwMatrix mat = m_pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
-					pPlayerPed->RemoveFromVehicleAndPutAt(mat.pos.x, mat.pos.y, mat.pos.z + 1.0f);
+					if (m_pPlayerPed && m_pPlayerPed->m_pPed) {
+						RwMatrix mat = m_pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
+						pPlayerPed->RemoveFromVehicleAndPutAt(mat.pos.x, mat.pos.y, mat.pos.z + 1.0f);
+					}
 					pGame->DisplayGameText("~r~Car Jacked~w~!", 1000, 5);
 				}
 			}
@@ -1104,7 +1107,7 @@ bool CRemotePlayer::IsVoiceActive()
 
 void CRemotePlayer::ProcessSurfing()
 {
-	if(!m_pPlayerPed || GetState() != PLAYER_STATE_ONFOOT || m_ofSync.wSurfID == INVALID_VEHICLE_ID)
+	if(!m_pPlayerPed || !m_pPlayerPed->m_pPed || GetState() != PLAYER_STATE_ONFOOT || m_ofSync.wSurfID == INVALID_VEHICLE_ID)
 		return;
 
 	CVehicle *pVehicleSurfing = 0;
@@ -1383,7 +1386,7 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *unocSync)
 
 void CRemotePlayer::ProcessSpecialActions(uint8_t byteSpecialAction)
 {
-	if(!m_pPlayerPed || !m_pPlayerPed->m_pPed->IsAdded()) return;
+	if(!m_pPlayerPed || !m_pPlayerPed->m_pPed || !m_pPlayerPed->m_pPed->IsAdded()) return;
 
 	if(GetState() != PLAYER_STATE_ONFOOT) 
 	{
@@ -1539,7 +1542,7 @@ void CRemotePlayer::ProcessSpecialActions(uint8_t byteSpecialAction)
 
 void CRemotePlayer::ProcessAnimation()
 {
-	if(m_pPlayerPed)
+	if(m_pPlayerPed && m_pPlayerPed->m_pPed)
   	{
 		ANIMATION_DATA animationData;
 		animationData.iValue = m_ofSync.dwAnimation;

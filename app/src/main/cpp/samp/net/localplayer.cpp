@@ -1381,32 +1381,44 @@ bool CLocalPlayer::CompareOnFootSyncKeys(uint16_t wKeys, uint16_t lrAnalog, uint
 // 0.3.7
 int CLocalPlayer::GetOptimumOnFootSendRate()
 {
-	if(!m_pPlayerPed) return 1000;
+	if (!m_pPlayerPed) return 1000;
 
-	if(pNetGame->m_bLanMode) return 15;
-	else
-	{
-		int iNumPlayersInRange = 0;
-		for(int i = 2; i < 120; i++)
-			if(bUsedPlayerSlots[i]) iNumPlayersInRange++;
+	if (pNetGame && pNetGame->m_bLanMode) return 15;
 
-		return (iNetModeNormalOnFootSendRate + iNumPlayersInRange);
+	int iNumPlayersInRange = 0;
+	for (int i = 0; i < MAX_PLAYERS; i++) {
+		if (bUsedPlayerSlots[i]) iNumPlayersInRange++;
 	}
+
+	int rate = iNetModeNormalOnFootSendRate + (iNumPlayersInRange / 3);
+	if (rate < 30) rate = 30;
+	if (rate > 60) rate = 60;
+	return rate;
 }
 // 0.3.7
 int CLocalPlayer::GetOptimumInCarSendRate()
 {
-	if(!m_pPlayerPed) return 1000;
+	if (!m_pPlayerPed) return 1000;
 
-	if(pNetGame->m_bLanMode) return 15;
-	else
-	{
-		int iNumPlayersInRange = 0;
-		for(int i = 0; i < 120; i++)
-			if(bUsedPlayerSlots[i]) iNumPlayersInRange++;
+	if (pNetGame && pNetGame->m_bLanMode) return 15;
 
-		return (iNetModeNormalInCarSendRate + iNumPlayersInRange);
+	CVehicle* pVehicle = m_pPlayerPed->GetCurrentVehicle();
+	if (pVehicle && pVehicle->m_pVehicle) {
+		CVector turnSpeed = pVehicle->m_pVehicle->GetTurnSpeed();
+		if (pVehicle->IsOccupied() || turnSpeed.Magnitude() > 0.01f) {
+			return 30; // Send at 30ms for maximum smoothness when carrying a passenger or turning
+		}
 	}
+
+	int iNumPlayersInRange = 0;
+	for (int i = 0; i < MAX_PLAYERS; i++) {
+		if (bUsedPlayerSlots[i]) iNumPlayersInRange++;
+	}
+
+	int rate = iNetModeNormalInCarSendRate + (iNumPlayersInRange / 2);
+	if (rate < 30) rate = 30;
+	if (rate > 50) rate = 50;
+	return rate;
 }
 
 void CLocalPlayer::UpdateVehicleDamage(VEHICLEID vehicleID)

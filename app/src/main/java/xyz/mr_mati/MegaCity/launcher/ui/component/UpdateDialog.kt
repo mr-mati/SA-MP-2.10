@@ -1,5 +1,6 @@
 package xyz.mr_mati.MegaCity.launcher.ui.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,8 +28,10 @@ fun UpdateDialog(
     isForced: Boolean,
     primaryButtonText: String,
     secondaryButtonText: String?,
+    supportButtonText: String? = "پشتیبانی کلاینت",
     onPrimaryClick: () -> Unit,
     onSecondaryClick: () -> Unit,
+    onSupportClick: (() -> Unit)? = null,
     onDismissRequest: () -> Unit
 ) {
     Dialog(
@@ -44,7 +47,7 @@ fun UpdateDialog(
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MegaDarkSurface),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -58,45 +61,63 @@ fun UpdateDialog(
                 ) {
                     Text(
                         text = title,
-                        fontSize = 20.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
 
+                    // CONDITIONAL RELEASE NOTES DISPLAY RULE:
+                    // Render release_notes ONLY IF NOT null, NOT empty, and NOT blank.
+                    // If empty/null, collapse and hide entirely.
                     if (!releaseNotes.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = releaseNotes,
-                            fontSize = 14.sp,
-                            color = Color.LightGray,
+                            fontSize = 13.sp,
+                            color = Color(0xFFCBD5E1),
                             textAlign = TextAlign.Start,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFF1E1E1E), RoundedCornerShape(8.dp))
+                                .background(Color(0xFF1E293B), RoundedCornerShape(10.dp))
                                 .padding(12.dp)
                         )
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
+                    // Primary Download Button
                     Button(
                         onClick = onPrimaryClick,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text(text = primaryButtonText, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(text = primaryButtonText, color = Color.Black, fontWeight = FontWeight.Bold)
                     }
 
-                    if (!isForced && secondaryButtonText != null) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                    // Client Support Button (Shown when onSupportClick is supplied)
+                    if (onSupportClick != null && !supportButtonText.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        OutlinedButton(
+                            onClick = onSupportClick,
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, Color(0xFF38BDF8)),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(text = supportButtonText, color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    // Optional Secondary Button (Shown ONLY when not forced)
+                    if (!isForced && !secondaryButtonText.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(10.dp))
                         TextButton(
                             onClick = onSecondaryClick,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(text = secondaryButtonText, color = Color.Gray, fontWeight = FontWeight.Bold)
+                            Text(text = secondaryButtonText, color = Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
                         }
                     }
                 }

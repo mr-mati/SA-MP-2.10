@@ -10,7 +10,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import org.ini4j.Wini
 import java.io.File
-
 import xyz.mr_mati.MegaCity.launcher.config.Config
 
 data class ClientUpdateInfo(
@@ -35,6 +34,7 @@ object UpdateManager {
             val url = URL("http://185.204.170.199:8080/api/check-update")
             val connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "GET"
+            connection.setRequestProperty("Accept", "application/json")
             connection.connectTimeout = 5000
             connection.readTimeout = 5000
             connection.connect()
@@ -55,11 +55,11 @@ object UpdateManager {
                 if (json.has("client")) {
                     val clientJson = json.getJSONObject("client")
                     clientInfo = ClientUpdateInfo(
-                        latestVersion = clientJson.optString("latest_version", "").takeIf { it.isNotEmpty() },
+                        latestVersion = clientJson.optString("latest_version", "").trim(),
                         versionCode = clientJson.optInt("version_code", -1),
-                        downloadUrl = clientJson.optString("download_url", "").takeIf { it.isNotEmpty() },
+                        downloadUrl = clientJson.optString("download_url", "").trim(),
                         isForced = clientJson.optBoolean("is_forced", false),
-                        releaseNotes = clientJson.optString("release_notes", "").takeIf { it.isNotEmpty() }
+                        releaseNotes = clientJson.optString("release_notes", "").trim()
                     )
                 }
 
@@ -67,10 +67,10 @@ object UpdateManager {
                 if (json.has("data")) {
                     val dataJson = json.getJSONObject("data")
                     dataInfo = DataUpdateInfo(
-                        latestVersion = dataJson.optString("latest_version", "").takeIf { it.isNotEmpty() },
-                        downloadUrl = dataJson.optString("download_url", "").takeIf { it.isNotEmpty() },
+                        latestVersion = dataJson.optString("latest_version", "").trim(),
+                        downloadUrl = dataJson.optString("download_url", "").trim(),
                         isForced = dataJson.optBoolean("is_forced", false),
-                        releaseNotes = dataJson.optString("release_notes", "").takeIf { it.isNotEmpty() }
+                        releaseNotes = dataJson.optString("release_notes", "").trim()
                     )
                 }
 
@@ -83,14 +83,9 @@ object UpdateManager {
     }
 
     fun isClientUpdateRequired(context: Context, clientInfo: ClientUpdateInfo?): Boolean {
-        if (clientInfo == null) return false
-        val pInfo = try {
-            context.packageManager.getPackageInfo(context.packageName, 0)
-        } catch (e: Exception) {
-            null
-        }
-        val installedCode = pInfo?.versionCode ?: Config.CLIENT_VERSION_CODE
-        return clientInfo.versionCode > installedCode && clientInfo.versionCode > Config.CLIENT_VERSION_CODE
+        if (clientInfo == null || clientInfo.versionCode <= 0) return false
+        val installedCode = getAppVersionCode(context)
+        return clientInfo.versionCode > installedCode
     }
 
     fun isDataUpdateRequired(context: Context, dataInfo: DataUpdateInfo?): Boolean {
@@ -98,20 +93,26 @@ object UpdateManager {
         val serverVer = dataInfo.latestVersion.trim()
         val localVer = getLocalDataVersion(context).trim()
 
-        if (serverVer == localVer) return false
-        if (serverVer == Config.DEFAULT_DATA_VERSION.trim() && localVer == Config.DEFAULT_DATA_VERSION.trim()) return false
+        return serverVer != localVer
+    }
 
-        return true
+    fun getAppVersionCode(context: Context): Int {
+        return try {
+            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                pInfo.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                pInfo.versionCode
+            }
+        } catch (e: Exception) {
+            Config.CLIENT_VERSION_CODE
+        }
     }
 
     fun getLocalDataVersion(context: Context): String {
         try {
-            val prefCore = SharedPreferenceCore()
-            val prefVersion = prefCore.getString(context, "DATA_VERSION")
-            if (!prefVersion.isNullOrBlank()) {
-                return prefVersion.trim()
-            }
-
+            // 1. Check settings.ini file version first as ground truth
             val targetFiles = listOfNotNull(
                 context.getExternalFilesDir(null)?.let { File(it, "SAMP/settings.ini") },
                 File(context.filesDir, "SAMP/settings.ini")
@@ -125,6 +126,13 @@ object UpdateManager {
                     val vClient = wini.get("client", "version")
                     if (!vClient.isNullOrBlank()) return vClient.trim()
                 }
+            }
+
+            // 2. Check SharedPreferences fallback
+            val prefCore = SharedPreferenceCore()
+            val prefVersion = prefCore.getString(context, "DATA_VERSION")
+            if (!prefVersion.isNullOrBlank()) {
+                return prefVersion.trim()
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -157,3 +165,4 @@ object UpdateManager {
         }
     }
 }
+

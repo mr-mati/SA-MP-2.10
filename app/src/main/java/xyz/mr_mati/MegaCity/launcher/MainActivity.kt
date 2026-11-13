@@ -209,12 +209,15 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
 
-                // Periodically check active internet connection and Google server reachability
+                // Periodically check active internet connection and check launcher/data updates
                 LaunchedEffect(Unit) {
                     val (client, data) = UpdateManager.checkForUpdates()
+                    // Phase A: Evaluate Client Launcher Update FIRST
                     if (UpdateManager.isClientUpdateRequired(applicationContext, client)) {
                         clientUpdateInfo = client
-                    } else if (UpdateManager.isDataUpdateRequired(applicationContext, data)) {
+                    }
+                    // Phase A: Evaluate Game Data Update SECOND (if Client update is not required)
+                    else if (UpdateManager.isDataUpdateRequired(applicationContext, data)) {
                         dataUpdateInfo = data
                     }
 
@@ -230,17 +233,20 @@ class MainActivity : AppCompatActivity() {
                         releaseNotes = info.releaseNotes,
                         isForced = info.isForced,
                         primaryButtonText = "دانلود بروزرسانی",
-                        secondaryButtonText = "بعداً / شروع بازی",
+                        secondaryButtonText = if (info.isForced) null else "بعداً / شروع بازی",
+                        supportButtonText = "پشتیبانی کلاینت",
                         onPrimaryClick = {
-                            if (!info.downloadUrl.isNullOrEmpty()) {
+                            if (!info.downloadUrl.isNullOrBlank()) {
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl))
                                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                 applicationContext.startActivity(intent)
+                            } else {
+                                Toast.makeText(applicationContext, "لینک دانلود هنوز در سرور قرار داده نشده است.", Toast.LENGTH_LONG).show()
                             }
                         },
                         onSecondaryClick = {
                             clientUpdateInfo = null
-                            // After skipping client update, check data update
+                            // Phase A Rule 4: Proceed to check Game Data Update (Phase C) after optional client update skipped
                             lifecycleScope.launch(Dispatchers.IO) {
                                 val (_, data) = UpdateManager.checkForUpdates()
                                 if (UpdateManager.isDataUpdateRequired(applicationContext, data)) {
@@ -250,29 +256,44 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                         },
+                        onSupportClick = {
+                            openTelegramSupport("mr_mati")
+                        },
                         onDismissRequest = {
-                            clientUpdateInfo = null
+                            if (!info.isForced) {
+                                clientUpdateInfo = null
+                            }
                         }
                     )
                 }
 
                 dataUpdateInfo?.let { info ->
                     UpdateDialog(
-                        title = if (info.isForced) "بروزرسانی اجباری دیتا" else "بروزرسانی دیتای بازی موجود است",
+                        title = if (info.isForced) "بروزرسانی اجباری دیتای بازی" else "بروزرسانی دیتای بازی موجود است",
                         releaseNotes = info.releaseNotes,
                         isForced = info.isForced,
                         primaryButtonText = "دانلود دیتای بازی",
-                        secondaryButtonText = "رد کردن و شروع بازی",
+                        secondaryButtonText = if (info.isForced) null else "رد کردن و شروع بازی",
+                        supportButtonText = "پشتیبانی کلاینت",
                         onPrimaryClick = {
-                            dataUpdateInfo = null
-                            currentScreen = 2 // Navigate to Downloads screen
-                            downloadViewModel.startDownloadGameData(info.downloadUrl, info.latestVersion)
+                            if (!info.downloadUrl.isNullOrBlank()) {
+                                dataUpdateInfo = null
+                                currentScreen = 2 // Navigate to Downloads screen
+                                downloadViewModel.startDownloadGameData(info.downloadUrl, info.latestVersion)
+                            } else {
+                                Toast.makeText(applicationContext, "لینک دانلود دیتای بازی در سرور قرار داده نشده است.", Toast.LENGTH_LONG).show()
+                            }
                         },
                         onSecondaryClick = {
                             dataUpdateInfo = null
                         },
+                        onSupportClick = {
+                            openTelegramSupport("mr_mati")
+                        },
                         onDismissRequest = {
-                            dataUpdateInfo = null
+                            if (!info.isForced) {
+                                dataUpdateInfo = null
+                            }
                         }
                     )
                 }
@@ -284,6 +305,15 @@ class MainActivity : AppCompatActivity() {
                             settingsViewModel.onEvent(SettingsUiEvent.ChangeNickname(newNick))
                         },
                         onPlayClicked = {
+                            if (clientUpdateInfo?.isForced == true) {
+                                Toast.makeText(applicationContext, "برای ورود به بازی، ابتدا باید برنامه را بروزرسانی کنید.", Toast.LENGTH_LONG).show()
+                                return@MainLauncherScreen
+                            }
+                            if (dataUpdateInfo?.isForced == true) {
+                                Toast.makeText(applicationContext, "برای ورود به بازی، ابتدا باید دیتای بازی را دانلود کنید.", Toast.LENGTH_LONG).show()
+                                return@MainLauncherScreen
+                            }
+
                             val isBusy = downloadState.isDownloading || downloadState.isExtracting
                             lifecycleScope.launch(Dispatchers.IO) {
                                 val isDataValid = isGameDataValidAsync()
@@ -408,6 +438,16 @@ class MainActivity : AppCompatActivity() {
 
     private var isSyncingModsStateRef: ((Boolean) -> Unit)? = null
     private var syncProgressStateRef: ((ModSyncProgress) -> Unit)? = null
+
+    private fun openTelegramSupport(username: String = "mr_mati") {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$username"))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(applicationContext, "پشتیبانی: t.me/$username", Toast.LENGTH_LONG).show()
+        }
+    }
 
     private fun startGame() {
         lifecycleScope.launch(Dispatchers.IO) {

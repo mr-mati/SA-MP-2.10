@@ -575,26 +575,78 @@ void CPlayerPed::GiveWeapon(int iWeaponId, int iAmmo)
         m_pPed->GiveWeapon(iWeaponId, iAmmo);
 }
 
+#include <dlfcn.h>
+
+static void CallPedSetCurrentWeaponSlot(CPedGTA* pPed, int slot)
+{
+    if (!pPed) return;
+    typedef void (*SetCurrentWeaponSlotFn)(CPedGTA*, int);
+    static SetCurrentWeaponSlotFn fn = nullptr;
+    static bool resolved = false;
+
+    if (!resolved) {
+        resolved = true;
+        void* handle = dlopen("libGTASA.so", RTLD_LAZY);
+        if (handle) {
+            fn = (SetCurrentWeaponSlotFn)dlsym(handle, "_ZN4CPed20SetCurrentWeaponSlotEi");
+            if (!fn) fn = (SetCurrentWeaponSlotFn)dlsym(handle, "_ZN4CPed16SetCurrentWeaponEi");
+            dlclose(handle);
+        }
+    }
+
+    if (fn) {
+        fn(pPed, slot);
+    } else {
+        CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x004A51AC + 1 : 0x59B7FC), pPed, slot);
+    }
+}
+
+static void CallPedSetArmedWeapon(CPedGTA* pPed, int weapon)
+{
+    if (!pPed) return;
+    typedef void (*SetArmedWeaponFn)(CPedGTA*, int);
+    static SetArmedWeaponFn fn = nullptr;
+    static bool resolved = false;
+
+    if (!resolved) {
+        resolved = true;
+        void* handle = dlopen("libGTASA.so", RTLD_LAZY);
+        if (handle) {
+            fn = (SetArmedWeaponFn)dlsym(handle, "_ZN4CPed15SetArmedWeaponEi");
+            if (!fn) fn = (SetArmedWeaponFn)dlsym(handle, "_ZN4CPed15SetArmedWeaponEib");
+            dlclose(handle);
+        }
+    }
+
+    if (fn) {
+        fn(pPed, weapon);
+    } else {
+        CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x004A521C + 1 : 0x59B86C), pPed, weapon);
+    }
+}
+
 void CPlayerPed::SetArmedWeapon(uint8_t weapon, bool unk)
 {
-	if (!m_pPed) return;
-	CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x004A521C + 1 : 0x59B86C), m_pPed, (int)weapon);
+	if (!m_pPed || !IsValidGamePed(m_pPed)) return;
+	CallPedSetArmedWeapon(m_pPed, (int)weapon);
 }
 
 void CPlayerPed::SetCurrentWeaponSlot(uint8_t slot)
 {
-	if (!m_pPed) return;
-	CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x004A51AC + 1 : 0x59B7FC), m_pPed, (int)slot);
+	if (!m_pPed || !IsValidGamePed(m_pPed)) return;
+	CallPedSetCurrentWeaponSlot(m_pPed, (int)slot);
 }
 
 void CPlayerPed::CycleNextWeapon()
 {
-	if (!m_pPed) return;
+	if (!m_pPed || !IsValidGamePed(m_pPed) || IsDead()) return;
 	uint8_t currentSlot = m_pPed->m_nActiveWeaponSlot;
+	if (currentSlot >= 13) currentSlot = 0;
+
 	for (int i = 1; i <= 13; i++) {
 		uint8_t nextSlot = (currentSlot + i) % 13;
 		CWeapon* pWep = &m_pPed->m_aWeapons[nextSlot];
-		if (pWep->dwType != WEAPON_UNARMED && (pWep->dwAmmo > 0 || nextSlot == 0)) {
+		if (pWep && pWep->dwType != WEAPON_UNARMED && (pWep->dwAmmo > 0 || nextSlot == 0)) {
 			SetCurrentWeaponSlot(nextSlot);
 			break;
 		}
@@ -2178,8 +2230,8 @@ void CPlayerPed::ProcessCuffAndCarry()
 
 void CPlayerPed::SetCurrentWeapon(uint8_t weaponType)
 {
-    if (!m_pPed) return;
-	((int(*)(uintptr_t, uint8_t))(g_libGTASA + 0x4A51AC + 1))((uintptr_t)m_pPed, weaponType);
+    if (!m_pPed || !IsValidGamePed(m_pPed)) return;
+	CallPedSetCurrentWeaponSlot(m_pPed, (int)weaponType);
 }
 
 float CPlayerPed::GetDistanceFromVehicle(CVehicle *pVehicle)
@@ -2383,41 +2435,47 @@ void CPlayerPed::ProcessAttach()
             if(!needRender)
                 continue;
 
-            RwMatrix outMat;
-            memcpy(&outMat, &hierarchy->pMatrixArray[iID], sizeof(RwMatrix));
+            RwMatrix boneMat;
+            memcpy(&boneMat, &hierarchy->pMatrixArray[iID], sizeof(RwMatrix));
 
-            CVector vecOut;
-            ProjectMatrix(&vecOut, (CMatrix*)&outMat, &attach.vecOffset);
+            CVector worldPos;
+            worldPos.x = boneMat.pos.x + boneMat.right.x * attach.vecOffset.x + boneMat.up.x * attach.vecOffset.y + boneMat.at.x * attach.vecOffset.z;
+            worldPos.y = boneMat.pos.y + boneMat.right.y * attach.vecOffset.x + boneMat.up.y * attach.vecOffset.y + boneMat.at.y * attach.vecOffset.z;
+            worldPos.z = boneMat.pos.z + boneMat.right.z * attach.vecOffset.x + boneMat.up.z * attach.vecOffset.y + boneMat.at.z * attach.vecOffset.z;
 
-            outMat.pos = vecOut;
+            // Zero out translation before applying local rotation and scale
+            boneMat.pos = {0.0f, 0.0f, 0.0f};
 
             CVector axis { 1.0f, 0.0f, 0.0f };
             if (attach.vecRotation.x != 0.0f)
             {
-                RwMatrixRotate(&outMat, &axis, attach.vecRotation.x);
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.x);
             }
             axis.Set( 0.0f, 1.0f, 0.0f );
             if (attach.vecRotation.y != 0.0f)
             {
-                RwMatrixRotate(&outMat, &axis, attach.vecRotation.y);
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.y);
             }
             axis.Set( 0.0f, 0.0f, 1.0f );
             if (attach.vecRotation.z != 0.0f)
             {
-                RwMatrixRotate(&outMat, &axis, attach.vecRotation.z);
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.z);
             }
 
-            RwMatrixScale(&outMat, &attach.vecScale);
+            RwMatrixScale(&boneMat, &attach.vecScale);
+
+            // Restore world position
+            boneMat.pos = worldPos;
 
             constexpr float boundaryLimit = 10000.0f;
-            if (std::abs(outMat.pos.x) >= boundaryLimit ||
-                std::abs(outMat.pos.y) >= boundaryLimit ||
-                std::abs(outMat.pos.z) >= boundaryLimit)
+            if (std::abs(boneMat.pos.x) >= boundaryLimit ||
+                std::abs(boneMat.pos.y) >= boundaryLimit ||
+                std::abs(boneMat.pos.z) >= boundaryLimit)
             {
                 continue;
             }
 
-            pObject->m_pEntity->SetMatrix((CMatrix&)outMat); // copy to CMatrix
+            pObject->m_pEntity->SetMatrix((CMatrix&)boneMat); // copy to CMatrix
 
             pObject->m_pEntity->UpdateRW();
             pObject->m_pEntity->UpdateRwFrame();

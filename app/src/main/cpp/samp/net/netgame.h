@@ -108,16 +108,16 @@ public:
 	} *m_pNetSet;
 
 	RakClientInterface* GetRakClient() { return m_pRakClient; }
-	CPlayerPool* GetPlayerPool() { return m_pPools->pPlayerPool; }
-	CVehiclePool* GetVehiclePool() { return m_pPools->pVehiclePool; }
-	CGangZonePool* GetGangZonePool() { return m_pPools->pGangZonePool; }
-	CPickupPool* GetPickupPool() { return m_pPools->pPickupPool; }
-	CObjectPool* GetObjectPool() { return m_pPools->pObjectPool; }
-	C3DTextLabelPool* GetTextLabelPool() { return m_pPools->pTextLabelPool; }
-	CTextDrawPool* GetTextDrawPool() { return m_pPools->pTextDrawPool; }
-	CActorPool* GetActorPool() { return m_pPools->pActorPool; }
-	CMenuPool* GetMenuPool() { return m_pPools->pMenuPool; }
-	CPlayerBubblePool* GetPlayerBubblePool() { return m_pPools->pPlayerBubblePool; }
+	CPlayerPool* GetPlayerPool() { return m_pPools ? m_pPools->pPlayerPool : nullptr; }
+	CVehiclePool* GetVehiclePool() { return m_pPools ? m_pPools->pVehiclePool : nullptr; }
+	CGangZonePool* GetGangZonePool() { return m_pPools ? m_pPools->pGangZonePool : nullptr; }
+	CPickupPool* GetPickupPool() { return m_pPools ? m_pPools->pPickupPool : nullptr; }
+	CObjectPool* GetObjectPool() { return m_pPools ? m_pPools->pObjectPool : nullptr; }
+	C3DTextLabelPool* GetTextLabelPool() { return m_pPools ? m_pPools->pTextLabelPool : nullptr; }
+	CTextDrawPool* GetTextDrawPool() { return m_pPools ? m_pPools->pTextDrawPool : nullptr; }
+	CActorPool* GetActorPool() { return m_pPools ? m_pPools->pActorPool : nullptr; }
+	CMenuPool* GetMenuPool() { return m_pPools ? m_pPools->pMenuPool : nullptr; }
+	CPlayerBubblePool* GetPlayerBubblePool() { return m_pPools ? m_pPools->pPlayerBubblePool : nullptr; }
 
 	void SendDialogResponse(uint16_t wDialogID, uint8_t byteButtonID, uint16_t wListBoxItem, const char* szInput);
 	void SendChatMessage(const char* szMsg);

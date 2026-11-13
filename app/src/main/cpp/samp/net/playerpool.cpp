@@ -47,23 +47,27 @@ bool CPlayerPool::New(PLAYERID playerId, const char* szPlayerName, bool bIsNPC)
 {
 	if (playerId >= MAX_PLAYERS) return false;
 
-	if (m_pPlayers[playerId]) {
-		delete m_pPlayers[playerId];
+	if (m_pPlayers[playerId] != nullptr) {
+		CRemotePlayer* pOldPlayer = m_pPlayers[playerId];
 		m_pPlayers[playerId] = nullptr;
+		delete pOldPlayer;
 	}
 
-	m_pPlayers[playerId] = new CRemotePlayer();
-
-	if (m_pPlayers[playerId])
+	CRemotePlayer* pNewPlayer = new (std::nothrow) CRemotePlayer();
+	if (pNewPlayer)
 	{
+		m_pPlayers[playerId] = pNewPlayer;
 		memset(m_szPlayerNames[playerId], 0, sizeof(m_szPlayerNames[playerId]));
-		strncpy(m_szPlayerNames[playerId], szPlayerName, MAX_PLAYER_NAME);
-		m_szPlayerNames[playerId][MAX_PLAYER_NAME] = '\0';
-		m_pPlayers[playerId]->SetID(playerId);
+		if (szPlayerName && szPlayerName[0] != '\0') {
+			strncpy(m_szPlayerNames[playerId], szPlayerName, MAX_PLAYER_NAME);
+			m_szPlayerNames[playerId][MAX_PLAYER_NAME] = '\0';
+		}
+		pNewPlayer->SetID(playerId);
 		if (bIsNPC)
-			m_pPlayers[playerId]->SetNPC();
+			pNewPlayer->SetNPC();
 		m_bPlayerSlotState[playerId] = true;
 
+		FindLastPlayerID();
 		return true;
 	}
 
@@ -72,7 +76,7 @@ bool CPlayerPool::New(PLAYERID playerId, const char* szPlayerName, bool bIsNPC)
 // 0.3.7
 bool CPlayerPool::Delete(PLAYERID playerId, uint8_t byteReason)
 {
-	if (playerId >= MAX_PLAYERS || !m_bPlayerSlotState[playerId] || !m_pPlayers[playerId]) {
+	if (playerId >= MAX_PLAYERS) {
 		return false;
 	}
 
@@ -81,10 +85,11 @@ bool CPlayerPool::Delete(PLAYERID playerId, uint8_t byteReason)
 	}
 	m_bPlayerSlotState[playerId] = false;
 
-	if (m_pPlayers[playerId]) {
-		delete m_pPlayers[playerId];
+	if (m_pPlayers[playerId] != nullptr) {
+		CRemotePlayer* pPlayer = m_pPlayers[playerId];
+		m_pPlayers[playerId] = nullptr;
+		delete pPlayer;
 	}
-	m_pPlayers[playerId] = nullptr;
 	this->FindLastPlayerID();
 
 	return true;

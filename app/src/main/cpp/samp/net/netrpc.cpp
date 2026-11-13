@@ -516,52 +516,62 @@ void ServerJoin(RPCParameters *rpcParams)
 {
 	Log::traceLastFunc("[RPC-IN] Server join");
 
+	if (!rpcParams || !rpcParams->input) return;
+
 	unsigned char * Data = reinterpret_cast<unsigned char *>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
+	if (iBitLength <= 0) return;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
 	if (!pPlayerPool) return;
 
-	PLAYERID PlayerID = INVALID_PLAYER_ID;
-	int32_t iScore = 0;
-	uint8_t byteIsNPC = 0;
+	PLAYERID playerId = 0;
+	uint32_t dColor = 0;
+	uint8_t bIsNPC = 0;
 	uint8_t byteNameLen = 0;
-	char szPlayerName[256];
-	memset(szPlayerName, 0, sizeof(szPlayerName));
+	char szPlayerName[MAX_PLAYER_NAME + 1] = {0};
 
-	bsData.Read(PlayerID);
-	bsData.Read(iScore);
-	bsData.Read(byteIsNPC);
+	bsData.Read(playerId);
+	bsData.Read(dColor);
+	bsData.Read(bIsNPC);
 	bsData.Read(byteNameLen);
 
-	if (byteNameLen > MAX_PLAYER_NAME) {
-		byteNameLen = MAX_PLAYER_NAME;
-	}
+	if (byteNameLen == 0 || byteNameLen > MAX_PLAYER_NAME) return;
 
 	bsData.Read(szPlayerName, byteNameLen);
 	szPlayerName[byteNameLen] = '\0';
 
-	Log::addParameter("PlayerID", PlayerID);
-	Log::addParameter("iScore", iScore);
-	Log::addParameter("byteIsNPC", byteIsNPC);
+	Log::addParameter("playerId", playerId);
+	Log::addParameter("dColor", dColor);
+	Log::addParameter("bIsNPC", bIsNPC);
 	Log::addParameter("szPlayerName", szPlayerName);
 
-	if (PlayerID == pPlayerPool->GetLocalPlayerID()) {
-		pPlayerPool->UpdatePlayerScore(PlayerID, iScore);
+	if (playerId >= MAX_PLAYERS) return;
+
+	if (playerId == pPlayerPool->GetLocalPlayerID()) {
+		pPlayerPool->SetLocalPlayerName(szPlayerName);
+		pPlayerPool->SetPlayerName(playerId, szPlayerName);
 		return;
 	}
 
-	pPlayerPool->New(PlayerID, szPlayerName, byteIsNPC);
-	pPlayerPool->UpdatePlayerScore(PlayerID, iScore);
+	pPlayerPool->New(playerId, szPlayerName, (bool)bIsNPC);
+
+	CRemotePlayer* pPlayer = pPlayerPool->GetAt(playerId);
+	if (pPlayer) {
+		pPlayer->SetPlayerColor(dColor);
+	}
 }
 // 0.3.7
 void ServerQuit(RPCParameters *rpcParams)
 {
 	Log::traceLastFunc("[RPC-IN] Server quit");
 
+	if (!rpcParams || !rpcParams->input) return;
+
 	unsigned char * Data = reinterpret_cast<unsigned char *>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
+	if (iBitLength <= 0) return;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	PLAYERID playerId = INVALID_PLAYER_ID;
@@ -572,6 +582,8 @@ void ServerQuit(RPCParameters *rpcParams)
 	Log::addParameter("playerId", playerId);
 	Log::addParameter("byteReason", byteReason);
 
+	if (playerId >= MAX_PLAYERS) return;
+
 	if (pNetGame && pNetGame->GetPlayerPool()) {
 		pNetGame->GetPlayerPool()->Delete(playerId, byteReason);
 	}
@@ -581,8 +593,11 @@ void WorldPlayerAdd(RPCParameters *rpcParams)
 {
 	FLog("[RPC-IN] World player add");
 
+	if (!rpcParams || !rpcParams->input) return;
+
 	unsigned char * Data = reinterpret_cast<unsigned char *>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
+	if (iBitLength <= 0) return;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
@@ -632,12 +647,12 @@ void WorldPlayerAdd(RPCParameters *rpcParams)
 		{
 			FLog("WorldPlayerAdd spawned %d", playerId);
 			pPlayerPed = pRemotePlayer->GetPlayerPed();
-			if (pPlayerPool->IsPlayerNPC(playerId) && pPlayerPed) {
+			if (pPlayerPed && pPlayerPool->IsPlayerNPC(playerId)) {
 				pPlayerPed->SetImmunities(0, 1, 1, 0, 0);
 			}
 		}
 		else {
-			if (pUI) pUI->chat()->addDebugMessage("Warning: Couldn't spawn player(%u)", playerId);
+			if (pUI && pUI->chat()) pUI->chat()->addDebugMessage("Warning: Couldn't spawn player(%u)", playerId);
 		}
 	}
 }
@@ -646,8 +661,11 @@ void WorldPlayerRemove(RPCParameters *rpcParams)
 {
 	Log::traceLastFunc("[RPC-IN] World player remove");
 
+	if (!rpcParams || !rpcParams->input) return;
+
 	unsigned char * Data = reinterpret_cast<unsigned char *>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
+	if (iBitLength <= 0) return;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
@@ -655,6 +673,8 @@ void WorldPlayerRemove(RPCParameters *rpcParams)
 
 	bsData.Read(playerId);
 	Log::addParameter("playerId", playerId);
+
+	if (playerId >= MAX_PLAYERS) return;
 
 	if (pPlayerPool) {
 		CRemotePlayer *pRemotePlayer = pPlayerPool->GetAt(playerId);
@@ -900,19 +920,28 @@ void UpdateScoresPingsIPs(RPCParameters *rpcParams)
 {
 	Log::traceLastFunc("[RPC-IN] Update scores and pings");
 
+	if (!rpcParams || !rpcParams->input) return;
+
 	unsigned char * Data = reinterpret_cast<unsigned char *>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
+	if (iBitLength <= 0) return;
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+	if (!pPlayerPool) return;
+
 	PLAYERID playerId;
 	int iPlayerScore;
 	int iPlayerPing;
 
 	for (int i = 0; i < (iBitLength / 8) / 10; i++) {
+		if (bsData.GetNumberOfUnreadBits() < 80) break;
+
 		bsData.Read(playerId);
 		bsData.Read(iPlayerScore);
 		bsData.Read(iPlayerPing);
+
+		if (playerId >= MAX_PLAYERS) continue;
 
 		FLog("RPC_PINGIP: (%d): score: %d, ping: %d", playerId, iPlayerScore, iPlayerPing);
 

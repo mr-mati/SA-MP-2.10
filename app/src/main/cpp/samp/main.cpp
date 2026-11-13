@@ -505,7 +505,7 @@ extern "C" {
 	{
 		if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
 			CPlayerPed* pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
-			if (pLocalPed) {
+			if (pLocalPed && pLocalPed->m_pPed) {
 				pLocalPed->CycleNextWeapon();
 			}
 		}

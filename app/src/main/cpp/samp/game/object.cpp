@@ -548,37 +548,85 @@ void CObject::SetAttachedVehicle(uint16_t VehicleID, CVector* vecPos, CVector* v
 // 0.3.7
 void CObject::AttachToVehicle(CVehicle* pVehicle)
 {
-    if (GamePool_Object_GetAt(m_dwGTAId)) {
-        if (!ScriptCommand(&is_object_attached, m_dwGTAId)) {
-            ScriptCommand(&attach_object_to_car,
-                          m_dwGTAId,
-                          pVehicle->m_dwGTAId,
-                          m_vecAttachedPos.x,
-                          m_vecAttachedPos.y,
-                          m_vecAttachedPos.z,
-                          m_vecAttachedRot.x,
-                          m_vecAttachedRot.y,
-                          m_vecAttachedRot.z);
-        }
+    if (!pVehicle || !pVehicle->m_pVehicle || !m_pEntity || !GamePool_Object_GetAt(m_dwGTAId)) return;
+
+    m_pEntity->Remove();
+
+    RwMatrix vehMat = pVehicle->m_pVehicle->GetMatrix().ToRwMatrix();
+
+    CVector worldPos;
+    worldPos.x = vehMat.pos.x + vehMat.right.x * m_vecAttachedPos.x + vehMat.up.x * m_vecAttachedPos.y + vehMat.at.x * m_vecAttachedPos.z;
+    worldPos.y = vehMat.pos.y + vehMat.right.y * m_vecAttachedPos.x + vehMat.up.y * m_vecAttachedPos.y + vehMat.at.y * m_vecAttachedPos.z;
+    worldPos.z = vehMat.pos.z + vehMat.right.z * m_vecAttachedPos.x + vehMat.up.z * m_vecAttachedPos.y + vehMat.at.z * m_vecAttachedPos.z;
+
+    RwMatrix objMat = vehMat;
+    objMat.pos = {0.0f, 0.0f, 0.0f};
+
+    CVector axis { 1.0f, 0.0f, 0.0f };
+    if (m_vecAttachedRot.x != 0.0f)
+    {
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.x);
     }
+    axis.Set(0.0f, 1.0f, 0.0f);
+    if (m_vecAttachedRot.y != 0.0f)
+    {
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.y);
+    }
+    axis.Set(0.0f, 0.0f, 1.0f);
+    if (m_vecAttachedRot.z != 0.0f)
+    {
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.z);
+    }
+
+    objMat.pos = worldPos;
+
+    m_pEntity->SetMatrix((CMatrix&)objMat);
+    m_pEntity->UpdateRW();
+    m_pEntity->UpdateRwFrame();
+
+    m_pEntity->Add();
 }
-// 0.3.7
+
 void CObject::AttachToObject(CObject* pObject)
 {
-    if (GamePool_Object_GetAt(m_dwGTAId)) {
-        if (!ScriptCommand(&is_object_attached, m_dwGTAId)) {
-            ScriptCommand(&attach_object_to_object,
-                          m_dwGTAId,
-                          pObject->m_dwGTAId,
-                          m_vecAttachedPos.x,
-                          m_vecAttachedPos.y,
-                          m_vecAttachedPos.z,
-                          m_vecAttachedRot.x,
-                          m_vecAttachedRot.y,
-                          m_vecAttachedRot.z);
-        }
+    if (!pObject || !pObject->m_pEntity || !m_pEntity || !GamePool_Object_GetAt(m_dwGTAId)) return;
+
+    m_pEntity->Remove();
+
+    RwMatrix parentMat = pObject->m_pEntity->GetMatrix().ToRwMatrix();
+
+    CVector worldPos;
+    worldPos.x = parentMat.pos.x + parentMat.right.x * m_vecAttachedPos.x + parentMat.up.x * m_vecAttachedPos.y + parentMat.at.x * m_vecAttachedPos.z;
+    worldPos.y = parentMat.pos.y + parentMat.right.y * m_vecAttachedPos.x + parentMat.up.y * m_vecAttachedPos.y + parentMat.at.y * m_vecAttachedPos.z;
+    worldPos.z = parentMat.pos.z + parentMat.right.z * m_vecAttachedPos.x + parentMat.up.z * m_vecAttachedPos.y + parentMat.at.z * m_vecAttachedPos.z;
+
+    RwMatrix objMat = parentMat;
+    objMat.pos = {0.0f, 0.0f, 0.0f};
+
+    CVector axis { 1.0f, 0.0f, 0.0f };
+    if (m_vecAttachedRot.x != 0.0f)
+    {
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.x);
     }
-} 
+    axis.Set(0.0f, 1.0f, 0.0f);
+    if (m_vecAttachedRot.y != 0.0f)
+    {
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.y);
+    }
+    axis.Set(0.0f, 0.0f, 1.0f);
+    if (m_vecAttachedRot.z != 0.0f)
+    {
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.z);
+    }
+
+    objMat.pos = worldPos;
+
+    m_pEntity->SetMatrix((CMatrix&)objMat);
+    m_pEntity->UpdateRW();
+    m_pEntity->UpdateRwFrame();
+
+    m_pEntity->Add();
+}
 
 bool CObject::AttachedToMovingEntity()
 {

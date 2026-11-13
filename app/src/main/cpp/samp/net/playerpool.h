@@ -6,11 +6,32 @@ public:
 	CPlayerPool();
 	~CPlayerPool();
 
-	void SetPlayerName(PLAYERID playerId, char* szName) { strcpy(m_szPlayerNames[playerId], szName); }
-	char* GetPlayerName(PLAYERID playerId){ return m_szPlayerNames[playerId]; }
+	void SetPlayerName(PLAYERID playerId, const char* szName) {
+		if (playerId >= MAX_PLAYERS || !szName) return;
+		strncpy(m_szPlayerNames[playerId], szName, MAX_PLAYER_NAME);
+		m_szPlayerNames[playerId][MAX_PLAYER_NAME] = '\0';
+		if (playerId == m_LocalPlayerID) {
+			strncpy(m_szLocalPlayerName, szName, MAX_PLAYER_NAME);
+			m_szLocalPlayerName[MAX_PLAYER_NAME] = '\0';
+		}
+	}
+
+	char* GetPlayerName(PLAYERID playerId) {
+		if (playerId == m_LocalPlayerID && m_szLocalPlayerName[0] != '\0') {
+			return m_szLocalPlayerName;
+		}
+		if (playerId >= MAX_PLAYERS) return nullptr;
+		return m_szPlayerNames[playerId];
+	}
 
 	void SetLocalPlayerName(const char* szPlayerName) {
-		strcpy(m_szLocalPlayerName, szPlayerName);
+		if (!szPlayerName) return;
+		strncpy(m_szLocalPlayerName, szPlayerName, MAX_PLAYER_NAME);
+		m_szLocalPlayerName[MAX_PLAYER_NAME] = '\0';
+		if (m_LocalPlayerID < MAX_PLAYERS) {
+			strncpy(m_szPlayerNames[m_LocalPlayerID], szPlayerName, MAX_PLAYER_NAME);
+			m_szPlayerNames[m_LocalPlayerID][MAX_PLAYER_NAME] = '\0';
+		}
 	}
 	
 	char* GetLocalPlayerName() {
@@ -18,7 +39,12 @@ public:
 	}
 
 	void SetLocalPlayerID(PLAYERID playerId) {
+		if (playerId >= MAX_PLAYERS) return;
 		m_LocalPlayerID = playerId;
+		if (m_szLocalPlayerName[0] != '\0') {
+			strncpy(m_szPlayerNames[playerId], m_szLocalPlayerName, MAX_PLAYER_NAME);
+			m_szPlayerNames[playerId][MAX_PLAYER_NAME] = '\0';
+		}
 	}
 
 	PLAYERID GetLocalPlayerID() {

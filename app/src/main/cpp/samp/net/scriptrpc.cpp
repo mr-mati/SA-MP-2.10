@@ -1648,42 +1648,42 @@ int GetInternalBoneIDFromSampID(int sampid)
 {
     switch (sampid)
     {
-        case ATTACH_BONE_SPINE: // 3 or 2
+        case ATTACH_BONE_SPINE: // 1
             return 3;
-        case ATTACH_BONE_HEAD: // ?
+        case ATTACH_BONE_HEAD: // 2
             return 5;
-        case ATTACH_BONE_LUPPER: // left upper arm
-            return 22;
-        case ATTACH_BONE_RUPPER: // right upper arm
+        case ATTACH_BONE_LUPPER: // 3: left upper arm
             return 32;
-        case ATTACH_BONE_LHAND: // left hand
+        case ATTACH_BONE_RUPPER: // 4: right upper arm
+            return 22;
+        case ATTACH_BONE_LHAND: // 5: left hand
             return 34;
-        case ATTACH_BONE_RHAND: // right hand
+        case ATTACH_BONE_RHAND: // 6: right hand
             return 24;
-        case ATTACH_BONE_LTHIGH: // left thigh
+        case ATTACH_BONE_LTHIGH: // 7: left thigh
             return 41;
-        case ATTACH_BONE_RTHIGH: // right thigh
+        case ATTACH_BONE_RTHIGH: // 8: right thigh
             return 51;
-        case ATTACH_BONE_LFOOT: // left foot
+        case ATTACH_BONE_LFOOT: // 9: left foot
             return 43;
-        case ATTACH_BONE_RFOOT: // right foot
+        case ATTACH_BONE_RFOOT: // 10: right foot
             return 53;
-        case ATTACH_BONE_RCALF: // right calf
+        case ATTACH_BONE_RCALF: // 11: right calf
             return 52;
-        case ATTACH_BONE_LCALF: // left calf
+        case ATTACH_BONE_LCALF: // 12: left calf
             return 42;
-        case ATTACH_BONE_LFARM: // left forearm
+        case ATTACH_BONE_LFARM: // 13: left forearm
             return 33;
-        case ATTACH_BONE_RFARM: // right forearm
+        case ATTACH_BONE_RFARM: // 14: right forearm
             return 23;
-        case ATTACH_BONE_LSHOULDER: // left shoulder (claviacle)
+        case ATTACH_BONE_LSHOULDER: // 15: left shoulder (clavicle)
             return 31;
-        case ATTACH_BONE_RSHOULDER: // right shoulder (claviacle)
+        case ATTACH_BONE_RSHOULDER: // 16: right shoulder (clavicle)
             return 21;
-        case ATTACH_BONE_NECK: // neck
+        case ATTACH_BONE_NECK: // 17: neck
             return 4;
-        case ATTACH_BONE_JAW: // jaw ???
-            return 8; // i dont know
+        case ATTACH_BONE_JAW: // 18: jaw
+            return 8;
     }
     return 0;
 }

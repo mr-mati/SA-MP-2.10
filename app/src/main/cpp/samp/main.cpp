@@ -268,16 +268,16 @@ void DoInitStuff()
 }
 
 extern "C" {
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
 	{
 		pJavaWrapper = new CJavaWrapper(pEnv, thiz);
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_initializeSAMP(pEnv, thiz);
+		Java_xyz_mr_1mati_samp_game_SAMP_initializeSAMP(pEnv, thiz);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_onInputEnd(JNIEnv *pEnv, jobject thiz, jbyteArray str)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_onInputEnd(JNIEnv *pEnv, jobject thiz, jbyteArray str)
 	{
 		if(pUI)
 		{
@@ -286,10 +286,10 @@ extern "C" {
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_onInputEnd(JNIEnv *pEnv, jobject thiz, jbyteArray str)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_onInputEnd(pEnv, thiz, str);
+		Java_xyz_mr_1mati_samp_game_SAMP_onInputEnd(pEnv, thiz, str);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_reloadSettings(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_reloadSettings(JNIEnv *pEnv, jobject thiz)
 	{
 		if (pSettings) {
 			pSettings->Reload();
@@ -297,10 +297,10 @@ extern "C" {
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_reloadSettings(JNIEnv *pEnv, jobject thiz)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_reloadSettings(pEnv, thiz);
+		Java_xyz_mr_1mati_samp_game_SAMP_reloadSettings(pEnv, thiz);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_setCustomHudEnabled(JNIEnv *pEnv, jobject thiz, jboolean enabled)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_setCustomHudEnabled(JNIEnv *pEnv, jobject thiz, jboolean enabled)
 	{
 		g_bCustomHudEnabled = enabled;
 		if (g_libGTASA) {
@@ -313,28 +313,28 @@ extern "C" {
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_setCustomHudEnabled(JNIEnv *pEnv, jobject thiz, jboolean enabled)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_setCustomHudEnabled(pEnv, thiz, enabled);
+		Java_xyz_mr_1mati_samp_game_SAMP_setCustomHudEnabled(pEnv, thiz, enabled);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_setWaypoint(JNIEnv *pEnv, jobject thiz, jfloat x, jfloat y)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_setWaypoint(JNIEnv *pEnv, jobject thiz, jfloat x, jfloat y)
 	{
 		CGPS::SetWaypoint(x, y);
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_setWaypoint(JNIEnv *pEnv, jobject thiz, jfloat x, jfloat y)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_setWaypoint(pEnv, thiz, x, y);
+		Java_xyz_mr_1mati_samp_game_SAMP_setWaypoint(pEnv, thiz, x, y);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_clearWaypoint(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_clearWaypoint(JNIEnv *pEnv, jobject thiz)
 	{
 		CGPS::ClearWaypoint();
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_clearWaypoint(JNIEnv *pEnv, jobject thiz)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_clearWaypoint(pEnv, thiz);
+		Java_xyz_mr_1mati_samp_game_SAMP_clearWaypoint(pEnv, thiz);
 	}
 
-	JNIEXPORT jfloatArray JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_getGpsRoutePoints(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT jfloatArray JNICALL Java_xyz_mr_1mati_samp_game_SAMP_getGpsRoutePoints(JNIEnv *pEnv, jobject thiz)
 	{
 		std::vector<CVector> route;
 		if (CGPS::GetGpsRoutePoints(route) && route.size() >= 2) {
@@ -355,19 +355,19 @@ extern "C" {
 	}
 	JNIEXPORT jfloatArray JNICALL Java_com_samp_mobile_game_SAMP_getGpsRoutePoints(JNIEnv *pEnv, jobject thiz)
 	{
-		return Java_xyz_mr_1mati_MegaCity_game_SAMP_getGpsRoutePoints(pEnv, thiz);
+		return Java_xyz_mr_1mati_samp_game_SAMP_getGpsRoutePoints(pEnv, thiz);
 	}
 
-	JNIEXPORT jfloat JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_getPlayerHeading(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT jfloat JNICALL Java_xyz_mr_1mati_samp_game_SAMP_getPlayerHeading(JNIEnv *pEnv, jobject thiz)
 	{
 		return CGPS::GetPlayerHeading();
 	}
 	JNIEXPORT jfloat JNICALL Java_com_samp_mobile_game_SAMP_getPlayerHeading(JNIEnv *pEnv, jobject thiz)
 	{
-		return Java_xyz_mr_1mati_MegaCity_game_SAMP_getPlayerHeading(pEnv, thiz);
+		return Java_xyz_mr_1mati_samp_game_SAMP_getPlayerHeading(pEnv, thiz);
 	}
 
-	JNIEXPORT jfloatArray JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_getRoadRoute(JNIEnv *pEnv, jobject thiz, jfloat startX, jfloat startY, jfloat targetX, jfloat targetY)
+	JNIEXPORT jfloatArray JNICALL Java_xyz_mr_1mati_samp_game_SAMP_getRoadRoute(JNIEnv *pEnv, jobject thiz, jfloat startX, jfloat startY, jfloat targetX, jfloat targetY)
 	{
 		std::vector<CVector> route;
 		if (CGPS::CalculatePath(startX, startY, targetX, targetY, route) && route.size() >= 2) {
@@ -389,10 +389,10 @@ extern "C" {
 
 	JNIEXPORT jfloatArray JNICALL Java_com_samp_mobile_game_SAMP_getRoadRoute(JNIEnv *pEnv, jobject thiz, jfloat startX, jfloat startY, jfloat targetX, jfloat targetY)
 	{
-		return Java_xyz_mr_1mati_MegaCity_game_SAMP_getRoadRoute(pEnv, thiz, startX, startY, targetX, targetY);
+		return Java_xyz_mr_1mati_samp_game_SAMP_getRoadRoute(pEnv, thiz, startX, startY, targetX, targetY);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
 	{
 		if(pSettings)
 		{
@@ -402,10 +402,10 @@ extern "C" {
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_onEventBackPressed(pEnv, thiz);
+		Java_xyz_mr_1mati_samp_game_SAMP_onEventBackPressed(pEnv, thiz);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_ui_dialog_DialogManager_sendDialogResponse(JNIEnv* pEnv, jobject thiz, jint i3, jint i, jint i2, jbyteArray str)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_ui_dialog_DialogManager_sendDialogResponse(JNIEnv* pEnv, jobject thiz, jint i3, jint i, jint i2, jbyteArray str)
 	{
 		jboolean isCopy = true;
 
@@ -422,12 +422,12 @@ extern "C" {
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_ui_dialog_DialogManager_sendDialogResponse(JNIEnv* pEnv, jobject thiz, jint i3, jint i, jint i2, jbyteArray str)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_ui_dialog_DialogManager_sendDialogResponse(pEnv, thiz, i3, i, i2, str);
+		Java_xyz_mr_1mati_samp_game_ui_dialog_DialogManager_sendDialogResponse(pEnv, thiz, i3, i, i2, str);
 	}
 
 	extern bool bNeedEnterVehicle;
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_sendKeyPress(JNIEnv *pEnv, jobject thiz, jint keyId)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_sendKeyPress(JNIEnv *pEnv, jobject thiz, jint keyId)
 	{
 		switch (keyId) {
 			case 0: // TAB
@@ -477,19 +477,19 @@ extern "C" {
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_sendKeyPress(JNIEnv *pEnv, jobject thiz, jint keyId)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_sendKeyPress(pEnv, thiz, keyId);
+		Java_xyz_mr_1mati_samp_game_SAMP_sendKeyPress(pEnv, thiz, keyId);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_sendPassengerEnter(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_sendPassengerEnter(JNIEnv *pEnv, jobject thiz)
 	{
 		bNeedEnterVehicle = true;
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_sendPassengerEnter(JNIEnv *pEnv, jobject thiz)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_sendPassengerEnter(pEnv, thiz);
+		Java_xyz_mr_1mati_samp_game_SAMP_sendPassengerEnter(pEnv, thiz);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_setVoiceRecording(JNIEnv *pEnv, jobject thiz, jboolean active)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_setVoiceRecording(JNIEnv *pEnv, jobject thiz, jboolean active)
 	{
 		if (pUI && pUI->voicebutton()) {
 			pUI->voicebutton()->setRecording(active == JNI_TRUE);
@@ -498,10 +498,10 @@ extern "C" {
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_setVoiceRecording(JNIEnv *pEnv, jobject thiz, jboolean active)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_setVoiceRecording(pEnv, thiz, active);
+		Java_xyz_mr_1mati_samp_game_SAMP_setVoiceRecording(pEnv, thiz, active);
 	}
 
-	JNIEXPORT void JNICALL Java_xyz_mr_1mati_MegaCity_game_SAMP_cycleNextWeapon(JNIEnv *pEnv, jobject thiz)
+	JNIEXPORT void JNICALL Java_xyz_mr_1mati_samp_game_SAMP_cycleNextWeapon(JNIEnv *pEnv, jobject thiz)
 	{
 		if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
 			CPlayerPed* pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
@@ -512,7 +512,7 @@ extern "C" {
 	}
 	JNIEXPORT void JNICALL Java_com_samp_mobile_game_SAMP_cycleNextWeapon(JNIEnv *pEnv, jobject thiz)
 	{
-		Java_xyz_mr_1mati_MegaCity_game_SAMP_cycleNextWeapon(pEnv, thiz);
+		Java_xyz_mr_1mati_samp_game_SAMP_cycleNextWeapon(pEnv, thiz);
 	}
 }
 

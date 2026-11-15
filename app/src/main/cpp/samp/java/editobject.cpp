@@ -53,7 +53,7 @@ void CObjectEditor::showGui() {
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_xyz_mr_1mati_MegaCity_game_ui_AttachEdit_Exit(JNIEnv *env, jobject thiz) {
+Java_xyz_mr_1mati_samp_game_ui_AttachEdit_Exit(JNIEnv *env, jobject thiz) {
     CPlayerPed* pPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
     int slot = CObjectEditor::iEditedId;
 
@@ -122,7 +122,7 @@ void CObjectEditor::SendOnEditAttach(int response, int index, int modelid, int b
 }
 extern "C"
 JNIEXPORT void JNICALL
-Java_xyz_mr_1mati_MegaCity_game_ui_AttachEdit_AttachClick(JNIEnv *env, jobject thiz, jint button_type,
+Java_xyz_mr_1mati_samp_game_ui_AttachEdit_AttachClick(JNIEnv *env, jobject thiz, jint button_type,
                                                   jboolean button_id) {
 
     auto pPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
@@ -294,7 +294,7 @@ Java_xyz_mr_1mati_MegaCity_game_ui_AttachEdit_AttachClick(JNIEnv *env, jobject t
 }
 extern "C"
 JNIEXPORT void JNICALL
-Java_xyz_mr_1mati_MegaCity_game_ui_AttachEdit_Save(JNIEnv *env, jobject thiz) {
+Java_xyz_mr_1mati_samp_game_ui_AttachEdit_Save(JNIEnv *env, jobject thiz) {
     CPlayerPed* pPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
     int slot = CObjectEditor::iEditedId;
     auto attach = pPlayer->GetAttachedObject(slot);

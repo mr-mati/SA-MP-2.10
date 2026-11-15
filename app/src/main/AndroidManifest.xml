@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="xyz.mr_mati.MegaCity"
+    package="xyz.mr_mati.samp"
     android:installLocation="auto">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="30" />
@@ -72,7 +72,7 @@
         </provider>
 
         <activity
-            android:name=".launcher.SplashActivity"
+            android:name="xyz.mr_mati.samp.launcher.SplashActivity"
             android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/Theme.AppCompat.NoActionBar">
@@ -83,15 +83,32 @@
         </activity>
 
         <activity
-            android:name=".launcher.MainActivity"
+            android:name="xyz.mr_mati.samp.launcher.MainActivity"
             android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/Theme.AppCompat.NoActionBar"
             android:windowSoftInputMode="adjustNothing">
+
+            <!-- samp:// scheme deep link -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="samp" />
+            </intent-filter>
+
+            <!-- http(s) join URL deep link -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" android:host="*" android:pathPrefix="/join" />
+                <data android:scheme="https" android:host="*" android:pathPrefix="/join" />
+            </intent-filter>
         </activity>
 
         <activity
-            android:name="xyz.mr_mati.MegaCity.game.SAMP"
+            android:name="xyz.mr_mati.samp.game.SAMP"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.AppCompat.NoActionBar"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
@@ -101,21 +118,21 @@
         </activity>
 
         <activity
-            android:name=".launcher.UpdateActivity"
+            android:name="xyz.mr_mati.samp.launcher.UpdateActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar">
         </activity>
 
-        <service android:name=".launcher.UpdateService" android:enabled="true" android:exported="false"/>
+        <service android:name="xyz.mr_mati.samp.launcher.UpdateService" android:enabled="true" android:exported="false"/>
 
         <service
-            android:name=".launcher.service.GameDataDownloadService"
+            android:name="xyz.mr_mati.samp.launcher.service.GameDataDownloadService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <service
-            android:name="xyz.mr_mati.MegaCity.launcher.util.FirebaseMessageReceiver"
+            android:name="xyz.mr_mati.samp.launcher.util.FirebaseMessageReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

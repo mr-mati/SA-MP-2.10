@@ -40,12 +40,15 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
     s_setInVehicle = env->GetMethodID(clas, "setInVehicle", "(Z)V");
     s_updatePlayerStats = env->GetMethodID(clas, "updatePlayerStats", "(FFFFIIIIZFF)V");
 
-    jclass sampCls = env->FindClass("xyz/mr_mati/MegaCity/game/SAMP");
+    jclass sampCls = env->FindClass("xyz/mr_mati/samp/game/SAMP");
     if (sampCls) {
+        this->sampClass = (jclass)env->NewGlobalRef(sampCls);
         s_playUrlStream = env->GetStaticMethodID(sampCls, "playUrlStream", "(Ljava/lang/String;)V");
         s_stopUrlStream = env->GetStaticMethodID(sampCls, "stopUrlStream", "()V");
         s_setUrlStreamVolume = env->GetStaticMethodID(sampCls, "setUrlStreamVolume", "(F)V");
         env->DeleteLocalRef(sampCls);
+    } else {
+        this->sampClass = nullptr;
     }
 
     env->DeleteLocalRef(clas);
@@ -278,14 +281,10 @@ void CJavaWrapper::UpdatePlayerStats(float health, float maxHealth, float armour
 void CJavaWrapper::PlayUrlStream(const char* szUrl)
 {
     JNIEnv* env = getJNIEnv();
-    if (!env || !s_playUrlStream || !szUrl) return;
+    if (!env || !s_playUrlStream || !szUrl || !sampClass) return;
 
     jstring jUrl = env->NewStringUTF(szUrl);
-    jclass sampCls = env->FindClass("xyz/mr_mati/MegaCity/game/SAMP");
-    if (sampCls) {
-        env->CallStaticVoidMethod(sampCls, s_playUrlStream, jUrl);
-        env->DeleteLocalRef(sampCls);
-    }
+    env->CallStaticVoidMethod(sampClass, s_playUrlStream, jUrl);
     if (jUrl) env->DeleteLocalRef(jUrl);
 
     EXCEPTION_CHECK(env);
@@ -294,13 +293,9 @@ void CJavaWrapper::PlayUrlStream(const char* szUrl)
 void CJavaWrapper::StopUrlStream()
 {
     JNIEnv* env = getJNIEnv();
-    if (!env || !s_stopUrlStream) return;
+    if (!env || !s_stopUrlStream || !sampClass) return;
 
-    jclass sampCls = env->FindClass("xyz/mr_mati/MegaCity/game/SAMP");
-    if (sampCls) {
-        env->CallStaticVoidMethod(sampCls, s_stopUrlStream);
-        env->DeleteLocalRef(sampCls);
-    }
+    env->CallStaticVoidMethod(sampClass, s_stopUrlStream);
 
     EXCEPTION_CHECK(env);
 }
@@ -308,13 +303,9 @@ void CJavaWrapper::StopUrlStream()
 void CJavaWrapper::SetUrlStreamVolume(float fVol)
 {
     JNIEnv* env = getJNIEnv();
-    if (!env || !s_setUrlStreamVolume) return;
+    if (!env || !s_setUrlStreamVolume || !sampClass) return;
 
-    jclass sampCls = env->FindClass("xyz/mr_mati/MegaCity/game/SAMP");
-    if (sampCls) {
-        env->CallStaticVoidMethod(sampCls, s_setUrlStreamVolume, (jfloat)fVol);
-        env->DeleteLocalRef(sampCls);
-    }
+    env->CallStaticVoidMethod(sampClass, s_setUrlStreamVolume, (jfloat)fVol);
 
     EXCEPTION_CHECK(env);
 }

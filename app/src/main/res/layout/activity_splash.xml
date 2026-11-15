@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:id="@+id/main_splash_layout"
     android:layout_height="match_parent"
-    android:background="@color/colorPrimary">
+    android:background="#F8FAFC">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/gpu"
@@ -21,7 +21,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_loading" />
+        android:src="@drawable/bg_loading"
+        android:alpha="0.25" />
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -37,11 +38,11 @@
             android:id="@+id/titleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="MEGA CITY"
-            android:textColor="#FFFFFF"
-            android:textSize="@dimen/_28sdp"
+            android:text="PERSIAN SA-MP"
+            android:textColor="#0F172A"
+            android:textSize="@dimen/_26sdp"
             android:textStyle="bold"
-            android:letterSpacing="0.1"
+            android:letterSpacing="0.08"
             android:fontFamily="@font/montserrat_black" />
 
         <TextView
@@ -49,11 +50,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_2sdp"
-            android:text="SAMP MOBILE ROLEPLAY"
-            android:textColor="#00E676"
+            android:text="PERSIAN LAUNCHER CLIENT"
+            android:textColor="#15803D"
             android:textSize="@dimen/_11sdp"
             android:textStyle="bold"
-            android:letterSpacing="0.15"
+            android:letterSpacing="0.12"
             android:fontFamily="@font/montserrat_bold" />
 
         <TextView
@@ -62,7 +63,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_32sdp"
             android:text="L O A D I N G . . ."
-            android:textColor="#CCFFFFFF"
+            android:textColor="#64748B"
             android:textSize="@dimen/_10sdp"
             android:textStyle="bold"
             android:letterSpacing="0.2"
@@ -74,8 +75,8 @@
             android:layout_height="@dimen/_8sdp"
             android:layout_marginTop="@dimen/_6sdp"
             android:indeterminate="true"
-            app:indicatorColor="#00E676"
-            app:trackColor="#40000000"
+            app:indicatorColor="#4ADE80"
+            app:trackColor="#E2E8F0"
             app:trackCornerRadius="@dimen/_4sdp"
             app:trackThickness="@dimen/_8sdp" />
 
@@ -84,9 +85,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_12sdp"
-            android:text="Using original launcher"
+            android:text="Using public launcher"
             android:fontFamily="@font/montserrat_bold"
-            android:textColor="#80FFFFFF"
+            android:textColor="#94A3B8"
             android:textSize="@dimen/_10sdp"
             android:visibility="gone" />
 

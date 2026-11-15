@@ -305,6 +305,37 @@ void CEntity_Render_hook(CEntityGTA* pEntity)
     CEntity_Render(pEntity);
 }
 
+static bool (*CEntity_HasPreRenderEffects_orig)(CEntityGTA* thiz) = nullptr;
+static bool CEntity_HasPreRenderEffects_hook(CEntityGTA* thiz) {
+    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) {
+        return false;
+    }
+    uint16_t modelId = thiz->m_nModelIndex;
+    if (modelId >= CModelInfo::NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(modelId)) {
+        return false;
+    }
+    return CEntity_HasPreRenderEffects_orig(thiz);
+}
+
+static void (*CEntity_SetModelIndexNoCreate_orig)(CEntityGTA* thiz, uint32_t modelIndex) = nullptr;
+static void CEntity_SetModelIndexNoCreate_hook(CEntityGTA* thiz, uint32_t modelIndex) {
+    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) {
+        return;
+    }
+    if (modelIndex >= CModelInfo::NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(modelIndex)) {
+        return;
+    }
+    CEntity_SetModelIndexNoCreate_orig(thiz, modelIndex);
+}
+
+static uintptr_t (*CAutomobile_SpawnFlyingComponent_orig)(uintptr_t thiz, int nodeIndex, uint32_t uiCollisionType) = nullptr;
+static uintptr_t CAutomobile_SpawnFlyingComponent_hook(uintptr_t thiz, int nodeIndex, uint32_t uiCollisionType) {
+    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) {
+        return 0;
+    }
+    return CAutomobile_SpawnFlyingComponent_orig(thiz, nodeIndex, uiCollisionType);
+}
+
 /* =============================================================================== */
 
 /* =============================================================================== */
@@ -1383,6 +1414,8 @@ static void DetectAndSetValidStorageRoot()
 
     const char* candidates[] = {
         g_pszStorage,
+        "/storage/emulated/0/Android/data/xyz.mr_mati.samp/files/",
+        "/storage/emulated/0/Android/data/xyz.mr_mati.samp/",
         "/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/files/",
         "/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/",
         "/storage/emulated/0/Android/data/com.samp.mobile/files/",
@@ -1453,6 +1486,8 @@ static FILE* try_fopen_fallbacks(const char* primaryPath, const char* relativePa
 
     const char* rootCandidates[] = {
         g_pszStorage,
+        "/storage/emulated/0/Android/data/xyz.mr_mati.samp/files/",
+        "/storage/emulated/0/Android/data/xyz.mr_mati.samp/",
         "/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/files/",
         "/storage/emulated/0/Android/data/xyz.mr_mati.MegaCity/",
         "/storage/emulated/0/Android/data/com.samp.mobile/files/",
@@ -2654,6 +2689,11 @@ void InstallHooks()
 
     // retexture
     CHook::InlineHook("_ZN7CEntity6RenderEv", &CEntity_Render_hook, &CEntity_Render);
+
+    // Safe entity model & flying component hooks (prevents SIGSEGV at 0x2c on vehicle explosion/damage)
+    CHook::InlineHook("_ZN7CEntity19HasPreRenderEffectsEv", (void*)&CEntity_HasPreRenderEffects_hook, (void**)&CEntity_HasPreRenderEffects_orig);
+    CHook::InlineHook("_ZN7CEntity21SetModelIndexNoCreateEj", (void*)&CEntity_SetModelIndexNoCreate_hook, (void**)&CEntity_SetModelIndexNoCreate_orig);
+    CHook::InlineHook("_ZN11CAutomobile20SpawnFlyingComponentEij", (void*)&CAutomobile_SpawnFlyingComponent_hook, (void**)&CAutomobile_SpawnFlyingComponent_orig);
 
     //CHook::InlineHook("_ZN26CAEGlobalWeaponAudioEntity21ServiceAmbientGunFireEv", &TaskEnterVehicleHook, &TaskEnterVehicle);
 #if !VER_x32

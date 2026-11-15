@@ -39,10 +39,20 @@ void CPlayerTags::Render(ImGuiRenderer* renderer)
 		{
 			if (pPlayerPool->GetSlotState(playerId) == true)
 			{
+				if (pPlayerPool->GetLocalPlayerID() == playerId)
+					continue;
+
 				CRemotePlayer* pRemotePlayer = pPlayerPool->GetAt(playerId);
 
 				if (pRemotePlayer && pRemotePlayer->IsActive() && pRemotePlayer->m_bShowNameTag && !pRemotePlayer->IsNPC())
 				{
+					int playerState = pRemotePlayer->GetState();
+					if (playerState != PLAYER_STATE_ONFOOT && playerState != PLAYER_STATE_DRIVER &&
+						playerState != PLAYER_STATE_PASSENGER && playerState != PLAYER_STATE_WASTED)
+					{
+						continue;
+					}
+
 					CPlayerPed* pPlayerPed = pRemotePlayer->GetPlayerPed();
 
 					if (pPlayerPed && pPlayerPed->m_pPed && pPlayerPed->m_pPed->m_pRwObject && pPlayerPed->m_pPed->IsAdded())
@@ -59,6 +69,10 @@ void CPlayerTags::Render(ImGuiRenderer* renderer)
 								vecPos.y = matPlayer.pos.y;
 								vecPos.z = matPlayer.pos.z + 0.8f;
 							}
+						}
+
+						if (fabs(vecPos.x) < 0.01f && fabs(vecPos.y) < 0.01f && fabs(vecPos.z) < 0.01f) {
+							continue;
 						}
 
 						CAMERA_AIM* pCam = GameGetInternalAim();
@@ -100,7 +114,7 @@ void CPlayerTags::Draw(ImGuiRenderer* renderer, CVector* vec, const char* szNick
 	// CSprite::CalcScreenCoors
 	((void (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x6E9DF8)))(&vecTagPos, &vecOut, 0, 0, 0, 0);
 
-	if (vecOut.z < 1.0f) return;
+	if (vecOut.z < 1.0f || vecOut.x < -200.0f || vecOut.x > 3000.0f || vecOut.y < -200.0f || vecOut.y > 3000.0f) return;
 
 	// name (id)
 	ImVec2 pos = ImVec2(vecOut.x, vecOut.y);

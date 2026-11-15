@@ -8,7 +8,7 @@ extern void RefreshVFSModFileCache();
 #define JNI_EXPORT extern "C" JNIEXPORT __attribute__((visibility("default")))
 
 JNI_EXPORT jboolean JNICALL
-Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeRegisterAsset(
+Java_xyz_mr_1mati_samp_game_AssetManager_nativeRegisterAsset(
         JNIEnv* env,
         jobject /* this */,
         jint modelId,
@@ -41,7 +41,7 @@ Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeRegisterAsset(
 }
 
 JNI_EXPORT jboolean JNICALL
-Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeLoadAsset(
+Java_xyz_mr_1mati_samp_game_AssetManager_nativeLoadAsset(
         JNIEnv* env,
         jobject /* this */,
         jint modelId) {
@@ -52,7 +52,7 @@ Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeLoadAsset(
 }
 
 JNI_EXPORT void JNICALL
-Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeSpawnMiladTower(
+Java_xyz_mr_1mati_samp_game_AssetManager_nativeSpawnMiladTower(
         JNIEnv* env,
         jobject /* this */,
         jfloat x,
@@ -63,7 +63,7 @@ Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeSpawnMiladTower(
 }
 
 JNI_EXPORT jboolean JNICALL
-Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeLoadCustomMap(
+Java_xyz_mr_1mati_samp_game_AssetManager_nativeLoadCustomMap(
         JNIEnv* env,
         jobject /* this */,
         jstring idePath,
@@ -82,7 +82,7 @@ Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeLoadCustomMap(
 }
 
 JNI_EXPORT void JNICALL
-Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeRefreshVFS(
+Java_xyz_mr_1mati_samp_game_AssetManager_nativeRefreshVFS(
         JNIEnv* env,
         jobject /* this */) {
 
@@ -91,15 +91,15 @@ Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeRefreshVFS(
 }
 
 static const JNINativeMethod g_assetManagerMethods[] = {
-    { (char*)"nativeRegisterAsset", (char*)"(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z", (void*)Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeRegisterAsset },
-    { (char*)"nativeLoadAsset", (char*)"(I)Z", (void*)Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeLoadAsset },
-    { (char*)"nativeSpawnMiladTower", (char*)"(FFF)V", (void*)Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeSpawnMiladTower },
-    { (char*)"nativeLoadCustomMap", (char*)"(Ljava/lang/String;Ljava/lang/String;)Z", (void*)Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeLoadCustomMap },
-    { (char*)"nativeRefreshVFS", (char*)"()V", (void*)Java_xyz_mr_1mati_MegaCity_game_AssetManager_nativeRefreshVFS }
+    { (char*)"nativeRegisterAsset", (char*)"(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z", (void*)Java_xyz_mr_1mati_samp_game_AssetManager_nativeRegisterAsset },
+    { (char*)"nativeLoadAsset", (char*)"(I)Z", (void*)Java_xyz_mr_1mati_samp_game_AssetManager_nativeLoadAsset },
+    { (char*)"nativeSpawnMiladTower", (char*)"(FFF)V", (void*)Java_xyz_mr_1mati_samp_game_AssetManager_nativeSpawnMiladTower },
+    { (char*)"nativeLoadCustomMap", (char*)"(Ljava/lang/String;Ljava/lang/String;)Z", (void*)Java_xyz_mr_1mati_samp_game_AssetManager_nativeLoadCustomMap },
+    { (char*)"nativeRefreshVFS", (char*)"()V", (void*)Java_xyz_mr_1mati_samp_game_AssetManager_nativeRefreshVFS }
 };
 
 extern "C" __attribute__((visibility("default"))) void RegisterAssetManagerJNI(JNIEnv* env) {
-    jclass clazz = env->FindClass("xyz/mr_mati/MegaCity/game/AssetManager");
+    jclass clazz = env->FindClass("xyz/mr_mati/samp/game/AssetManager");
     if (clazz) {
         if (env->RegisterNatives(clazz, g_assetManagerMethods, sizeof(g_assetManagerMethods) / sizeof(JNINativeMethod)) < 0) {
             FLog("JNI: Failed to register AssetManager native methods!");
@@ -107,6 +107,6 @@ extern "C" __attribute__((visibility("default"))) void RegisterAssetManagerJNI(J
             FLog("JNI: AssetManager native methods registered successfully.");
         }
     } else {
-        FLog("JNI: Failed to find class xyz/mr_mati/MegaCity/game/AssetManager");
+        FLog("JNI: Failed to find class xyz/mr_mati/samp/game/AssetManager");
     }
 }

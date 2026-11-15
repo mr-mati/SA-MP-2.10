@@ -4,14 +4,15 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
+    id("com.google.devtools.ksp")
 }
 
 android {
-    namespace = "xyz.mr_mati.MegaCity"
+    namespace = "xyz.mr_mati.samp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "xyz.mr_mati.MegaCity"
+        applicationId = "xyz.mr_mati.samp"
         minSdk = 24
         targetSdk = 30
         versionCode = 1
@@ -169,6 +170,12 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging")
 
     implementation("org.ini4j:ini4j:0.5.4")
+
+    // Room Database
+    val roomVersion = "2.6.1"
+    implementation("androidx.room:room-runtime:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion")
+    add("ksp", "androidx.room:room-compiler:$roomVersion")
 
     implementation("com.github.bumptech.glide:glide:4.13.0")
 

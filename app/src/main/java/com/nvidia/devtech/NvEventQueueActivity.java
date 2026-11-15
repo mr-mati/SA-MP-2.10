@@ -53,7 +53,7 @@ import android.widget.FrameLayout;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.joom.paranoid.Obfuscate;
-import xyz.mr_mati.MegaCity.R;
+import xyz.mr_mati.samp.R;
 
 import java.io.FileInputStream;
 import java.io.IOException;

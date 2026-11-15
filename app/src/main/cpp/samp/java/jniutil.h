@@ -27,7 +27,13 @@ class CJavaWrapper
 {
 public:
     CJavaWrapper(JNIEnv *env, jobject activity);
-    ~CJavaWrapper() {};
+    ~CJavaWrapper() {
+        JNIEnv* p = getJNIEnv();
+        if (p) {
+            if (activity) p->DeleteGlobalRef(activity);
+            if (sampClass) p->DeleteGlobalRef(sampClass);
+        }
+    };
     
     const char* GetClipboardString();
     void SetPauseState(bool pause);
@@ -68,6 +74,7 @@ public:
     void SetUrlStreamVolume(float fVol);
 
     jobject activity;
+    jclass sampClass;
     jmethodID s_setPauseState;
     jmethodID s_showLoadingScreen;
     jmethodID s_hideLoadingScreen;

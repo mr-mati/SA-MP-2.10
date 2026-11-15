@@ -26,7 +26,7 @@ extern char* g_pszStorage;
 
 #define SAMP_VERSION	"0.3.7-R4"
 
-#define SAMP_ARCHIVE_PATH "/Android/data/xyz.mr-mati.MegaCity/samp.data"
+#define SAMP_ARCHIVE_PATH "/Android/data/xyz.mr_mati.samp/samp.data"
 #define FONT_NAME "Vazir.ttf"
 
 #define RAKSAMP_CLIENT

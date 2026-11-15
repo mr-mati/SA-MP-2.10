@@ -65,9 +65,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import xyz.mr_mati.MegaCity.R
 import xyz.mr_mati.MegaCity.game.SAMP
-import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 enum class MapType {
@@ -303,55 +301,6 @@ fun GlassmorphismMapDialog(
                                                     centerWorldY = (3000f - normCY * 6000f).coerceIn(-3000f, 3000f)
                                                 }
                                             }
-                                        }
-                                        .pointerInput(baseMapPx) {
-                                            detectTapGestures { tapOffset ->
-                                                val curScale = animatableScale.value
-                                                val curOffset = animatableOffset.value
-
-                                                val cX = size.width / 2f + curOffset.x
-                                                val cY = size.height / 2f + curOffset.y
-                                                val mapDim = baseMapPx * curScale
-
-                                                val dxScreen = tapOffset.x - cX
-                                                val dyScreen = tapOffset.y - cY
-
-                                                var dXmap = dxScreen
-                                                var dYmap = dyScreen
-
-                                                // Exact 3D Perspective Raycast Unprojection
-                                                if (is3DMap.value && animatedTilt > 0f) {
-                                                    val rad = Math.toRadians(animatedTilt.toDouble()).toFloat()
-                                                    val cosTilt = cos(rad)
-                                                    val sinTilt = sin(rad)
-                                                    val camDistPx = 14f * density.density * density.density
-
-                                                    if (cosTilt > 0.1f) {
-                                                        dYmap = dyScreen / cosTilt
-                                                        val perspectiveScale = 1.0f - (dYmap * sinTilt / camDistPx)
-                                                        if (perspectiveScale > 0.2f) {
-                                                            dXmap = dxScreen / perspectiveScale
-                                                        }
-                                                    }
-                                                }
-
-                                                val normX = 0.5f + (dXmap / mapDim)
-                                                val normY = 0.5f + (dYmap / mapDim)
-
-                                                if (normX in 0f..1f && normY in 0f..1f) {
-                                                    val wX = (normX * 6000f - 3000f).coerceIn(-3000f, 3000f)
-                                                    val wY = (3000f - normY * 6000f).coerceIn(-3000f, 3000f)
-
-                                                    targetWorldX.value = wX
-                                                    targetWorldY.value = wY
-
-                                                    try {
-                                                        SAMP.getInstance()?.setWaypoint(wX, wY)
-                                                    } catch (e: Exception) {
-                                                        e.printStackTrace()
-                                                    }
-                                                }
-                                            }
                                         },
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -367,6 +316,24 @@ fun GlassmorphismMapDialog(
                                                 scaleY = animatableScale.value
                                                 translationX = animatableOffset.value.x
                                                 translationY = animatableOffset.value.y
+                                            }
+                                            .pointerInput(baseMapPx) {
+                                                detectTapGestures { localTap ->
+                                                    val normX = (localTap.x / baseMapPx).coerceIn(0f, 1f)
+                                                    val normY = (localTap.y / baseMapPx).coerceIn(0f, 1f)
+
+                                                    val wX = (normX * 6000f - 3000f).coerceIn(-3000f, 3000f)
+                                                    val wY = (3000f - normY * 6000f).coerceIn(-3000f, 3000f)
+
+                                                    targetWorldX.value = wX
+                                                    targetWorldY.value = wY
+
+                                                    try {
+                                                        SAMP.getInstance()?.setWaypoint(wX, wY)
+                                                    } catch (e: Exception) {
+                                                        e.printStackTrace()
+                                                    }
+                                                }
                                             },
                                         contentAlignment = Alignment.Center
                                     ) {

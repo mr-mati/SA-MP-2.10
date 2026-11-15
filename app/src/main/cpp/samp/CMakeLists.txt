@@ -45,5 +45,6 @@ target_link_libraries(samp log EGL GLESv3 opus shadowhook::shadowhook ${CMAKE_CU
 
 # Set compilation flags
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -g -pthread -Wall -O3 -flto -fvisibility=hidden -fexceptions")
-set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -flto")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -w -g -pthread -Wall -O3 -flto -fvisibility=hidden -fexceptions")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -flto -Wl,--exclude-libs,ALL")
 

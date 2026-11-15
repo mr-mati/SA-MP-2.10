@@ -67,6 +67,21 @@ object ServerSyncClient {
                 // Try next URL
             }
         }
-        return@withContext emptyList()
+        return@withContext getDefaultPresetServers()
+    }
+
+    fun getDefaultPresetServers(): List<OfficialServerDto> {
+        return listOf(
+            OfficialServerDto("srv_ir_alpha", "Alpha Roleplay (آلفا رول پلی)", "play.alpharp.ir", 7777, "", true, true, true),
+            OfficialServerDto("srv_ir_sunset", "Sunset Roleplay (سانست رول پلی)", "play.sunsetrp.ir", 7777, "", false, false, true),
+            OfficialServerDto("srv_ir_life", "Life Roleplay (لایف رول پلی)", "play.liferp.ir", 7777, "", false, false, true),
+            OfficialServerDto("srv_ir_persia", "Persia Roleplay (پرشیا رول پلی)", "play.persiarp.ir", 7777, "", false, false, true),
+            OfficialServerDto("srv_ir_agsa", "AGSA Roleplay (ای جی اس ای)", "play.agsa.ir", 7777, "", false, false, true),
+            OfficialServerDto("srv_eu_sacnr", "SACNR - Cops And Robbers (Europe)", "server.sacnr.com", 7777, "", false, false, true),
+            OfficialServerDto("srv_eu_wtls", "WTLS - Welcome To Los Santos (Europe)", "s1.gta-multiplayer.cz", 7777, "", false, false, true),
+            OfficialServerDto("srv_eu_lsrp", "LS-RP - Los Santos Roleplay (Europe)", "server.ls-rp.com", 7777, "", false, false, true),
+            OfficialServerDto("srv_eu_horizon", "Horizon Roleplay (Europe)", "play.hz-rp.com", 7777, "", false, false, true),
+            OfficialServerDto("srv_eu_soly", "Soly Roleplay (Europe)", "server.soly-rp.com", 7777, "", false, false, true)
+        )
     }
 }

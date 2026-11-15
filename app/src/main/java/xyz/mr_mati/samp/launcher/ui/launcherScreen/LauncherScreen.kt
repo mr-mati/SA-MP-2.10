@@ -529,14 +529,19 @@ fun PinnedServerHeroCard(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = server.name,
-                        fontSize = 17.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = MegaTextWhite,
-                        textAlign = TextAlign.Right
+                        textAlign = TextAlign.Right,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        lineHeight = 20.sp,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     if (server.password.isNotBlank()) {
                         Icon(
@@ -631,7 +636,7 @@ fun FeaturedServerCard(
 ) {
     Surface(
         modifier = Modifier
-            .width(220.dp)
+            .width(240.dp)
             .shadow(6.dp, RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         color = MegaDarkSurface,
@@ -646,15 +651,16 @@ fun FeaturedServerCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
                 Text(
                     text = server.name,
-                    fontSize = 14.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = MegaTextWhite,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    lineHeight = 17.sp,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -662,7 +668,7 @@ fun FeaturedServerCard(
                     Icon(
                         imageVector = if (server.isPinned) Icons.Default.Star else Icons.Outlined.StarBorder,
                         contentDescription = "Pin",
-                        tint = if (server.isPinned) MegaGreenPrimary else MegaTextMuted,
+                        tint = if (server.isPinned) MegaGreenDark else MegaTextMuted,
                         modifier = Modifier.size(18.dp)
                     )
                 }

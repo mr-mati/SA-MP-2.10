@@ -254,7 +254,7 @@ object DownloadRepository {
         }
 
         pendingDataVersion = targetVersion
-        val downloadUrl = customUrl ?: "http://217.18.90.148/cache.zip"
+        val downloadUrl = customUrl ?: "http://185.204.170.199:8080/downloads/cache.zip"
         val zipFile = File(context.getExternalFilesDir(null), "data_temp.zip")
 
         if (activeDownloadId != -1 && PRDownloader.getStatus(activeDownloadId) == Status.PAUSED) {

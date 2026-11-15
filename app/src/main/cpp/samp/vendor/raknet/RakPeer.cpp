@@ -1023,11 +1023,20 @@ Packet* RakPeer::ReceiveIgnoreRPC( void )
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void RakPeer::DeallocatePacket( Packet *packet )
 {
-	if ( packet == 0 )
+	if ( packet == nullptr )
 		return;
 
-	if (packet->deleteData)
-		delete packet->data;
+	uintptr_t ptrVal = reinterpret_cast<uintptr_t>(packet);
+	if (ptrVal < 0x10000) return;
+
+	if (packet->deleteData && packet->data)
+	{
+		uintptr_t dataVal = reinterpret_cast<uintptr_t>(packet->data);
+		if (dataVal >= 0x10000) {
+			delete[] packet->data;
+		}
+		packet->data = nullptr;
+	}
 	free(packet);
 }
 

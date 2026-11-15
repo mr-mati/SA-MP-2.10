@@ -30,6 +30,7 @@ WidgetIDs GetWidgetTypeFromWidget(CWidgetGta* pWidget)
         if(m_pWidgets[WidgetIDs::WIDGET_ACCELERATE] && pWidget == m_pWidgets[WidgetIDs::WIDGET_ACCELERATE]) return WidgetIDs::WIDGET_ACCELERATE;
         if(m_pWidgets[WidgetIDs::WIDGET_ENTER_CAR] && pWidget == m_pWidgets[WidgetIDs::WIDGET_ENTER_CAR]) return WidgetIDs::WIDGET_ENTER_CAR;
         if(m_pWidgets[WidgetIDs::WIDGET_BRAKE] && pWidget == m_pWidgets[WidgetIDs::WIDGET_BRAKE]) return WidgetIDs::WIDGET_BRAKE;
+        if(m_pWidgets[WidgetIDs::WIDGET_HORN] && pWidget == m_pWidgets[WidgetIDs::WIDGET_HORN]) return WidgetIDs::WIDGET_HORN;
     }
 
     return static_cast<WidgetIDs>(-1);
@@ -45,13 +46,16 @@ void SetWidgetFromName(const char* name, CWidgetGta* pWidget)
     if(!strcmp("accelerate", name)) SetWidgetFromId(WidgetIDs::WIDGET_ACCELERATE, pWidget);
     if(!strcmp("hud_car", name)) SetWidgetFromId(WidgetIDs::WIDGET_ENTER_CAR, pWidget);
     if(!strcmp("brake", name)) SetWidgetFromId(WidgetIDs::WIDGET_BRAKE, pWidget);
+    if(!strcmp("horn", name) || !strcmp("horn_car", name) || !strcmp("horn2", name) || !strcmp("horn_alt", name)) SetWidgetFromId(WidgetIDs::WIDGET_HORN, pWidget);
 }
 
 eWidgetState ProcessFixedWidget(CWidgetGta* pWidget)
 {
     WidgetIDs widgetType = GetWidgetTypeFromWidget(pWidget);
 
-    CPlayerPed *pPlayerPed = pGame->FindPlayerPed();
+    CPlayerPed *pPlayerPed = pGame ? pGame->FindPlayerPed() : nullptr;
+    if(!pPlayerPed) return STATE_NONE;
+
     switch(widgetType)
     {
         case -1:
@@ -66,8 +70,17 @@ eWidgetState ProcessFixedWidget(CWidgetGta* pWidget)
             break;
         case WidgetIDs::WIDGET_ACCELERATE:
         case WidgetIDs::WIDGET_BRAKE:
-            if(!pPlayerPed->IsInVehicle() &&
-               !pPlayerPed->IsInJetpackMode())
+            if(!pPlayerPed->IsInVehicle() ||
+               pPlayerPed->IsAPassenger() ||
+               pPlayerPed->IsInJetpackMode())
+            {
+                return STATE_FIXED;
+            }
+            break;
+        case WidgetIDs::WIDGET_HORN:
+            if(!pPlayerPed->IsInVehicle() ||
+               pPlayerPed->IsAPassenger() ||
+               pPlayerPed->IsInJetpackMode())
             {
                 return STATE_FIXED;
             }

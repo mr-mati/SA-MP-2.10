@@ -84,6 +84,7 @@ void C3DTextLabelPool::Render(ImGuiRenderer* renderer)
             if (!pPlayerPool) break;
 
             TEXT_LABEL *pTextLabel = m_TextLabels[i];
+            if (!pTextLabel) continue;
 
             CVector vecTextPos = pTextLabel->vecPos;
 
@@ -94,42 +95,43 @@ void C3DTextLabelPool::Render(ImGuiRenderer* renderer)
                     CRemotePlayer *pPlayer = pPlayerPool->GetAt(pTextLabel->playerId);
                     if (pPlayer && pPlayer->GetDistanceFromLocalPlayer() < pTextLabel->fDistance) {
                         CPlayerPed *pPlayerPed = pPlayer->GetPlayerPed();
-                        if (pPlayerPed && pPlayerPed->m_pPed->IsAdded()) {
+                        if (pPlayerPed && pPlayerPed->m_pPed && pPlayerPed->m_pPed->IsAdded()) {
                             CVector matBone;
                             pPlayerPed->GetBonePosition(8, &matBone);
 
                             vecTextPos.x = matBone.x + pTextLabel->vecPos.x;
                             vecTextPos.y = matBone.y + pTextLabel->vecPos.y;
-                            vecTextPos.z = matBone.z + 0.23 + pTextLabel->vecPos.z;
+                            vecTextPos.z = matBone.z + 0.23f + pTextLabel->vecPos.z;
 
                             this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
                                        pTextLabel->dwColor);
-
                         }
                     }
                 }
             }
-			if (pTextLabel->vehicleId != INVALID_VEHICLE_ID) {
-				CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-				if (pVehiclePool && pVehiclePool->GetSlotState(pTextLabel->vehicleId)) {
-					CVehicle *pVehicle = pVehiclePool->GetAt(pTextLabel->vehicleId);
-					if (pVehicle && pVehicle->m_pVehicle->IsAdded() &&
-						pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed() < pTextLabel->fDistance) {
-						RwMatrix matVehicle = pVehicle->m_pVehicle->GetMatrix().ToRwMatrix();
+            else if (pTextLabel->vehicleId != INVALID_VEHICLE_ID) {
+                CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+                if (pVehiclePool && pVehiclePool->GetSlotState(pTextLabel->vehicleId)) {
+                    CVehicle *pVehicle = pVehiclePool->GetAt(pTextLabel->vehicleId);
+                    if (pVehicle && pVehicle->m_pVehicle && pVehicle->m_pVehicle->IsAdded() &&
+                        pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed() < pTextLabel->fDistance) {
+                        RwMatrix matVehicle = pVehicle->m_pVehicle->GetMatrix().ToRwMatrix();
 
-						vecTextPos.x = matVehicle.pos.x + pTextLabel->vecPos.x;
-						vecTextPos.y = matVehicle.pos.y + pTextLabel->vecPos.y;
-						vecTextPos.z = matVehicle.pos.z + pTextLabel->vecPos.z;
+                        vecTextPos.x = matVehicle.pos.x + pTextLabel->vecPos.x;
+                        vecTextPos.y = matVehicle.pos.y + pTextLabel->vecPos.y;
+                        vecTextPos.z = matVehicle.pos.z + pTextLabel->vecPos.z;
 
-						this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
-								   pTextLabel->dwColor);
-					}
-				}
-			}
-
-			if (pPlayerPed->m_pPed->GetDistanceFromPoint(pTextLabel->vecPos.x, pTextLabel->vecPos.y, pTextLabel->vecPos.z) <= pTextLabel->fDistance)
-				this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
-						   pTextLabel->dwColor);
+                        this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
+                                   pTextLabel->dwColor);
+                    }
+                }
+            }
+            else {
+                if (pPlayerPed->m_pPed->GetDistanceFromPoint(pTextLabel->vecPos.x, pTextLabel->vecPos.y, pTextLabel->vecPos.z) <= pTextLabel->fDistance) {
+                    this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
+                               pTextLabel->dwColor);
+                }
+            }
         }
 	}
 }

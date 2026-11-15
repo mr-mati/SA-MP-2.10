@@ -37,4 +37,7 @@ interface ServerDao {
 
     @Query("SELECT COUNT(*) FROM servers")
     suspend fun getServerCount(): Int
+
+    @Query("DELETE FROM servers WHERE isDefaultPreset = 1 AND ip NOT IN (:activeIps)")
+    suspend fun deleteStalePresetServersNotIn(activeIps: List<String>)
 }

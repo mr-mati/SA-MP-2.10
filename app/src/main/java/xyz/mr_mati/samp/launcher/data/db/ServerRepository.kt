@@ -26,6 +26,13 @@ class ServerRepository(private val context: Context) {
     suspend fun syncOfficialServersFromBackend() {
         val officialServers = xyz.mr_mati.samp.launcher.network.ServerSyncClient.fetchOfficialServers()
         if (officialServers.isNotEmpty()) {
+            val activeIps = officialServers.map { it.ip }.filter { it.isNotBlank() }
+
+            // Clean up stale official preset servers that were removed from the backend API
+            if (activeIps.isNotEmpty()) {
+                serverDao.deleteStalePresetServersNotIn(activeIps)
+            }
+
             val currentServers = serverDao.getAllServers().firstOrNull() ?: emptyList()
             for (dto in officialServers) {
                 if (dto.ip.isBlank()) continue
@@ -131,6 +138,11 @@ class ServerRepository(private val context: Context) {
             File(context.filesDir, "SAMP/settings.ini")
         )
 
+        val isDefaultHost = ip.isBlank() || 
+                ip.equals("Play.Gta-Sa.ir", ignoreCase = true) || 
+                ip == "185.204.170.199" || 
+                ip == "217.18.90.148"
+
         for (file in targetFiles) {
             try {
                 file.parentFile?.let {
@@ -144,8 +156,16 @@ class ServerRepository(private val context: Context) {
                 if (nickname.isNotBlank()) {
                     wini.put("client", "name", nickname)
                 }
-                wini.put("client", "host", ip)
-                wini.put("client", "port", port.toString())
+
+                if (isDefaultHost) {
+                    // Keep default host and port encrypted in native binary memory, removed from settings.ini
+                    wini.get("client")?.remove("host")
+                    wini.get("client")?.remove("port")
+                } else {
+                    wini.put("client", "host", ip)
+                    wini.put("client", "port", port.toString())
+                }
+
                 if (password.isNotBlank()) {
                     wini.put("client", "password", password)
                 } else {

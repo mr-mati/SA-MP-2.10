@@ -3,6 +3,10 @@ package xyz.mr_mati.samp.game.ui.compose
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -56,8 +60,6 @@ fun GlassmorphismDialog(
     selectedIndex: Int = -1,
     onSelectItem: (Int) -> Unit = {}
 ) {
-    if (!isVisible) return
-
     val cleanTitle = remember(title) { cleanSampText(title) }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -67,8 +69,8 @@ fun GlassmorphismDialog(
 
     AnimatedVisibility(
         visible = isVisible,
-        enter = fadeIn(),
-        exit = fadeOut()
+        enter = fadeIn(tween(250)) + scaleIn(initialScale = 0.88f, animationSpec = spring(dampingRatio = 0.75f, stiffness = 380f)),
+        exit = fadeOut(tween(200)) + scaleOut(targetScale = 0.92f, animationSpec = tween(200))
     ) {
         Box(
             modifier = Modifier

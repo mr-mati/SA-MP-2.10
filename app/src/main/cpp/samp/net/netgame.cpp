@@ -330,58 +330,46 @@ void CNetGame::UpdateNetwork()
 }
 
 void CNetGame::Packet_CustomRPC(Packet *p) {
+    if (!p || !p->data || p->length < 5) return;
 
     RakNet::BitStream bs((unsigned char *) p->data, p->length, false);
     bs.IgnoreBits(8); // skip packet id
 
-    uint32_t rpcID;
-    bs.Read(rpcID);
+    uint32_t rpcID = 0;
+    if (!bs.Read(rpcID)) return;
 
     switch (rpcID) {
         case 99: {
             FLog("RPC_CHECK_CASH");
-            uint8_t bLen, bLen1;
-            uint16_t bVersion;
-            char szText[30];
-            char szText1[30];
+            uint8_t bLen = 0, bLen1 = 0;
+            uint16_t bVersion = 0;
+            char szText[32] = {0};
+            char szText1[32] = {0};
 
-            memset(szText, 0, 30);
-            memset(szText1, 0, 30);
+            if (!bs.Read(bLen) || bLen >= sizeof(szText) - 1) return;
+            if (!bs.Read(&szText[0], bLen)) return;
+            szText[bLen] = '\0';
 
-            bs.Read(bLen);
-            if (bLen >= sizeof(szText) - 1)
-                return;
+            if (!bs.Read(bLen1) || bLen1 >= sizeof(szText1) - 1) return;
+            if (!bs.Read(&szText1[0], bLen1)) return;
+            szText1[bLen1] = '\0';
 
-            bs.Read(&szText[0], bLen);
+            if (!bs.Read(bVersion)) return;
 
-            bs.Read(bLen1);
-            if (bLen1 >= sizeof(szText1) - 1)
-                return;
-
-            bs.Read(&szText1[0], bLen1);
-
-            bs.Read(bVersion);
-
-            RwTexture *pCashTexture = nullptr;
-            pCashTexture = (RwTexture *) CUtil::LoadTextureFromDB(szText1, szText);
-
-            int iVersion;
+            RwTexture *pCashTexture = (RwTexture *) CUtil::LoadTextureFromDB(szText1, szText);
+            int iVersion = pCashTexture ? bVersion : 0;
             if (pCashTexture) {
-                iVersion = bVersion;
                 RwTextureDestroy(pCashTexture);
-            } else iVersion = 0;
+            }
 
             RakNet::BitStream bsParams;
-
             bsParams.Write((uint8_t) 251);
             bsParams.Write((uint32_t) 99);
-
             bsParams.Write(iVersion);
 
-            m_pRakClient->Send(&bsParams, SYSTEM_PRIORITY, RELIABLE, 0);
-
-//			bsParams.Write(iVersion);
-//			m_pRakClient->RPC(&RPC_CustomHash, &bsParams, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, NULL);
+            if (m_pRakClient) {
+                m_pRakClient->Send(&bsParams, SYSTEM_PRIORITY, RELIABLE, 0);
+            }
             break;
         }
     }

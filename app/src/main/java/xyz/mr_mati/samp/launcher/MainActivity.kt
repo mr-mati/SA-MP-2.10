@@ -15,6 +15,14 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -138,6 +146,7 @@ class MainActivity : AppCompatActivity() {
                 val downloadState = downloadViewModel.uiState
                 val serversList by serversViewModel.allServers.collectAsStateWithLifecycle()
                 val pinnedServer by serversViewModel.pinnedServer.collectAsStateWithLifecycle()
+                val isServersRefreshing by serversViewModel.isRefreshing.collectAsStateWithLifecycle()
 
                 ServerUpdateSyncDialog(
                     isVisible = isSyncingModsState,
@@ -305,67 +314,95 @@ class MainActivity : AppCompatActivity() {
                                 .fillMaxSize()
                                 .padding(bottom = 70.dp)
                         ) {
-                            when (currentScreen) {
-                                0 -> MainLauncherScreen(
-                                    nickname = settingsState.nickname,
-                                    pinnedServer = pinnedServer,
-                                    allServers = serversList,
-                                    onNicknameChange = { newNick ->
-                                        settingsViewModel.onEvent(SettingsUiEvent.ChangeNickname(newNick))
-                                    },
-                                    onJoinServer = { targetServer ->
-                                        launchGameForServer(targetServer, settingsState.nickname)
-                                    },
-                                    onPinServerToggle = { serverId, isPinned ->
-                                        serversViewModel.setPinned(serverId, isPinned)
-                                    },
-                                    onNavigateToServers = { currentScreen = 1 },
-                                    onNavigateToSettings = { currentScreen = 3 },
-                                    onNavigateToDownloads = {
-                                        downloadViewModel.checkGameDataPresence()
-                                        currentScreen = 2
-                                    },
-                                    onNavigateToSupport = { openTelegramSupport("mr_mati") },
-                                    isOnline = isOnlineState
-                                )
-
-                                1 -> ServersScreen(
-                                    serversList = serversList,
-                                    pinnedServer = pinnedServer,
-                                    onAddServer = { name, ip, port, password ->
-                                        serversViewModel.addServer(name, ip, port, password)
-                                    },
-                                    onUpdateServer = { id, name, ip, port, password ->
-                                        serversViewModel.updateServer(id, name, ip, port, password)
-                                    },
-                                    onDeleteServer = { server ->
-                                        serversViewModel.deleteServer(server)
-                                    },
-                                    onPinServerToggle = { serverId, isPinned ->
-                                        serversViewModel.setPinned(serverId, isPinned)
-                                    },
-                                    onJoinServer = { server ->
-                                        launchGameForServer(server, settingsState.nickname)
+                            AnimatedContent(
+                                targetState = currentScreen,
+                                transitionSpec = {
+                                    if (targetState > initialState) {
+                                        (slideInHorizontally(
+                                            animationSpec = tween(320, easing = FastOutSlowInEasing),
+                                            initialOffsetX = { -it }
+                                        ) + fadeIn(animationSpec = tween(280)))
+                                            .togetherWith(slideOutHorizontally(
+                                                animationSpec = tween(320, easing = FastOutSlowInEasing),
+                                                targetOffsetX = { it / 3 }
+                                            ) + fadeOut(animationSpec = tween(220)))
+                                    } else {
+                                        (slideInHorizontally(
+                                            animationSpec = tween(320, easing = FastOutSlowInEasing),
+                                            initialOffsetX = { it }
+                                        ) + fadeIn(animationSpec = tween(280)))
+                                            .togetherWith(slideOutHorizontally(
+                                                animationSpec = tween(320, easing = FastOutSlowInEasing),
+                                                targetOffsetX = { -it / 3 }
+                                            ) + fadeOut(animationSpec = tween(220)))
                                     }
-                                )
+                                },
+                                label = "screenTransition"
+                            ) { targetScreen ->
+                                when (targetScreen) {
+                                    0 -> MainLauncherScreen(
+                                        nickname = settingsState.nickname,
+                                        pinnedServer = pinnedServer,
+                                        allServers = serversList,
+                                        onNicknameChange = { newNick ->
+                                            settingsViewModel.onEvent(SettingsUiEvent.ChangeNickname(newNick))
+                                        },
+                                        onJoinServer = { targetServer ->
+                                            launchGameForServer(targetServer, settingsState.nickname)
+                                        },
+                                        onPinServerToggle = { serverId, isPinned ->
+                                            serversViewModel.setPinned(serverId, isPinned)
+                                        },
+                                        onNavigateToServers = { currentScreen = 1 },
+                                        onNavigateToSettings = { currentScreen = 3 },
+                                        onNavigateToDownloads = {
+                                            downloadViewModel.checkGameDataPresence()
+                                            currentScreen = 2
+                                        },
+                                        onNavigateToSupport = { openTelegramSupport("mr_mati") },
+                                        isOnline = isOnlineState
+                                    )
 
-                                2 -> DownloadScreen(
-                                    state = downloadState,
-                                    onCheckUpdateClicked = { downloadViewModel.checkForLauncherUpdates() },
-                                    onStartDataDownloadClicked = { downloadViewModel.startDownloadGameData() },
-                                    onPauseDownloadClicked = { downloadViewModel.pauseDownload() },
-                                    onResumeDownloadClicked = { downloadViewModel.resumeDownload() },
-                                    onResumeExtractionClicked = { downloadViewModel.resumeExtraction() },
-                                    onDeleteDataClicked = { downloadViewModel.deleteGameData() },
-                                    onCancelDownloadClicked = { downloadViewModel.cancelDownload() },
-                                    onBack = { currentScreen = 0 }
-                                )
+                                    1 -> ServersScreen(
+                                        serversList = serversList,
+                                        pinnedServer = pinnedServer,
+                                        isRefreshing = isServersRefreshing,
+                                        onRefresh = { serversViewModel.refreshServersFromBackend() },
+                                        onAddServer = { name, ip, port, password ->
+                                            serversViewModel.addServer(name, ip, port, password)
+                                        },
+                                        onUpdateServer = { id, name, ip, port, password ->
+                                            serversViewModel.updateServer(id, name, ip, port, password)
+                                        },
+                                        onDeleteServer = { server ->
+                                            serversViewModel.deleteServer(server)
+                                        },
+                                        onPinServerToggle = { serverId, isPinned ->
+                                            serversViewModel.setPinned(serverId, isPinned)
+                                        },
+                                        onJoinServer = { server ->
+                                            launchGameForServer(server, settingsState.nickname)
+                                        }
+                                    )
 
-                                3 -> SettingsScreen(
-                                    state = settingsState,
-                                    onEvent = { event -> settingsViewModel.onEvent(event) },
-                                    onBack = { currentScreen = 0 }
-                                )
+                                    2 -> DownloadScreen(
+                                        state = downloadState,
+                                        onCheckUpdateClicked = { downloadViewModel.checkForLauncherUpdates() },
+                                        onStartDataDownloadClicked = { downloadViewModel.startDownloadGameData() },
+                                        onPauseDownloadClicked = { downloadViewModel.pauseDownload() },
+                                        onResumeDownloadClicked = { downloadViewModel.resumeDownload() },
+                                        onResumeExtractionClicked = { downloadViewModel.resumeExtraction() },
+                                        onDeleteDataClicked = { downloadViewModel.deleteGameData() },
+                                        onCancelDownloadClicked = { downloadViewModel.cancelDownload() },
+                                        onBack = { currentScreen = 0 }
+                                    )
+
+                                    3 -> SettingsScreen(
+                                        state = settingsState,
+                                        onEvent = { event -> settingsViewModel.onEvent(event) },
+                                        onBack = { currentScreen = 0 }
+                                    )
+                                }
                             }
                         }
 

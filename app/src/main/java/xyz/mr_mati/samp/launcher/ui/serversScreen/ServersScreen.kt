@@ -36,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import xyz.mr_mati.samp.launcher.data.db.ServerEntity
 import xyz.mr_mati.samp.launcher.ui.theme.*
 
@@ -44,6 +47,8 @@ import xyz.mr_mati.samp.launcher.ui.theme.*
 fun ServersScreen(
     serversList: List<ServerEntity>,
     pinnedServer: ServerEntity?,
+    isRefreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
     onAddServer: (name: String, ip: String, port: Int, password: String) -> Unit,
     onUpdateServer: (id: Long, name: String, ip: String, port: Int, password: String) -> Unit,
     onDeleteServer: (ServerEntity) -> Unit,
@@ -54,6 +59,18 @@ fun ServersScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var editingServer by remember { mutableStateOf<ServerEntity?>(null) }
     var deletingServer by remember { mutableStateOf<ServerEntity?>(null) }
+
+    val pullToRefreshState = rememberPullToRefreshState()
+    if (pullToRefreshState.isRefreshing) {
+        LaunchedEffect(true) {
+            onRefresh()
+        }
+    }
+    LaunchedEffect(isRefreshing) {
+        if (!isRefreshing) {
+            pullToRefreshState.endRefresh()
+        }
+    }
 
     val filteredServers = remember(searchQuery, serversList) {
         if (searchQuery.isBlank()) serversList
@@ -69,6 +86,7 @@ fun ServersScreen(
                 .fillMaxSize()
                 .background(MegaDarkBg)
                 .statusBarsPadding()
+                .nestedScroll(pullToRefreshState.nestedScrollConnection)
         ) {
             Column(
                 modifier = Modifier
@@ -262,6 +280,13 @@ fun ServersScreen(
                     shape = RoundedCornerShape(16.dp)
                 )
             }
+
+            PullToRefreshContainer(
+                state = pullToRefreshState,
+                containerColor = Color.White,
+                contentColor = MegaGreenPrimary,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
     }
 }
@@ -298,29 +323,33 @@ fun ServerItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Top,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Box(
                         modifier = Modifier
+                            .padding(top = 4.dp)
                             .size(10.dp)
                             .clip(CircleShape)
                             .background(MegaGreenPrimary)
                     )
 
-                    Column {
+                    Column(modifier = Modifier.weight(1f, fill = false)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = server.name,
-                                fontSize = 15.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MegaTextWhite,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                lineHeight = 18.sp,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             if (server.password.isNotBlank()) {
                                 Icon(

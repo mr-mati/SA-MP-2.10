@@ -104,8 +104,8 @@ fun GlassmorphismChatInputBox(
                 .fillMaxWidth()
                 .height(52.dp),
             shape = RoundedCornerShape(18.dp),
-            backgroundColor = Color(0xEE0F172A),
-            borderColor = Color(0x6038BDF8)
+            backgroundColor = Color(0xF5F8FAFC),
+            borderColor = Color(0xFF4ADE80)
         ) {
             Row(
                 modifier = Modifier
@@ -120,13 +120,13 @@ fun GlassmorphismChatInputBox(
                         text = "▲",
                         onClick = onHistoryPrev,
                         modifier = Modifier.size(width = 38.dp, height = 36.dp),
-                        backgroundColor = Color(0x25FFFFFF)
+                        backgroundColor = Color(0xFFE2E8F0)
                     )
                     GlassHudButton(
                         text = "▼",
                         onClick = onHistoryNext,
                         modifier = Modifier.size(width = 38.dp, height = 36.dp),
-                        backgroundColor = Color(0x25FFFFFF)
+                        backgroundColor = Color(0xFFE2E8F0)
                     )
                 }
 
@@ -141,7 +141,7 @@ fun GlassmorphismChatInputBox(
                     if (inputText.isEmpty()) {
                         Text(
                             text = "برای نوشتن ضربه بزنید...",
-                            color = Color.White.copy(alpha = 0.45f),
+                            color = Color(0xFF64748B),
                             fontSize = 13.sp,
                             fontFamily = FontFamily.SansSerif,
                             textAlign = TextAlign.Right,
@@ -163,14 +163,14 @@ fun GlassmorphismChatInputBox(
                         },
                         singleLine = true,
                         textStyle = TextStyle(
-                            color = Color.White,
+                            color = Color(0xFF0F172A),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = FontFamily.SansSerif,
                             textAlign = if (isCommand) TextAlign.Left else if (isRtl) TextAlign.Right else TextAlign.Left,
                             textDirection = if (isCommand) TextDirection.Ltr else if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
                         ),
-                        cursorBrush = SolidColor(Color(0xFF38BDF8)),
+                        cursorBrush = SolidColor(Color(0xFF15803D)),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(
                             onSend = {
@@ -204,7 +204,7 @@ fun GlassmorphismChatInputBox(
                         text = "/",
                         onClick = onSlashClick,
                         modifier = Modifier.size(36.dp),
-                        backgroundColor = Color(0x3510B981)
+                        backgroundColor = Color(0xFFDCFCE7)
                     )
                     GlassHudButton(
                         text = "ارسال",
@@ -215,7 +215,7 @@ fun GlassmorphismChatInputBox(
                             }
                         },
                         modifier = Modifier.size(width = 66.dp, height = 36.dp),
-                        backgroundColor = Color(0xFF22C55E)
+                        backgroundColor = Color(0xFF4ADE80)
                     )
                 }
             }

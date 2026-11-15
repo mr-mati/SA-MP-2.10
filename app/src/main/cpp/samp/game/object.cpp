@@ -351,9 +351,12 @@ void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* t
 {
 	FLog("SetMaterial: model: %d, %s, %s", iModel, txdname, texturename);
 
-	int iTryCount = 0;
+	if (iModel == 65535 || iModel == 0xFFFF || iModel <= 0 || !txdname || !texturename || !strcmp(txdname, "none") || !strcmp(texturename, "none"))
+	{
+		return;
+	}
 
-	if (iMaterialIndex < 16)
+	if (iMaterialIndex >= 0 && iMaterialIndex < 16)
 	{
 		if (m_MaterialTexture[iMaterialIndex]) {
 			RwTextureDestroy(reinterpret_cast<RwTexture *>(m_MaterialTexture[iMaterialIndex]));

@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -86,23 +87,24 @@ fun GlassmorphismMiniMap(
             .size(mapBoxSize)
             .shadow(14.dp, CircleShape)
             .clip(CircleShape)
-            .background(Color(0xFF070B14))
+            .background(Color(0xF5F8FAFC))
+            .border(1.5.dp, Color(0xFF4ADE80), CircleShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
             ) { onMapClick() },
         contentAlignment = Alignment.Center
     ) {
-        // Layer 1: 3D Perspective Tilt Layer
+        // Layer 1: Enhanced 3D Perspective Tilt Layer (GTA 5 Style)
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(CircleShape)
                 .graphicsLayer(
-                    rotationX = if (is3DMap) 38f else 0f,
-                    scaleX = if (is3DMap) 1.22f else 1f,
-                    scaleY = if (is3DMap) 1.22f else 1f,
-                    cameraDistance = 10f * density.density
+                    rotationX = if (is3DMap) 50f else 0f,
+                    scaleX = if (is3DMap) 1.38f else 1f,
+                    scaleY = if (is3DMap) 1.38f else 1f,
+                    cameraDistance = 6.5f * density.density
                 ),
             contentAlignment = Alignment.Center
         ) {

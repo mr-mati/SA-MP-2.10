@@ -2582,11 +2582,27 @@ void RemoveTxd_hook(int32 index) {
     }
 }
 
+static void (*CBaseModelInfo_AddRef_orig)(uintptr_t thiz) = nullptr;
+static void CBaseModelInfo_AddRef_hook(uintptr_t thiz) {
+    if (!thiz || thiz < 0x10000 || (thiz & 0xFFFFFFFF00000000ULL) == 0x46f500000000ULL) return;
+    if (CBaseModelInfo_AddRef_orig) CBaseModelInfo_AddRef_orig(thiz);
+}
+
+static void (*CEntity_AttachToRwObject_orig)(CEntityGTA* thiz, RwObject* obj, bool updateMatrix) = nullptr;
+static void CEntity_AttachToRwObject_hook(CEntityGTA* thiz, RwObject* obj, bool updateMatrix) {
+    if (!thiz || !obj || reinterpret_cast<uintptr_t>(thiz) < 0x10000) return;
+    if (thiz->m_nModelIndex >= 20000 || !CModelInfo::GetModelInfo(thiz->m_nModelIndex)) return;
+    if (CEntity_AttachToRwObject_orig) CEntity_AttachToRwObject_orig(thiz, obj, updateMatrix);
+}
+
 void InstallSpecialHooks()
 {
     InjectHooks();
 
     InstallUrezHooks();
+
+    CHook::InlineHook("_ZN14CBaseModelInfo6AddRefEv", &CBaseModelInfo_AddRef_hook, &CBaseModelInfo_AddRef_orig);
+    CHook::InlineHook("_ZN7CEntity16AttachToRwObjectEP8RwObjectb", &CEntity_AttachToRwObject_hook, &CEntity_AttachToRwObject_orig);
 
     CHook::Redirect("_ZN5CGame20InitialiseRenderWareEv", &CGame::InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x6785FC : 0x84EC20), &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);

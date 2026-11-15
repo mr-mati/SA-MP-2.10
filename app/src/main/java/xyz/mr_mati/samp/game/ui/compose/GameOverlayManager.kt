@@ -48,24 +48,24 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val dialogInputText = mutableStateOf("")
     @JvmField val dialogSelectedItem = mutableStateOf(-1)
 
-    @JvmField val chatPosX = mutableStateOf(10f)
-    @JvmField val chatPosY = mutableStateOf(10f)
-    @JvmField val chatScale = mutableStateOf(1f)
+    @JvmField val chatPosX = mutableStateOf(14f)
+    @JvmField val chatPosY = mutableStateOf(135f)
+    @JvmField val chatScale = mutableStateOf(0.60f)
     @JvmField val isChatBackground = mutableStateOf(true)
     @JvmField val chatFontWeight = mutableStateOf(1)
 
     @JvmField val sampMenuPosX = mutableStateOf(0f)
     @JvmField val sampMenuPosY = mutableStateOf(0f)
-    @JvmField val sampMenuScale = mutableStateOf(1f)
+    @JvmField val sampMenuScale = mutableStateOf(0.65f)
 
     @JvmField val voicePosX = mutableStateOf(0f)
-    @JvmField val voicePosY = mutableStateOf(0f)
-    @JvmField val voiceScale = mutableStateOf(1f)
+    @JvmField val voicePosY = mutableStateOf(-30f)
+    @JvmField val voiceScale = mutableStateOf(0.70f)
     @JvmField val isVoiceButtonVisible = mutableStateOf(true)
 
     @JvmField val passengerPosX = mutableStateOf(0f)
     @JvmField val passengerPosY = mutableStateOf(0f)
-    @JvmField val passengerScale = mutableStateOf(1f)
+    @JvmField val passengerScale = mutableStateOf(0.75f)
 
     @JvmField val isVehiclePanelVisible = mutableStateOf(true)
     @JvmField val isEngineBtnVisible = mutableStateOf(true)

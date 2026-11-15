@@ -996,13 +996,20 @@ void Create3DTextLabel(RPCParameters* rpcParams)
 	C3DTextLabelPool* pTextLabelPool = pNetGame->GetTextLabelPool();
 	if (pTextLabelPool == nullptr) return;
 
-	uint16_t wLabelId;
+	uint16_t wLabelId = 0;
 	TEXT_LABEL label;
-	char szBuffer[2048 + 1];
+	label.dwColor = 0;
+	label.vecPos = CVector(0.0f, 0.0f, 0.0f);
+	label.fDistance = 0.0f;
+	label.playerId = INVALID_PLAYER_ID; // 0xFFFF / 65535
+	label.vehicleId = INVALID_VEHICLE_ID;
+	label.bTestLOS = false;
+
+	char szBuffer[4096 + 1];
 	memset(szBuffer, 0, sizeof(szBuffer));
 
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	bsData.Read(wLabelId);
+	if (!bsData.Read(wLabelId)) return;
 	bsData.Read(label.dwColor);
 	bsData.Read(label.vecPos.x);
 	bsData.Read(label.vecPos.y);
@@ -1012,11 +1019,17 @@ void Create3DTextLabel(RPCParameters* rpcParams)
 	bsData.Read(label.playerId);
 	bsData.Read(label.vehicleId);
 
-	stringCompressor->DecodeString(szBuffer, sizeof szBuffer, &bsData);
-	label.text = szBuffer;
+	// Ensure 0xFFFF correctly stays as INVALID mapping
+	if (label.playerId == 65535) label.playerId = INVALID_PLAYER_ID;
+	if (label.vehicleId == 65535) label.vehicleId = INVALID_VEHICLE_ID;
 
-	if (wLabelId < MAX_TEXT_LABELS) {
-		pTextLabelPool->NewLabel(wLabelId, &label);
+	if (stringCompressor->DecodeString(szBuffer, sizeof(szBuffer) - 1, &bsData)) {
+		szBuffer[sizeof(szBuffer) - 1] = '\0';
+		label.text = szBuffer;
+
+		if (wLabelId < MAX_TEXT_LABELS) {
+			pTextLabelPool->NewLabel(wLabelId, &label);
+		}
 	}
 }
 // 0.3.7

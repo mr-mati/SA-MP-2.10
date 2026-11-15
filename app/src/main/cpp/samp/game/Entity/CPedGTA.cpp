@@ -158,11 +158,10 @@ CPedGTA::~CPedGTA() {
 
 void CPedGTA::GiveWeapon(int iWeaponID, int iAmmo)
 {
-    int iModelID = 0;
-    iModelID = GameGetWeaponModelIDFromWeaponID(iWeaponID);
-    FLog("GiveWeapon, iModelID %d, iWeaponID %d", iModelID, iWeaponID);
+    if (iWeaponID <= 0 || iWeaponID > 46) return;
 
-    if (iModelID == -1 || iModelID == 350 || iModelID == 365) return;
+    int iModelID = GameGetWeaponModelIDFromWeaponID(iWeaponID);
+    if (iModelID <= 0 || iModelID == 350 || iModelID == 365) return;
 
     if (!CStreaming::TryLoadModel(iModelID))
         return;

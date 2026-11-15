@@ -571,8 +571,8 @@ void CPlayerPed::ResetDamageEntity()
 
 void CPlayerPed::GiveWeapon(int iWeaponId, int iAmmo)
 {
-	if(m_pPed)
-        m_pPed->GiveWeapon(iWeaponId, iAmmo);
+	if (iWeaponId <= 0 || iWeaponId > 46 || !m_pPed) return;
+	m_pPed->GiveWeapon(iWeaponId, iAmmo);
 }
 
 #include <dlfcn.h>

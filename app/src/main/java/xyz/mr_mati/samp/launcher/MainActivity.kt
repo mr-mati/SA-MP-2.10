@@ -406,6 +406,8 @@ class MainActivity : AppCompatActivity() {
                             }
                         }
 
+
+
                         GlassmorphicBottomBar(
                             selectedIndex = currentScreen,
                             onTabSelected = { index ->
@@ -424,14 +426,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun launchGameForServer(server: ServerEntity, nickname: String) {
+    private fun launchGameForServer(
+        server: ServerEntity,
+        nickname: String,
+        antiCheatSetter: ((xyz.mr_mati.samp.launcher.security.AntiCheatResult?) -> Unit)? = null
+    ) {
         if (isPermissionsGrantedState) {
             serversViewModel.prepareAndApplyServerConfig(server, nickname)
 
             val isBusy = downloadViewModel.uiState.isDownloading || downloadViewModel.uiState.isExtracting
             lifecycleScope.launch(Dispatchers.IO) {
-                val isDataValid = isGameDataValidAsync()
+                val acResult = xyz.mr_mati.samp.launcher.security.AntiCheatValidator.verifyGameData(applicationContext)
                 withContext(Dispatchers.Main) {
+                    if (acResult is xyz.mr_mati.samp.launcher.security.AntiCheatResult.Blocked) {
+                        antiCheatSetter?.invoke(acResult)
+                        return@withContext
+                    }
+                    val isDataValid = isGameDataValidAsync()
                     if (isDataValid && !isBusy) {
                         startGame()
                     } else {

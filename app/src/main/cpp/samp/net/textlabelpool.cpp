@@ -99,12 +99,20 @@ void C3DTextLabelPool::Render(ImGuiRenderer* renderer)
                             CVector matBone;
                             pPlayerPed->GetBonePosition(8, &matBone);
 
-                            vecTextPos.x = matBone.x + pTextLabel->vecPos.x;
-                            vecTextPos.y = matBone.y + pTextLabel->vecPos.y;
-                            vecTextPos.z = matBone.z + 0.23f + pTextLabel->vecPos.z;
+                            // IF the bone wasn't found or returned 0, fallback to standard ped matrix position!
+                            if (matBone.x == 0.0f && matBone.y == 0.0f && matBone.z == 0.0f) {
+                                matBone = pPlayerPed->m_pPed->GetMatrix().m_pos;
+                            }
 
-                            this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
-                                       pTextLabel->dwColor);
+                            // Avoid drawing if still at 0,0,0
+                            if (fabs(matBone.x) > 0.01f || fabs(matBone.y) > 0.01f || fabs(matBone.z) > 0.01f) {
+                                vecTextPos.x = matBone.x + pTextLabel->vecPos.x;
+                                vecTextPos.y = matBone.y + pTextLabel->vecPos.y;
+                                vecTextPos.z = matBone.z + 0.23f + pTextLabel->vecPos.z;
+
+                                this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
+                                           pTextLabel->dwColor);
+                            }
                         }
                     }
                 }
@@ -127,7 +135,8 @@ void C3DTextLabelPool::Render(ImGuiRenderer* renderer)
                 }
             }
             else {
-                if (pPlayerPed->m_pPed->GetDistanceFromPoint(pTextLabel->vecPos.x, pTextLabel->vecPos.y, pTextLabel->vecPos.z) <= pTextLabel->fDistance) {
+                vecTextPos = pTextLabel->vecPos;
+                if (pPlayerPed->m_pPed->GetDistanceFromPoint(vecTextPos.x, vecTextPos.y, vecTextPos.z) <= pTextLabel->fDistance) {
                     this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
                                pTextLabel->dwColor);
                 }

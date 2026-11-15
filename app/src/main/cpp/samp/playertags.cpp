@@ -53,18 +53,18 @@ void CPlayerTags::Render(ImGuiRenderer* renderer)
 						continue;
 					}
 
-					CPlayerPed* pPlayerPed = pRemotePlayer->GetPlayerPed();
+					CPlayerPed* pRemotePed = pRemotePlayer->GetPlayerPed();
 
-					if (pPlayerPed && pPlayerPed->m_pPed && pPlayerPed->m_pPed->m_pRwObject && pPlayerPed->m_pPed->IsAdded())
+					if (pRemotePed && pRemotePed->m_pPed && pRemotePed->m_pPed->m_pRwObject && pRemotePed->m_pPed->IsAdded())
 					{
-						if (pPlayerPed->m_pPed->GetDistanceFromCamera() <= pNetGame->m_pNetSet->fNameTagDrawDistance)
+						if (pRemotePed->m_pPed->GetDistanceFromCamera() <= pNetGame->m_pNetSet->fNameTagDrawDistance)
 						{
 							vecPos.x = 0.0f;
 							vecPos.y = 0.0f;
 							vecPos.z = 0.0f;
-							pPlayerPed->GetBonePosition(8, &vecPos);
+							pRemotePed->GetBonePosition(8, &vecPos);
 							if (vecPos.x == 0.0f && vecPos.y == 0.0f && vecPos.z == 0.0f) {
-								matPlayer = pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
+								matPlayer = pRemotePed->m_pPed->GetMatrix().ToRwMatrix();
 								vecPos.x = matPlayer.pos.x;
 								vecPos.y = matPlayer.pos.y;
 								vecPos.z = matPlayer.pos.z + 0.8f;
@@ -88,7 +88,7 @@ void CPlayerTags::Render(ImGuiRenderer* renderer)
 							sprintf(szNickBuf, "%s (%d)", pPlayerPool->GetPlayerName(playerId), playerId);
 							this->Draw(renderer,&vecPos, szNickBuf,
 								pRemotePlayer->GetPlayerColor(),
-								pPlayerPed->m_pPed->GetDistanceFromCamera(),
+								pRemotePed->m_pPed->GetDistanceFromCamera(),
 								pRemotePlayer->m_fReportedHealth,
 								pRemotePlayer->m_fReportedArmour,
 								pRemotePlayer->m_bIsAFK,

@@ -387,7 +387,8 @@ fun GameControlsContent(
                 weaponPosX = weaponPosX,
                 weaponPosY = weaponPosY,
                 weaponScale = weaponScale,
-                isWeaponVisible = isWeaponVisible
+                isWeaponVisible = isWeaponVisible,
+                userMacros = userMacros
             )
 
             // 6. Dialogs

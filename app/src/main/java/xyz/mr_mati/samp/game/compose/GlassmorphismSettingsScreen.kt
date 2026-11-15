@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 fun GlassmorphismSettingsScreen(
     isVisible: Boolean,
     onClose: () -> Unit,
+    userMacros: MutableState<List<xyz.mr_mati.samp.launcher.util.MacroItem>>,
     // Chat Settings
     chatPosX: MutableState<Float>,
     chatPosY: MutableState<Float>,
@@ -321,7 +322,6 @@ fun GlassmorphismSettingsScreen(
                                 val context = androidx.compose.ui.platform.LocalContext.current
                                 var macroLabelInput by remember { mutableStateOf("") }
                                 var macroCommandInput by remember { mutableStateOf("") }
-                                var currentMacrosList by remember { mutableStateOf(xyz.mr_mati.samp.launcher.util.MacroManager.getMacros(context)) }
 
                                 SettingsSection(title = "بایندینگ دستورات سریع (Macro Command Binder)") {
                                     Text(
@@ -358,8 +358,8 @@ fun GlassmorphismSettingsScreen(
                                                         label = macroLabelInput.trim(),
                                                         command = macroCommandInput.trim()
                                                     )
-                                                    val updated = currentMacrosList + newItem
-                                                    currentMacrosList = updated
+                                                    val updated = userMacros.value + newItem
+                                                    userMacros.value = updated
                                                     xyz.mr_mati.samp.launcher.util.MacroManager.saveMacros(context, updated)
                                                     macroLabelInput = ""
                                                     macroCommandInput = ""
@@ -375,7 +375,7 @@ fun GlassmorphismSettingsScreen(
                                     Spacer(modifier = Modifier.height(10.dp))
 
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        currentMacrosList.forEach { macro ->
+                                        userMacros.value.forEach { macro ->
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
@@ -394,8 +394,8 @@ fun GlassmorphismSettingsScreen(
                                                 }
                                                 IconButton(
                                                     onClick = {
-                                                        val updated = currentMacrosList.filter { it.id != macro.id }
-                                                        currentMacrosList = updated
+                                                        val updated = userMacros.value.filter { it.id != macro.id }
+                                                        userMacros.value = updated
                                                         xyz.mr_mati.samp.launcher.util.MacroManager.saveMacros(context, updated)
                                                     },
                                                     modifier = Modifier.size(28.dp)
@@ -710,6 +710,7 @@ fun PreviewSettings() {
     GlassmorphismSettingsScreen(
         isVisible = true,
         onClose = {},
+        userMacros = remember { mutableStateOf(emptyList()) },
         chatPosX = remember { mutableStateOf(10f) },
         chatPosY = remember { mutableStateOf(10f) },
         chatScale = remember { mutableStateOf(1f) },

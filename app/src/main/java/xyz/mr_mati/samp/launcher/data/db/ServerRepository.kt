@@ -19,14 +19,29 @@ class ServerRepository(private val context: Context) {
     val pinnedServer: Flow<ServerEntity?> = serverDao.getPinnedServer()
 
     suspend fun checkAndSeedInitialServers() {
+        if (serverDao.getServerCount() == 0) {
+            val defaultPresets = xyz.mr_mati.samp.launcher.network.ServerSyncClient.getDefaultPresetServers()
+            for (dto in defaultPresets) {
+                serverDao.insertServer(
+                    ServerEntity(
+                        name = dto.name,
+                        ip = dto.ip,
+                        port = dto.port,
+                        password = dto.password,
+                        isPinned = dto.isPinned,
+                        isDefaultPreset = true
+                    )
+                )
+            }
+        }
         syncOfficialServersFromBackend()
         refreshAllServersStatus()
     }
 
     suspend fun syncOfficialServersFromBackend() {
-        val officialServers = xyz.mr_mati.samp.launcher.network.ServerSyncClient.fetchOfficialServers()
-        if (officialServers.isNotEmpty()) {
-            val activeIps = officialServers.map { it.ip }.filter { it.isNotBlank() }
+        val networkServers = xyz.mr_mati.samp.launcher.network.ServerSyncClient.fetchOfficialServersFromNetwork()
+        if (networkServers.isNotEmpty()) {
+            val activeIps = networkServers.map { it.ip }.filter { it.isNotBlank() }
 
             // Clean up stale official preset servers that were removed from the backend API
             if (activeIps.isNotEmpty()) {
@@ -34,7 +49,7 @@ class ServerRepository(private val context: Context) {
             }
 
             val currentServers = serverDao.getAllServers().firstOrNull() ?: emptyList()
-            for (dto in officialServers) {
+            for (dto in networkServers) {
                 if (dto.ip.isBlank()) continue
                 
                 val existing = currentServers.find { it.ip == dto.ip && it.port == dto.port }

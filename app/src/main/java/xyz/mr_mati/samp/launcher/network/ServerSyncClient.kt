@@ -20,11 +20,13 @@ data class OfficialServerDto(
 )
 
 object ServerSyncClient {
-    private const val DEFAULT_API_URL = "http://185.204.170.199:8000/api/servers"
-    private const val FALLBACK_API_URL = "https://play.megacity.ir/api/servers"
+    private const val API_URL_1 = "http://185.204.170.199:8080/api/servers"
+    private const val API_URL_2 = "http://185.204.170.199:8000/api/servers"
+    private const val API_URL_3 = "https://samp-mobile.shop/api/servers"
+    private const val API_URL_4 = "https://play.megacity.ir/api/servers"
 
-    suspend fun fetchOfficialServers(): List<OfficialServerDto> = withContext(Dispatchers.IO) {
-        val urlsToTry = listOf(DEFAULT_API_URL, FALLBACK_API_URL)
+    suspend fun fetchOfficialServersFromNetwork(): List<OfficialServerDto> = withContext(Dispatchers.IO) {
+        val urlsToTry = listOf(API_URL_1, API_URL_2, API_URL_3, API_URL_4)
 
         for (urlStr in urlsToTry) {
             try {
@@ -46,11 +48,14 @@ object ServerSyncClient {
                     val result = mutableListOf<OfficialServerDto>()
                     for (i in 0 until jsonArray.length()) {
                         val obj = jsonArray.getJSONObject(i)
+                        val ip = obj.optString("ip", "").trim()
+                        if (ip.isBlank()) continue
+
                         result.add(
                             OfficialServerDto(
                                 id = obj.optString("id", ""),
                                 name = obj.optString("name", "Official Server"),
-                                ip = obj.optString("ip", ""),
+                                ip = ip,
                                 port = obj.optInt("port", 7777),
                                 password = obj.optString("password", ""),
                                 isPinned = obj.optBoolean("is_pinned", false),
@@ -67,7 +72,7 @@ object ServerSyncClient {
                 // Try next URL
             }
         }
-        return@withContext getDefaultPresetServers()
+        return@withContext emptyList()
     }
 
     fun getDefaultPresetServers(): List<OfficialServerDto> {

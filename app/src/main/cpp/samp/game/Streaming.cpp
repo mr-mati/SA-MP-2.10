@@ -22,7 +22,9 @@
 extern UI *pUI;
 
 bool CStreaming::TryLoadModel(int modelId) {
-    if (CStreaming::GetInfo(modelId).IsLoaded()) {
+    if (modelId < 0 || modelId >= CModelInfo::NUM_MODEL_INFOS) return false;
+
+    if (modelId < RESOURCE_ID_TOTAL && CStreaming::GetInfo(modelId).IsLoaded()) {
         return true;
     }
 
@@ -30,12 +32,11 @@ bool CStreaming::TryLoadModel(int modelId) {
         CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
         if (mi && mi->m_nTxdIndex != -1) {
             int txdModelId = TXDToModelId(mi->m_nTxdIndex);
-            if (!CStreaming::GetInfo(txdModelId).IsLoaded()) {
+            if (txdModelId >= 0 && txdModelId < RESOURCE_ID_TOTAL && !CStreaming::GetInfo(txdModelId).IsLoaded()) {
                 CStreaming::RequestModel(txdModelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
             }
         }
 
-        // Request default wheel models (1 & 11) for vehicles to avoid missing sub-components
         if (mi && mi->GetModelType() == MODEL_INFO_VEHICLE) {
             if (!CStreaming::GetInfo(1).IsLoaded()) {
                 CStreaming::RequestModel(1, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
@@ -46,23 +47,18 @@ bool CStreaming::TryLoadModel(int modelId) {
         }
     }
 
-    CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
-    CStreaming::LoadAllRequestedModels(false);
-    CStreaming::FlushChannels();
-    CStreaming::LoadAllRequestedModels(false);
-
-    if (CStreaming::GetInfo(modelId).IsLoaded()) {
-        return true;
-    }
-
-    int attempts = 0;
-    while (!CStreaming::GetInfo(modelId).IsLoaded() && attempts < 20) {
-        attempts++;
+    if (modelId < RESOURCE_ID_TOTAL) {
+        CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
         CStreaming::LoadAllRequestedModels(false);
+        if (CStreaming::GetInfo(modelId).IsLoaded()) {
+            return true;
+        }
         CStreaming::FlushChannels();
+        CStreaming::LoadAllRequestedModels(false);
+        return CStreaming::GetInfo(modelId).IsLoaded();
     }
 
-    return CStreaming::GetInfo(modelId).IsLoaded();
+    return CModelInfo::GetModelInfo(modelId) != nullptr;
 }
 
 // Finishes loading all channels. (So both channels will be `IDLE` after it returns)
@@ -106,6 +102,7 @@ void CStreaming::RemoveTxdModel(int32 modelId) {
 }
 
 void CStreaming::RemoveModelIfNoRefs(int32 modelId) {
+    if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
     CStreamingInfo& streamingInfo = GetInfo(modelId);
     if(streamingInfo.IsLoaded()) {
         auto mi = CModelInfo::GetModelInfo(modelId);
@@ -123,6 +120,7 @@ void CStreaming::SetModelIsDeletable(int32 modelId) {
 void CStreaming::RemoveModel(int32 modelId) {
     if(modelId == MODEL_MALE01)
         return;
+    if(modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
 
     CStreamingInfo& streamingInfo = GetInfo(modelId);
     if (streamingInfo.m_nLoadState == LOADSTATE_NOT_LOADED)
@@ -295,6 +293,7 @@ void CStreaming::InitImageList() {
 // Request a given model to be loaded.
 // Can be called on an already requested model to add `PRIORITY_REQUEST` flag
 void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
+    if(modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
     CStreamingInfo& info = GetInfo(modelId);
 
     switch (info.m_nLoadState) {

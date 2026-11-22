@@ -2,6 +2,8 @@
 #include "main.h"
 #include "../vendor/armhook/patch.h"
 
+extern uintptr_t LoadTexture(const char* texname);
+
 static inline bool IsValidStrPtr(const char* ptr) {
     uintptr_t addr = reinterpret_cast<uintptr_t>(ptr);
 #if defined(__LP64__) || defined(__aarch64__)
@@ -33,7 +35,6 @@ static int32 Hook_AddTxdSlot(const char* name, const char* dbName, bool keepCPU)
     return -1;
 }
 
-// محافظت کامل در برابر پاس دادن عدد (مثل 0x166) به جای رشته dbName در رجیستر X1/R1
 static void Hook_SetCurrentTxd(int32 index, const char* dbName) {
     if (index < 0) return;
     if (!IsValidStrPtr(dbName)) {
@@ -114,6 +115,11 @@ void CTxdStore::Initialise() {
 
 void CTxdStore::PushCurrentTxd() {
     CHook::CallFunction<void>("_ZN9CTxdStore14PushCurrentTxdEv");
+}
+
+RwTexture* CTxdStore::TxdStoreFindCB(const char* name) {
+    if (!IsValidStrPtr(name)) return nullptr;
+    return reinterpret_cast<RwTexture*>(LoadTexture(name));
 }
 
 void CTxdStore::PopCurrentTxd() {

@@ -1,4 +1,5 @@
 #include <GLES2/gl2.h>
+#include <cmath>
 #include <mutex>
 #include <unordered_set>
 #include <string>
@@ -281,17 +282,18 @@ int g_iLastRenderedObject;
 void CEntity_Render_hook(CEntityGTA* pEntity)
 {
     if (!pEntity || (uintptr_t)pEntity < 0x10000 || ((uintptr_t)pEntity & 3) != 0) return;
+    if (pEntity->m_pRwObject == nullptr) return;
 
-    if(iBuildingToRemoveCount > 1 && pEntity)
+    if(iBuildingToRemoveCount > 0 && pEntity)
     {
-        if(pNetGame && pNetGame->GetObjectPool() && *(uintptr_t*)pEntity != g_libGTASA+(VER_x32 ? 0x667D18:0x8300A0) && !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity))
+        if(pNetGame && pNetGame->GetObjectPool() && !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity))
         {
             for (auto &entry : RemoveBuildingData)
             {
-                float fDistance = GetDistance(entry.vecPos, pEntity->GetMatrix().m_pos);
-                if(fDistance <= entry.fRange)
+                if(pEntity->GetModelId() == entry.usModelIndex)
                 {
-                    if(pEntity->GetModelId() == entry.usModelIndex)
+                    float fDistance = GetDistance(entry.vecPos, pEntity->GetPosition());
+                    if(fDistance <= entry.fRange)
                     {
                         pEntity->m_bUsesCollision = 0;
                         pEntity->m_bCollisionProcessed = 0;
@@ -344,6 +346,7 @@ void (*CObject_Render)(CObjectGta* thiz);
 void CObject_Render_hook(CObjectGta* thiz)
 {
 	if(thiz == nullptr || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) return;
+	if(thiz->m_pRwObject == nullptr) return;
 
 	if(pNetGame)
 	{
@@ -2347,12 +2350,37 @@ static void UpdateCustomModsCdSizes() {
                 std::string baseName = lowerName.substr(0, lowerName.size() - 4);
                 int foundModelId = -1;
 
-                // 1. Check vehicles (400..611)
-                for (int vId = 400; vId <= 611; ++vId) {
-                    const char* vName = GetVehicleModelName(vId);
-                    if (vName && baseName == vName) {
-                        foundModelId = vId;
-                        break;
+                // 1. Check numeric model ID (e.g. "18888.dff")
+                try {
+                    int id = std::stoi(baseName);
+                    if (id >= 0 && id < TOTAL_DFF_MODEL_IDS) {
+                        foundModelId = id;
+                    }
+                } catch (...) {}
+
+                // 2. Check vehicles (400..611)
+                if (foundModelId == -1) {
+                    for (int vId = 400; vId <= 611; ++vId) {
+                        const char* vName = GetVehicleModelName(vId);
+                        if (vName && baseName == vName) {
+                            foundModelId = vId;
+                            break;
+                        }
+                    }
+                }
+
+                // 3. Check CModelInfo names
+                if (foundModelId == -1) {
+                    for (int mId = 0; mId < CModelInfo::NUM_MODEL_INFOS && mId < TOTAL_DFF_MODEL_IDS; ++mId) {
+                        CBaseModelInfo* mi = CModelInfo::GetModelInfo(mId);
+                        if (mi && mi->m_modelName[0] != '\0') {
+                            std::string mName = mi->m_modelName;
+                            std::transform(mName.begin(), mName.end(), mName.begin(), ::tolower);
+                            if (mName == baseName) {
+                                foundModelId = mId;
+                                break;
+                            }
+                        }
                     }
                 }
 
@@ -2428,6 +2456,8 @@ bool ConvertBufferToObject_hook(uint8* fileBuffer, int32 modelId) {
                 CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
                 if (mi && mi->m_modelName[0] != '\0') {
                     customFileName = std::string(mi->m_modelName) + ".dff";
+                } else {
+                    customFileName = std::to_string(modelId) + ".dff";
                 }
             }
         } else if (IsModelTXD(modelId)) {
@@ -2455,6 +2485,13 @@ bool ConvertBufferToObject_hook(uint8* fileBuffer, int32 modelId) {
         if (!customFileName.empty()) {
             std::string resolvedPath;
             FILE* f = OpenCustomModFile(customFileName, resolvedPath);
+            if (!f && IsModelDFF(modelId)) {
+                std::string altName = std::to_string(modelId) + ".dff";
+                if (altName != customFileName) {
+                    f = OpenCustomModFile(altName, resolvedPath);
+                    if (f) customFileName = altName;
+                }
+            }
 
             if (f) {
                 fseek(f, 0, SEEK_END);
@@ -2591,7 +2628,7 @@ static void CBaseModelInfo_AddRef_hook(uintptr_t thiz) {
 static void (*CEntity_AttachToRwObject_orig)(CEntityGTA* thiz, RwObject* obj, bool updateMatrix) = nullptr;
 static void CEntity_AttachToRwObject_hook(CEntityGTA* thiz, RwObject* obj, bool updateMatrix) {
     if (!thiz || !obj || reinterpret_cast<uintptr_t>(thiz) < 0x10000) return;
-    if (thiz->m_nModelIndex >= 20000 || !CModelInfo::GetModelInfo(thiz->m_nModelIndex)) return;
+    if (thiz->m_nModelIndex >= CModelInfo::NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(thiz->m_nModelIndex)) return;
     if (CEntity_AttachToRwObject_orig) CEntity_AttachToRwObject_orig(thiz, obj, updateMatrix);
 }
 
@@ -2622,8 +2659,8 @@ void InstallSpecialHooks()
 
     CHook::InlineHook("_Z11OS_FileReadPvS_i", &OS_FileRead_hook, &OS_FileRead);
 
-	CHook::InlineHook("_Z32_rxOpenGLDefaultAllInOneRenderCBP10RwResEntryPvhj", &rxOpenGLDefaultAllInOneRenderCB_hook, &rxOpenGLDefaultAllInOneRenderCB);
-	CHook::InlineHook("_ZN25CCustomBuildingDNPipeline18CustomPipeRenderCBEP10RwResEntryPvhj", &CCustomBuildingDNPipeline__CustomPipeRenderCB_hook, &CCustomBuildingDNPipeline__CustomPipeRenderCB);
+	// CHook::InlineHook("_Z32_rxOpenGLDefaultAllInOneRenderCBP10RwResEntryPvhj", &rxOpenGLDefaultAllInOneRenderCB_hook, &rxOpenGLDefaultAllInOneRenderCB);
+	// CHook::InlineHook("_ZN25CCustomBuildingDNPipeline18CustomPipeRenderCBEP10RwResEntryPvhj", &CCustomBuildingDNPipeline__CustomPipeRenderCB_hook, &CCustomBuildingDNPipeline__CustomPipeRenderCB);
 
     CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x001E59F0 : 0x280E44), &RwStreamOpen_hook, &RwStreamOpen_orig);
     CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x001E5958 : 0x280D24), &RwStreamClose_hook, &RwStreamClose_orig);
@@ -2634,8 +2671,61 @@ void InstallSpecialHooks()
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>   // If using OpenGL ES 2.0 or 3.0
 
+static void (*CPhysical_Add_orig)(CPhysical* thiz) = nullptr;
+static void CPhysical_Add_hook(CPhysical* thiz) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !thiz->m_matrix) return;
+
+    const CVector& pos = thiz->GetPosition();
+    if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z) ||
+        std::abs(pos.x) > 10000.0f || std::abs(pos.y) > 10000.0f) {
+        FLog("CPhysical_Add_hook::SKIPPED | reason=bad_pos | model=%d | pos=(%.2f, %.2f, %.2f)", thiz->m_nModelIndex, pos.x, pos.y, pos.z);
+        return;
+    }
+
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(thiz->m_nModelIndex);
+    if (!mi || !mi->m_pColModel) {
+        FLog("CPhysical_Add_hook::SKIPPED | reason=null_colModel | model=%d", thiz->m_nModelIndex);
+        return;
+    }
+
+    if (CPhysical_Add_orig) CPhysical_Add_orig(thiz);
+}
+
+static void (*CPhysical_RemoveAndAdd_orig)(CPhysical* thiz) = nullptr;
+static void CPhysical_RemoveAndAdd_hook(CPhysical* thiz) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !thiz->m_matrix) return;
+
+    const CVector& pos = thiz->GetPosition();
+    if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z) ||
+        std::abs(pos.x) > 10000.0f || std::abs(pos.y) > 10000.0f) {
+        FLog("CPhysical_RemoveAndAdd_hook::SKIPPED | reason=bad_pos | model=%d | pos=(%.2f, %.2f, %.2f)", thiz->m_nModelIndex, pos.x, pos.y, pos.z);
+        return;
+    }
+
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(thiz->m_nModelIndex);
+    if (!mi || !mi->m_pColModel) {
+        FLog("CPhysical_RemoveAndAdd_hook::SKIPPED | reason=null_colModel | model=%d", thiz->m_nModelIndex);
+        return;
+    }
+
+    if (CPhysical_RemoveAndAdd_orig) CPhysical_RemoveAndAdd_orig(thiz);
+}
+
+static RwBool (*RwTextureDestroy_orig)(RwTexture* texture) = nullptr;
+static RwBool RwTextureDestroy_hook(RwTexture* texture) {
+    uintptr_t addr = reinterpret_cast<uintptr_t>(texture);
+    if (addr < 0x10000 || (addr & 3) != 0 || (addr & 0xFFFFFFFFULL) == 0) {
+        return 0;
+    }
+    return RwTextureDestroy_orig ? RwTextureDestroy_orig(texture) : 0;
+}
+
 void InstallHooks()
 {
+    CHook::InlineHook("_ZN9CPhysical3AddEv", &CPhysical_Add_hook, &CPhysical_Add_orig);
+    CHook::InlineHook("_ZN9CPhysical12RemoveAndAddEv", &CPhysical_RemoveAndAdd_hook, &CPhysical_RemoveAndAdd_orig);
+    CHook::InlineHook("_Z16RwTextureDestroyP9RwTexture", &RwTextureDestroy_hook, &RwTextureDestroy_orig);
+
     CHook::Redirect("_Z13Render2dStuffv", &Render2dStuff);
     CHook::Redirect("_Z13RenderEffectsv", &RenderEffects);
     CHook::InlineHook("_Z14AND_TouchEventiiii", &AND_TouchEvent_hook, &AND_TouchEvent);

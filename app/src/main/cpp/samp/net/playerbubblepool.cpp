@@ -91,7 +91,7 @@ PlayerBubbleStruct *CPlayerBubblePool::New(PLAYERID playerId, const char *text, 
     PlayerBubbleStruct* playerBubbleStruct = new PlayerBubbleStruct;
     //Utils::cpToUtf8(m_pPlayerBubble[playerId]->szText, text);
     std::string GText = Encoding::cp2utf(text);
-    strcpy(playerBubbleStruct->szText, GText.c_str());
+    snprintf(playerBubbleStruct->szText, sizeof(playerBubbleStruct->szText), "%s", GText.c_str());
 
     playerBubbleStruct->fDistance = distance;
     playerBubbleStruct->uiExpireTime = GetTickCount() + time;

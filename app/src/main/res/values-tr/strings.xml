@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Farsça SA-MP</string>
+    <string name="action_settings">Ayarlar</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">FARSÇA SA-MP</string>
+    <string name="splash_subtitle">KAMU SAMP MOBİL BAŞLATICI</string>
+    <string name="splash_loading">YÜKLENİYORUZ. . .</string>
+    <string name="splash_original_launcher">Genel Başlatıcıyı Kullan</string>
+    <string name="select_language_title">Tercih Edilen Dili Seçin</string>
+    <string name="select_language_subtitle">Devam etmek için lütfen dilinizi seçin</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">Merhaba%1$s</string>
+    <string name="launcher_default_player">Oyuncu</string>
+    <string name="launcher_welcome_sub">Farsça SA-MP Public Launcher\'a hoş geldiniz!</string>
+    <string name="launcher_edit_nickname">Adı Düzenle</string>
+    <string name="launcher_perm_title">Sesli Sohbet ve Depolama İzinleri</string>
+    <string name="launcher_perm_desc">Sesli sohbet ve veri yönetimi için izinler gereklidir.</string>
+    <string name="launcher_perm_grant">Hibe</string>
+    <string name="launcher_enter_server">Sunucuya Katılın</string>
+    <string name="launcher_menu_downloads">İndirilenler</string>
+    <string name="launcher_menu_downloads_sub">Verileri indirin ve yönetin</string>
+    <string name="launcher_menu_guide">Rehber</string>
+    <string name="launcher_menu_guide_sub">Başlatıcı kuralları ve bilgileri</string>
+    <string name="launcher_menu_about">Hakkında</string>
+    <string name="launcher_menu_about_sub">Farsça Başlatıcı</string>
+    <string name="launcher_menu_contact">Bize Ulaşın</string>
+    <string name="launcher_menu_contact_sub">Telegram Destek Kanalı</string>
+    <string name="launcher_server_info_title">Ana Ekranda Aktif Sunucu</string>
+    <string name="launcher_server_mode">Farsça SA-MP İstemcisi</string>
+    <string name="launcher_server_desc">Optimize edilmiş grafikler, tam sunucu desteği ve özel Sesli Sohbet ile en iyi SA-MP Android deneyimi.</string>
+    <string name="launcher_server_address">Adres:%1$s:%2$d</string>
+    <string name="launcher_close">Kapat</string>
+    <string name="launcher_guide_title">Farsça SA-MP Kullanım Kılavuzu</string>
+    <string name="launcher_guide_content">1. Takma adınız İsim_İsim formatında olmalıdır.
+2. Sunucular sekmesinde sunucu ekleyebilir veya düzenleyebilirsiniz.
+3. Bir sunucunun sabitlenmesi, onu ana ekranda görüntüler.
+4. Sunucularda hile yapmak yasaklanmayla sonuçlanacaktır.</string>
+    <string name="launcher_about_title">Farsça SA-MP Hakkında</string>
+    <string name="launcher_about_content">Farsça SA-MP Public Launcher, tüm SA-MP Android sunucularına hızlı ve kolay bağlantı sağlar.</string>
+    <string name="launcher_subtitle">Android için Genel SA-MP İstemcisi</string>
+    <string name="launcher_pinned_servers_title">Sabitlenmiş Sunucularınız</string>
+    <string name="launcher_view_all_servers">Tüm Sunucuları Görüntüle</string>
+    <string name="launcher_no_pinned_title">Henüz sabitlenmiş bir sunucu yok</string>
+    <string name="launcher_no_pinned_desc">Buraya hızlı erişim için Sunucular sekmesinden bir sunucuyu sabitleyin.</string>
+    <string name="launcher_go_to_servers">Sunuculara Git</string>
+    <string name="launcher_featured_servers">Öne Çıkan Sunucular</string>
+    <string name="launcher_join_game">Oyuna Katıl</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">San Andreas Haritası</string>
+    <string name="map_dialog_sub_3d">3D Görünüm | Ara noktayı ayarlamak için haritaya dokunun</string>
+    <string name="map_dialog_sub_2d">2D Görünüm | Ara noktayı ayarlamak için haritaya dokunun</string>
+    <string name="map_close">Haritayı Kapat</string>
+    <string name="map_your_location">Mevcut Konum: X:%1$.0f| Y:%2$.0f</string>
+    <string name="map_route_distance_km">Yol Güzergahı |%1$.1fkm</string>
+    <string name="map_route_distance_m">Yol Güzergahı |%1$dm</string>
+    <string name="map_delete_route">Yol Noktasını Kaldır</string>
+    <string name="map_toggle_3d">3D / 2D Görünümü Değiştir</string>
+    <string name="map_toggle_satellite">Harita Stilini Değiştir (Uydu / Standart)</string>
+    <string name="map_zoom_in">Yakınlaştır</string>
+    <string name="map_zoom_out">Uzaklaştır</string>
+    <string name="map_center_player">Oyuncuya Yeniden Yakınlaştır</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Oyun Ayarları</string>
+    <string name="settings_language">Uygulama Dili</string>
+    <string name="settings_language_sub">Başlatıcı arayüzü için dil seçin</string>
+    <string name="settings_back">Geri</string>
+    <string name="settings_save">Ayarları Kaydet</string>
+    <string name="settings_account_title">Takma ad</string>
+    <string name="settings_account_hint">örneğin: John_Doe</string>
+    <string name="settings_graphics_title">Grafikler ve Görseller</string>
+    <string name="settings_fps_limit">FPS Sınırı</string>
+    <string name="settings_draw_distance">Mesafeyi Çiz</string>
+    <string name="settings_shadows">Gölge Kalitesi</string>
+    <string name="settings_shadow_off">Kapalı</string>
+    <string name="settings_shadow_low">Düşük</string>
+    <string name="settings_shadow_medium">Orta</string>
+    <string name="settings_shadow_high">Yüksek</string>
+    <string name="settings_fps_counter">FPS Sayacı Göstergesi</string>
+    <string name="settings_pc_money">PC Para Stili</string>
+    <string name="settings_hud_title">HUD ve Sohbet Ayarları</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">Genel</string>
+    <string name="tab_chat_map">Sohbet ve Harita</string>
+    <string name="tab_hud">HUD</string>
+    <string name="tab_vehicle">Araç</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">Genel Özellikler</string>
+    <string name="settings_voice_chat_title">Sesli Sohbet</string>
+    <string name="settings_voice_chat_sub">Oyun içi sesli iletişim sistemini etkinleştirin</string>
+    <string name="settings_fast_connect_title">Hızlı Bağlantı</string>
+    <string name="settings_fast_connect_sub">Yeniden bağlanırken bekleme süresini azaltın</string>
+    <string name="settings_fps_counter_title">FPS Sayacı Göstergesi</string>
+    <string name="settings_fps_counter_sub">Ekranın üst kısmında canlı kare hızı ekranı</string>
+    <string name="settings_auto_reconnect_title">Otomatik Yeniden Bağlanma</string>
+    <string name="settings_auto_reconnect_sub">Bağlantı koparsa otomatik olarak yeniden bağlan</string>
+    <string name="settings_widescreen_title">Geniş Ekran Düzeltme</string>
+    <string name="settings_widescreen_sub">Modern ekranlar için en boy oranını optimize edin</string>
+    <string name="settings_streamer_title">Yayıncı Modu</string>
+    <string name="settings_streamer_sub">Kayıt sırasında sunucu IP\'sini ve hassas bilgileri gizleyin</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">Sohbet, Yazı Tipi ve Mini Harita Ayarları</string>
+    <string name="settings_chat_bg_title">Cam Sohbet Arka Planı</string>
+    <string name="settings_chat_bg_sub">Sohbet metninin arkasında yarı saydam arka planı görüntüle</string>
+    <string name="settings_chat_font_weight_title">Sohbet Yazı Tipi Ağırlığı</string>
+    <string name="settings_chat_weight_normal_label">normal</string>
+    <string name="settings_chat_weight_medium_label">Orta</string>
+    <string name="settings_chat_weight_bold_label">Kalın</string>
+    <string name="settings_chat_pos_x_title">Sohbet Yatay Konumu:%1$d</string>
+    <string name="settings_chat_pos_y_title">Sohbet Dikey Konumu:%1$d</string>
+    <string name="settings_chat_scale_title">Sohbet Boyutu:%1$.2fx</string>
+    <string name="settings_minimap_title">Mini Harita ve Harita Ayarları</string>
+    <string name="settings_minimap_pos_x">MiniMap Yatay Konumu:%1$d</string>
+    <string name="settings_minimap_pos_y">MiniMap Dikey Konumu:%1$d</string>
+    <string name="settings_minimap_scale">Mini Harita Boyutu:%1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">Canlı Önizleme ve HUD Ayarları</string>
+    <string name="settings_hud_canvas_label">Canlı Oyun İçi Öğeler Önizlemesi:</string>
+    <string name="settings_hud_custom_title">Özel HUD\'yi Etkinleştir</string>
+    <string name="settings_hud_custom_sub">Sağlığı, Zırhı, Parayı ve Silahı modern tarzda görüntüleyin</string>
+    <string name="settings_hud_hp">HP Çubuğu</string>
+    <string name="settings_hud_shield">Zırh Çubuğu</string>
+    <string name="settings_hud_money">Para</string>
+    <string name="settings_hud_weapon">Silah</string>
+    <string name="settings_hud_pos_x">HUD Yatay Konum:%1$d</string>
+    <string name="settings_hud_pos_y">HUD Dikey Konum:%1$d</string>
+    <string name="settings_hud_scale">HUD Ölçeği:%1$.2fx</string>
+    <string name="settings_voice_scale">Ses Düğmesi Ölçeği:%1$.2fx</string>
+    <string name="settings_reset_hud_positions">Pozisyonları Sıfırla</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">Araç Ayarları ve Kontrolleri</string>
+    <string name="settings_vehicle_preview_near">Aracın yakınındayken önizleme:</string>
+    <string name="settings_vehicle_preview_inside">Aracın içindeyken önizleme:</string>
+    <string name="settings_vehicle_panel_title">Araç Kontrol Panelini Etkinleştir</string>
+    <string name="settings_vehicle_panel_sub">Sürüş sırasında Motor, Işık ve Kilit düğmelerini görüntüleyin</string>
+    <string name="settings_vehicle_engine_title">Motor Çalıştırma Düğmesi</string>
+    <string name="settings_vehicle_light_title">Işıklar Düğmesi</string>
+    <string name="settings_vehicle_lock_title">Kapı Kilit Düğmesi</string>
+    <string name="settings_vehicle_passenger_scale">Yolcu Düğmesi Boyutu:%1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">Yolcu Yatay Konumu:%1$d</string>
+    <string name="settings_vehicle_passenger_pos_y">Yolcu Dikey Konumu:%1$d</string>
+    <string name="settings_vehicle_panel_pos_x">Araç Paneli Yatay Konum:%1$d</string>
+    <string name="settings_vehicle_panel_pos_y">Araç Paneli Dikey Konumu:%1$d</string>
+    <string name="settings_vehicle_panel_scale">Araç Paneli Boyutu:%1$.2fx</string>
+    <string name="settings_btn_passenger">G - Yolcu</string>
+    <string name="settings_btn_engine">Motor</string>
+    <string name="settings_btn_light">Işıklar</string>
+    <string name="settings_btn_lock">Kilit</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">Sunucu Yönetimi</string>
+    <string name="servers_subtitle">Favori sunucularınızı ekleyin ve yönetin</string>
+    <string name="servers_add_button">Sunucu Ekle</string>
+    <string name="servers_search_placeholder">Sunucu adını veya IP adresini arayın...</string>
+    <string name="servers_dialog_add_title">Yeni Sunucu Ekle</string>
+    <string name="servers_dialog_edit_title">Sunucuyu Düzenle</string>
+    <string name="servers_dialog_name">Sunucu Adı</string>
+    <string name="servers_dialog_ip">Sunucu IP Adresi</string>
+    <string name="servers_dialog_port">Liman</string>
+    <string name="servers_dialog_pass">Şifre (İsteğe Bağlı)</string>
+    <string name="servers_dialog_save">Sunucuyu Kaydet</string>
+    <string name="servers_dialog_delete_title">Sunucuyu Sil</string>
+    <string name="servers_dialog_delete_desc">%1$s\'i listenizden silmek istediğinizden emin misiniz?</string>
+    <string name="servers_dialog_delete_confirm">Evet, Sil</string>
+    <string name="servers_dialog_ip_hint">Sunucu Adresi (örn. play.server.com:7777)</string>
+    <string name="servers_dialog_name_hint">Özel Başlık (İsteğe bağlı)</string>
+    <string name="servers_dialog_pass_hint">Sunucu Şifresi (İsteğe bağlı)</string>
+    <string name="servers_err_ip_required">Sunucu adresi gerekli.</string>
+    <string name="servers_err_ip_invalid">Geçersiz IP adresi.</string>
+    <string name="launcher_edit_nickname_title">Takma Adı Düzenle</string>
+    <string name="launcher_edit_nickname_hint">Takma adınız Name_Name biçiminde olmalıdır (ör. John_Doe)</string>
+    <string name="launcher_edit_nickname_sub">Takma adınızı düzenlemek için dokunun</string>
+    <string name="launcher_menu_servers_sub">Sunucu ekleme ve yönetme</string>
+    <string name="launcher_menu_settings_sub">Grafikler ve sohbet seçenekleri</string>
+    <string name="launcher_change_server">Sunucuyu Değiştir</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">Oyun Verilerini İndirme</string>
+    <string name="download_status_installed">Veriler yüklendi ve oynatılmaya hazır</string>
+    <string name="download_status_temp_zip">İndirilen veri dosyası mevcut (çıkarılmaya hazır)</string>
+    <string name="download_status_missing">Veri bulunamadı (indirilmesi gerekiyor)</string>
+    <string name="download_btn_start">Yeni İndirmeyi Başlat</string>
+    <string name="download_btn_resume">İndirmeye Devam Et</string>
+    <string name="download_btn_extract">Mevcut Verileri Yeniden Çıkarın</string>
+    <string name="download_btn_pause">İndirmeyi Duraklat</string>
+    <string name="download_btn_cancel">İptal</string>
+    <string name="download_btn_delete">Oyun Verilerini Sil</string>
+    <string name="download_preparing">Hazırlanıyor...</string>
+    <string name="download_extracting">Çıkarılıyor...</string>
+    <string name="download_downloading">İndiriliyor...</string>
+    <string name="download_paused">İndirme Duraklatıldı</string>
+    <string name="download_speed">Hız:%1$s</string>
+    <string name="download_check_updates">Sunucu Güncellemelerini Kontrol Edin</string>
+    <string name="download_data_presence_ok">Oyun verileri cihazda doğrulandı.</string>
+    <string name="download_data_presence_missing">Oynamak için tam verinin indirilmesi gerekir.</string>
+    <string name="download_install_path">Kurulum Yolu:%1$s</string>
+    <string name="download_delete_title">Oyun Verilerini Sil</string>
+    <string name="download_delete_desc">Tüm oyun verilerini silmek istediğinizden emin misiniz? Oynamak için yeniden indirmeniz gerekecek.</string>
+    <string name="download_delete_confirm">Evet, Sil</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">Oyun Verileri Eksik veya Eksik!</string>
+    <string name="dialog_missing_data_desc">Oynamak için oyun verilerinin indirilmesi gerekir.
+İndirilenler\'i şimdi açmak ister misiniz?</string>
+    <string name="dialog_btn_download">Verileri İndir</string>
+    <string name="dialog_btn_cancel">İptal</string>
+    <string name="dialog_btn_confirm">Onayla</string>
+    <string name="dialog_btn_ok">tamam</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">Destek ve İletişim</string>
+    <string name="support_sub">Destek, hata raporları ve sunucu güncellemeleri için bizimle iletişime geçin:</string>
+    <string name="support_discord">Discord Sunucusu</string>
+    <string name="support_telegram">Telegram Destek Kanalı</string>
+    <string name="support_website">Resmi Web Sitesi</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">Oyun Verilerini İndirme</string>
+    <string name="notification_channel_desc">Farsça SA-MP için indirme ve çıkarma ilerlemesi</string>
+    <string name="notification_title_extracting">Farsça SA-MP Oyun Verilerini Çıkarma</string>
+    <string name="notification_title_paused">Oyun Verilerini İndirme (Duraklatıldı)</string>
+    <string name="notification_title_downloading">Farsça SA-MP Oyun Verilerini İndirme</string>
+    <string name="notification_action_resume">Devam et</string>
+    <string name="notification_action_pause">Duraklat</string>
+    <string name="notification_action_cancel">İptal</string>
+
+    <string name="settings_save_btn">Ayarları Kaydet ve Oyunla Senkronize Et</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_servers">Sunucular</string>
+    <string name="nav_downloads">İndirilenler</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">Bağlan ve Sunucuya Katıl</string>
+    <string name="servers_no_search_results">Aramayla eşleşen sunucu bulunamadı.</string>
+    <string name="servers_empty_list">Listede sunucu yok.
+Yeni bir sunucu eklemek için \'Sunucu Ekle\'ye dokunun.</string>
+    <string name="servers_official_tag">Resmi Sunucu</string>
+    <string name="servers_player_count">%1$d/%2$dOyuncular</string>
+    <string name="launcher_server_active">Aktif Sunucu</string>
+    <string name="launcher_server_offline">Çevrimdışı</string>
+    <string name="launcher_online_players">Çevrimiçi Oyuncular:</string>
+    <string name="download_management_title">Oyun Verileri ve İndirmeler</string>
+    <string name="download_status_card_title">Oyun Veri Durumu</string>
+    <string name="download_tag_installed">Yüklendi</string>
+    <string name="download_tag_temp_zip">Çıkarılmaya Hazır</string>
+    <string name="download_tag_downloading">İndiriliyor</string>
+    <string name="download_tag_missing">Bulunamadı</string>
+    <string name="download_path_label">Kontrol Edilen Yol:</string>
+    <string name="scoreboard_online_players">Çevrimiçi Oyuncular:%1$d</string>
+    <string name="scoreboard_search_hint">Oyuncu ara...</string>
+    <string name="scoreboard_col_name">Oyuncu Adı</string>
+    <string name="scoreboard_col_score">Puan</string>
+    <string name="scoreboard_col_ping">ping</string>
+    <string name="chat_input_hint">Yazmak için dokunun...</string>
+    <string name="chat_send">Gönder</string>
+    <string name="dialog_password_hint">Şifreyi girin...</string>
+    <string name="dialog_text_hint">Metni girin...</string>
+    <string name="settings_perf_section">Performans ve FPS Ayarları</string>
+    <string name="settings_fps_sub">Aşırı ısınmayı ve kare düşmelerini önlemek için 30 veya 60 FPS sınırını seçin.</string>
+    <string name="fps_30_cool">30 FPS (Harika)</string>
+    <string name="fps_60_normal">60 FPS (Normal)</string>
+    <string name="fps_90_max">90 FPS (Maks.)</string>
+    <string name="draw_dist_low">Düşük (Pürüzsüz)</string>
+    <string name="draw_dist_med">Orta</string>
+    <string name="draw_dist_high">Yüksek</string>
+    <string name="booster_cleaning">RAM\'i optimize etme ve serbest bırakma...</string>
+    <string name="booster_done">Optimizasyon tamamlandı!</string>
+    <string name="booster_ram_info">Serbest bırakıldı:%1$dMB | Boş RAM:%2$dMB</string>
+    <string name="server_sync_downloading">Sunucu Güncellemesi İndiriliyor</string>
+    <string name="server_sync_checking">Sunucu modları kontrol ediliyor ve getiriliyor...</string>
+    <string name="server_sync_fetching">İndiriliyor...</string>
+    <string name="server_sync_file_progress">%2$ddosyası%1$d</string>
+    <string name="update_app_forced_title">Zorunlu Uygulama Güncellemesi</string>
+    <string name="update_app_available_title">Yeni Uygulama Sürümü Mevcut</string>
+    <string name="update_app_download_btn">Güncellemeyi İndir</string>
+    <string name="update_app_later_btn">Daha Sonra / Oyun Oyna</string>
+    <string name="update_app_support_btn">Müşteri Desteği</string>
+    <string name="update_app_no_link">İndirme bağlantısı henüz sunucuda mevcut değil.</string>
+    <string name="update_data_forced_title">Zorunlu Oyun Veri Güncellemesi</string>
+    <string name="update_data_available_title">Oyun Veri Güncellemesi Mevcut</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">Sunucu kontrol ediliyor...</string>
+    <string name="download_status_new_version">Yeni sürüm mevcut!</string>
+    <string name="download_status_latest_version">En son sürümü kullanıyorsunuz (%1$s)</string>
+    <string name="download_status_conn_error">Sunucuyla bağlantı hatası</string>
+    <string name="download_status_check_error">Güncellemeler kontrol edilirken hata oluştu</string>
+    <string name="download_status_unchecked">İşaretlenmedi</string>
+    <string name="download_status_unknown">Bilinmiyor</string>
+    <string name="download_status_ready">İndirmeye hazır</string>
+    <string name="download_status_already_installed">Veriler zaten yüklü. Tekrar indirmek için önce mevcut verileri silin.</string>
+    <string name="download_status_insufficient_storage">Yetersiz depolama alanı! (%1$dMB boş, en az 1500 MB gerekli)</string>
+    <string name="download_status_resuming">Oyun verilerinin indirilmesine devam ediliyor...</string>
+    <string name="download_status_starting">Oyun verilerinin indirilmesi başlatılıyor...</string>
+    <string name="download_status_progress">Veriler indiriliyor... (%1$d%%)</string>
+    <string name="download_status_unpacking">Oyun verileri çıkarılıyor (Paketin açılması)...</string>
+    <string name="download_status_err_403">Erişim reddedildi (Durum 403 Yasak). Sunucu indirmeyi engelledi.</string>
+    <string name="download_status_err_404">Veri dosyası sunucuda bulunamadı (404 Bulunamadı).</string>
+    <string name="download_status_err_server">Geçici sunucu hatası (Kod%1$d). Lütfen daha sonra tekrar deneyin.</string>
+    <string name="download_status_err_generic">Veri indirilirken hata oluştu! Lütfen internet bağlantınızı kontrol edin.</string>
+    <string name="download_status_reextracting">Mevcut veriler yeniden çıkarılıyor...</string>
+    <string name="download_status_unpacking_file">Yeniden Oluşturma/Çıkartma:%1$s(%2$d%%)</string>
+    <string name="download_status_success">Çıkarma başarıyla tamamlandı! Oyun verileri oynamaya hazır.</string>
+    <string name="toast_download_required">Sunucuya katılmak için önce oyun verilerinin indirilmesi gerekir.</string>
+    <string name="toast_support_tg">Destek: t.me/%1$s</string>
+    <string name="toast_checking_server_update">Sunucu güncellemesi kontrol ediliyor...</string>
+    <string name="toast_game_launch_error">Oyun başlatma hatası:%1$s</string>
+    <string name="toast_server_added">Sunucu%1$sbaşarıyla eklendi.</string>
+    <string name="settings_quality_medium">Orta</string>
+    <string name="settings_fps_counter_label">FPS Sayacı Göstergesi</string>
+    <string name="settings_pc_money_label">PC Para Stili</string>
+    <string name="settings_chat_section_label">Sohbet Ayarları</string>
+    <string name="settings_chat_bg_label">Cam Sohbet Arka Planı</string>
+    <string name="settings_chat_font_weight_label">Sohbet Yazı Tipi Ağırlığı</string>
+    <string name="settings_chat_weight_normal">normal</string>
+    <string name="settings_chat_weight_medium">Orta</string>
+    <string name="settings_chat_weight_bold">Kalın</string>
+    <string name="settings_chat_pos_x_label">Sohbet Yatay Konumu (X)</string>
+    <string name="settings_chat_pos_y_label">Sohbet Dikey Konumu (Y)</string>
+    <string name="settings_chat_scale_label">Sohbet Boyutu (Ölçek)</string>
+    <string name="settings_minimap_section_label">Mini Harita ve Harita Ayarları</string>
+    <string name="settings_minimap_pos_x_label">MiniMap Yatay Konumu (X)</string>
+    <string name="settings_minimap_pos_y_label">MiniMap Dikey Konumu (Y)</string>
+    <string name="settings_minimap_scale_label">MiniMap Boyutu (Ölçek)</string>
+    <string name="settings_macro_binder_title">Makro Komut Dosyası</string>
+    <string name="settings_macro_binder_sub">Sık kullanılan komutları, cam sohbet düğmelerinde görüntülenmek üzere kısa bir başlıkla kaydedin.</string>
+    <string name="settings_macro_title_hint">Başlık (örn. Medkit)</string>
+    <string name="settings_macro_cmd_hint">Komut (örn. /usemedkit)</string>
+    <string name="settings_macro_add_btn">+ Makro Ekle</string>
+    <string name="settings_hud_controls_title">Özel HUD ve Kontrol Ayarları</string>
+    <string name="settings_custom_hud_pro">Özel Profesyonel HUD</string>
+    <string name="settings_enable_custom_hud">Özel HUD\'yi Etkinleştir</string>
+    <string name="settings_hud_pos_x_label">HUD Yatay Konum (X)</string>
+    <string name="settings_hud_pos_y_label">HUD Dikey Konumu (Y)</string>
+    <string name="settings_hud_scale_label">HUD Genel Ölçeği</string>
+    <string name="settings_minimap_settings_title">Mini Harita Ayarları</string>
+    <string name="settings_minimap_zoom_format">Mini Harita Yakınlaştırması:%1$.1fx</string>
+    <string name="settings_hp_gauge_title">Sağlık Göstergesi (HP) Ayarları</string>
+    <string name="settings_show_hp_gauge">Sağlık Göstergesini Göster</string>
+    <string name="settings_hp_pos_x">Sağlık Göstergesi X Konumu</string>
+    <string name="settings_hp_pos_y">Sağlık Göstergesi Y Konumu</string>
+    <string name="settings_hp_scale">Sağlık Ölçer Boyutu</string>
+    <string name="settings_shield_gauge_title">Kalkan Ölçer Ayarları</string>
+    <string name="settings_show_shield_gauge">Kalkan Göstergesini Göster</string>
+    <string name="settings_shield_pos_x">Kalkan Ölçer X Konumu</string>
+    <string name="settings_shield_pos_y">Kalkan Göstergesi Y Konumu</string>
+    <string name="settings_shield_scale">Kalkan Ölçer Boyutu</string>
+    <string name="settings_breath_gauge_title">Oksijen/Nefes Ölçer Ayarları</string>
+    <string name="anticheat_unauthorized_files">Oyun veri klasöründe yetkisiz dosyalar (Hileler/CLEO) algılandı.</string>
+    <string name="migration_progress">Eski veriler /storage/emulated/0/GTA\'dan yeni konuma taşınıyor...</string>
+    <string name="modsync_running">Senkronizasyon çalışıyor.</string>
+    <string name="modsync_manifest_fetching">Sunucu bildirimi alınıyor...</string>
+    <string name="modsync_manifest_err">Sunucu bildirimi alınırken hata oluştu (Kod%1$d)</string>
+    <string name="modsync_no_new_mods">Sunucu için yeni mod bulunamadı.</string>
+    <string name="modsync_cleaning_inactive">Etkin olmayan modlar temizleniyor...</string>
+    <string name="modsync_all_up_to_date">Tüm modlar güncel.</string>
+    <string name="modsync_complete_success">Sunucu güncellemesi başarıyla tamamlandı.</string>
+    <string name="modsync_success_count">Mod senkronizasyonu tamamlandı (%1$ddosyaları indirildi)</string>
+    <string name="modsync_err_generic">Mod senkronizasyon hatası:%1$s</string>
+    <string name="modsync_downloading_file">İndiriliyor:%1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">Oksijen/Nefes Göstergesini Göster</string>
+    <string name="settings_breath_pos_x">Oksijen X Konumu</string>
+    <string name="settings_breath_pos_y">Oksijen Y Konumu</string>
+    <string name="settings_breath_scale">Oksijen Ölçer Boyutu</string>
+    <string name="settings_money_title">Para Görüntüleme Ayarları</string>
+    <string name="settings_show_money">Para Kartını Göster</string>
+    <string name="settings_money_pos_x">Para X Pozisyonu</string>
+    <string name="settings_money_pos_y">Para Y Pozisyonu</string>
+    <string name="settings_money_scale">Para Kartı Boyutu</string>
+    <string name="settings_weapon_title">Silah Görüntüleme Ayarları</string>
+    <string name="settings_show_weapon">Silah Kartını Göster</string>
+    <string name="settings_weapon_pos_x">Silah X Konumu</string>
+    <string name="settings_weapon_pos_y">Silah Y Konumu</string>
+    <string name="settings_weapon_scale">Silah Kartı Boyutu</string>
+    <string name="settings_reset_hud_btn">HUD Konumlarını Sıfırla</string>
+    <string name="settings_voice_chat_title_sec">Sesli Sohbet</string>
+    <string name="settings_voice_chat_btn_show">Sesli Sohbet Düğmesini Göster</string>
+    <string name="settings_voice_pos_x">Ses Düğmesi Yatay Konumu (X)</string>
+    <string name="settings_voice_pos_y">Ses Düğmesi Dikey Konumu (Y)</string>
+    <string name="settings_voice_scale_label">Ses Düğmesi Boyutu (Ölçek)</string>
+    <string name="settings_samp_menu_title">SAMP Ana Menüsü</string>
+    <string name="settings_samp_menu_pos_x">Menü Yatay Konumu (X)</string>
+    <string name="settings_samp_menu_pos_y">Menü Dikey Konumu (Y)</string>
+    <string name="settings_samp_menu_scale">Menü Boyutu (Ölçek)</string>
+    <string name="settings_passenger_title">Yolcu Giriş Butonu (YOLCU)</string>
+    <string name="settings_passenger_pos_x">Yolcu Butonu Yatay Konumu (X)</string>
+    <string name="settings_passenger_pos_y">Yolcu Butonu Dikey Konumu (Y)</string>
+    <string name="settings_passenger_scale_label">Yolcu Düğme Boyutu (Ölçek)</string>
+    <string name="settings_vehicle_panel_section">Araç Kontrol Paneli Ayarları</string>
+    <string name="settings_vehicle_panel_show">Araç Eylemleri Panelini Göster</string>
+    <string name="settings_engine_btn_show">Motor Değiştirme Düğmesi</string>
+    <string name="settings_engine_cmd_label">Motor Komutu:</string>
+    <string name="settings_lights_btn_show">Işıklar Açma/Kapama Düğmesi</string>
+    <string name="settings_lights_cmd_label">Işık Komutu:</string>
+    <string name="settings_lock_btn_show">Kapı Kilit Düğmesi</string>
+    <string name="settings_lock_cmd_label">Kilit Komutu:</string>
+    <string name="settings_vehicle_panel_pos_size">Araç Paneli Konumu ve Boyutu</string>
+    <string name="settings_vehicle_panel_pos_x_label">Araç Paneli Yatay Konumu (X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">Araç Paneli Dikey Konumu (Y)</string>
+    <string name="settings_vehicle_panel_scale_label">Araç Paneli Boyutu (Ölçek)</string>
+    <string name="settings_save_exit_btn">Kaydet ve Çık</string>
+    <string name="download_status_extract_error">Dosyalar çıkarılırken hata oluştu!</string>
+    <string name="download_status_cleaning">Oyun verileri temizleniyor...</string>
+    <string name="download_status_deleted_success">Oyun verileri başarıyla silindi. Artık tekrar indirebilirsiniz.</string>
+    <string name="download_status_cancelled">İndirme iptal edildi.</string>
+</resources>

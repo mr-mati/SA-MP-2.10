@@ -51,6 +51,10 @@ public:
 		return m_LocalPlayerID;
 	}
 
+	PLAYERID GetLastPlayerID() const {
+		return (PLAYERID)m_iLastPlayerID;
+	}
+
 	int GetLocalPlayerScore() {
 		return m_iLocalPlayerScore;
 	}

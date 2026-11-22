@@ -3,6 +3,8 @@
 //
 
 #include "CPhysical.h"
+#include "game/Models/ModelInfo.h"
+#include "main.h"
 #include "game/Timer.h"
 #include "patch.h"
 
@@ -69,10 +71,18 @@ bool CPhysical::IsAdded()
 {
     if(this)
     {
-        if(*(uintptr*)this == g_libGTASA + (VER_x32 ? 0x00667D14 : 0x830098)) // CPlaceable
+        if(*(uintptr_t*)this == g_libGTASA + (VER_x32 ? 0x00667D14 : 0x830098)) // CPlaceable
             return false;
 
-        if(*(uintptr_t*)m_pMovingList)
+        // If the entity has an RwObject and is registered in a spatial sector,
+        // it is considered added to the world.
+        // A simple heuristic for GTA SA entities is whether m_pRwObject is non-null
+        // and the object is not marked to be removed.
+        if (m_pRwObject && !m_bRemoveFromWorld)
+            return true;
+
+        // m_pMovingList is valid only if the entity is actively moving.
+        if (m_pMovingList != 0)
             return true;
     }
 
@@ -162,9 +172,18 @@ void CPhysical::ApplyTurnSpeed()
 }
 
 void CPhysical::Add() {
+    if (!this || !m_pRwObject || !m_matrix) return;
+
+    const CVector& pos = GetPosition();
+    if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z)) {
+        return;
+    }
+
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x3FCE3C + 1 : 0x4E0608), this);
 }
 
 void CPhysical::Remove() {
+    if (!this) return;
+
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x3FD02C + 1 : 0x4E07EC), this);
 }

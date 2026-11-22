@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">波斯语 SA-MP</string>
+    <string name="action_settings">设置</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">波斯语 SA-MP</string>
+    <string name="splash_subtitle">公共样本移动启动器</string>
+    <string name="splash_loading">正在加载。 。 。</string>
+    <string name="splash_original_launcher">使用公共启动器</string>
+    <string name="select_language_title">选择首选语言</string>
+    <string name="select_language_subtitle">请选择您的语言以继续</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">你好，%1$s</string>
+    <string name="launcher_default_player">玩家</string>
+    <string name="launcher_welcome_sub">欢迎来到波斯语 SA-MP 公共启动器！</string>
+    <string name="launcher_edit_nickname">编辑姓名</string>
+    <string name="launcher_perm_title">语音聊天和存储权限</string>
+    <string name="launcher_perm_desc">语音聊天和数据管理需要权限。</string>
+    <string name="launcher_perm_grant">格兰特</string>
+    <string name="launcher_enter_server">加入服务器</string>
+    <string name="launcher_menu_downloads">下载</string>
+    <string name="launcher_menu_downloads_sub">下载和管理数据</string>
+    <string name="launcher_menu_guide">指南</string>
+    <string name="launcher_menu_guide_sub">启动器规则和信息</string>
+    <string name="launcher_menu_about">关于</string>
+    <string name="launcher_menu_about_sub">波斯发射器</string>
+    <string name="launcher_menu_contact">联系我们</string>
+    <string name="launcher_menu_contact_sub">Telegram 支持频道</string>
+    <string name="launcher_server_info_title">主屏幕上的活动服务器</string>
+    <string name="launcher_server_mode">波斯语 SA-MP 客户端</string>
+    <string name="launcher_server_desc">最佳 SA-MP Android 体验，具有优化的图形、全面的服务器支持和专用语音聊天。</string>
+    <string name="launcher_server_address">地址：%1$s:%2$d</string>
+    <string name="launcher_close">关闭</string>
+    <string name="launcher_guide_title">波斯语 SA-MP 用户指南</string>
+    <string name="launcher_guide_content">1.您的昵称必须采用Name_Name格式。
+2. 您可以在“服务器”选项卡中添加或编辑服务器。
+3. 固定服务器会将其显示在主屏幕上。
+4.服务器作弊将导致封禁。</string>
+    <string name="launcher_about_title">关于波斯语 SA-MP</string>
+    <string name="launcher_about_content">波斯语 SA-MP 公共启动器允许快速轻松地连接到所有 SA-MP Android 服务器。</string>
+    <string name="launcher_subtitle">适用于 Android 的公共 SA-MP 客户端</string>
+    <string name="launcher_pinned_servers_title">您的固定服务器</string>
+    <string name="launcher_view_all_servers">查看所有服务器</string>
+    <string name="launcher_no_pinned_title">尚未固定服务器</string>
+    <string name="launcher_no_pinned_desc">从“服务器”选项卡固定服务器以便在此处快速访问。</string>
+    <string name="launcher_go_to_servers">前往服务器</string>
+    <string name="launcher_featured_servers">特色服务器</string>
+    <string name="launcher_join_game">加入游戏</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">圣安地列斯地图</string>
+    <string name="map_dialog_sub_3d">3D 视图 |点击地图设置航点</string>
+    <string name="map_dialog_sub_2d">2D 视图 |点击地图设置航点</string>
+    <string name="map_close">关闭地图</string>
+    <string name="map_your_location">当前位置：X：%1$.0f|是：%2$.0f</string>
+    <string name="map_route_distance_km">公路路线 |%1$.1f公里</string>
+    <string name="map_route_distance_m">公路路线 |%1$d米</string>
+    <string name="map_delete_route">删除航点</string>
+    <string name="map_toggle_3d">切换 3D/2D 视图</string>
+    <string name="map_toggle_satellite">切换地图样式（卫星/标准）</string>
+    <string name="map_zoom_in">放大</string>
+    <string name="map_zoom_out">缩小</string>
+    <string name="map_center_player">最近到玩家</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">游戏设置</string>
+    <string name="settings_language">应用程序语言</string>
+    <string name="settings_language_sub">选择启动器 UI 的语言</string>
+    <string name="settings_back">返回</string>
+    <string name="settings_save">保存设置</string>
+    <string name="settings_account_title">昵称</string>
+    <string name="settings_account_hint">例如：约翰·多伊</string>
+    <string name="settings_graphics_title">图形与视觉效果</string>
+    <string name="settings_fps_limit">帧率限制</string>
+    <string name="settings_draw_distance">绘制距离</string>
+    <string name="settings_shadows">阴影质量</string>
+    <string name="settings_shadow_off">关闭</string>
+    <string name="settings_shadow_low">低</string>
+    <string name="settings_shadow_medium">中等</string>
+    <string name="settings_shadow_high">高</string>
+    <string name="settings_fps_counter">FPS 计数器显示</string>
+    <string name="settings_pc_money">个人电脑货币风格</string>
+    <string name="settings_hud_title">HUD 和聊天设置</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">一般</string>
+    <string name="tab_chat_map">聊天和地图</string>
+    <string name="tab_hud">平视显示器</string>
+    <string name="tab_vehicle">车辆</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">一般特点</string>
+    <string name="settings_voice_chat_title">语音聊天</string>
+    <string name="settings_voice_chat_sub">启用游戏内语音通讯系统</string>
+    <string name="settings_fast_connect_title">快速连接</string>
+    <string name="settings_fast_connect_sub">减少重新连接时的等待时间</string>
+    <string name="settings_fps_counter_title">FPS 计数器显示</string>
+    <string name="settings_fps_counter_sub">屏幕顶部实时显示帧速率</string>
+    <string name="settings_auto_reconnect_title">自动重新连接</string>
+    <string name="settings_auto_reconnect_sub">连接断开时自动重新连接</string>
+    <string name="settings_widescreen_title">宽屏修复</string>
+    <string name="settings_widescreen_sub">优化现代显示器的宽高比</string>
+    <string name="settings_streamer_title">流光模式</string>
+    <string name="settings_streamer_sub">录制时隐藏服务器IP和敏感信息</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">聊天、字体和小地图设置</string>
+    <string name="settings_chat_bg_title">玻璃聊天背景</string>
+    <string name="settings_chat_bg_sub">在聊天文本后面显示半透明背景</string>
+    <string name="settings_chat_font_weight_title">聊天字体粗细</string>
+    <string name="settings_chat_weight_normal_label">正常</string>
+    <string name="settings_chat_weight_medium_label">中等</string>
+    <string name="settings_chat_weight_bold_label">大胆</string>
+    <string name="settings_chat_pos_x_title">聊天水平位置：%1$d</string>
+    <string name="settings_chat_pos_y_title">聊天垂直位置：%1$d</string>
+    <string name="settings_chat_scale_title">聊天尺寸：%1$.2fx</string>
+    <string name="settings_minimap_title">小地图和地图设置</string>
+    <string name="settings_minimap_pos_x">小地图水平位置：%1$d</string>
+    <string name="settings_minimap_pos_y">小地图垂直位置：%1$d</string>
+    <string name="settings_minimap_scale">小地图尺寸：%1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">实时预览和 HUD 设置</string>
+    <string name="settings_hud_canvas_label">实时游戏内元素预览：</string>
+    <string name="settings_hud_custom_title">启用自定义 HUD</string>
+    <string name="settings_hud_custom_sub">以现代风格展示健康、盔甲、金钱和武器</string>
+    <string name="settings_hud_hp">血量条</string>
+    <string name="settings_hud_shield">装甲条</string>
+    <string name="settings_hud_money">钱</string>
+    <string name="settings_hud_weapon">武器</string>
+    <string name="settings_hud_pos_x">HUD水平位置：%1$d</string>
+    <string name="settings_hud_pos_y">HUD 垂直位置：%1$d</string>
+    <string name="settings_hud_scale">HUD 比例：%1$.2fx</string>
+    <string name="settings_voice_scale">语音按钮比例：%1$.2fx</string>
+    <string name="settings_reset_hud_positions">重置位置</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">车辆设置和控制</string>
+    <string name="settings_vehicle_preview_near">靠近车辆时预览：</string>
+    <string name="settings_vehicle_preview_inside">车内预览：</string>
+    <string name="settings_vehicle_panel_title">启用车辆控制面板</string>
+    <string name="settings_vehicle_panel_sub">驾驶时显示引擎、灯光和锁定按钮</string>
+    <string name="settings_vehicle_engine_title">发动机启动按钮</string>
+    <string name="settings_vehicle_light_title">灯按钮</string>
+    <string name="settings_vehicle_lock_title">门锁按钮</string>
+    <string name="settings_vehicle_passenger_scale">乘客按钮尺寸：%1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">乘客水平位置：%1$d</string>
+     shock<string name="settings_vehicle_passenger_pos_y">乘客垂直位置：%1$d</string>
+    <string name="settings_vehicle_panel_pos_x">车辆面板水平位置：%1$d</string>
+    <string name="settings_vehicle_panel_pos_y">车辆面板垂直位置：%1$d</string>
+    <string name="settings_vehicle_panel_scale">车辆面板尺寸：%1$.2fx</string>
+    <string name="settings_btn_passenger">G——客运</string>
+    <string name="settings_btn_engine">发动机</string>
+    <string name="settings_btn_light">灯</string>
+    <string name="settings_btn_lock">锁</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">服务器管理</string>
+    <string name="servers_subtitle">添加和管理您最喜欢的服务器</string>
+    <string name="servers_add_button">添加服务器</string>
+    <string name="servers_search_placeholder">搜索服务器名称或 IP 地址...</string>
+    <string name="servers_dialog_add_title">添加新服务器</string>
+    <string name="servers_dialog_edit_title">编辑服务器</string>
+    <string name="servers_dialog_name">服务器名称</string>
+    <string name="servers_dialog_ip">服务器IP地址</string>
+    <string name="servers_dialog_port">港口</string>
+    <string name="servers_dialog_pass">密码（可选）</string>
+    <string name="servers_dialog_save">保存服务器</string>
+    <string name="servers_dialog_delete_title">删除服务器</string>
+    <string name="servers_dialog_delete_desc">您确定要从列表中删除%1$s吗？</string>
+    <string name="servers_dialog_delete_confirm">是的，删除</string>
+    <string name="servers_dialog_ip_hint">服务器地址（例如 play.server.com:7777）</string>
+    <string name="servers_dialog_name_hint">自定义标题（可选）</string>
+    <string name="servers_dialog_pass_hint">服务器密码（可选）</string>
+    <string name="servers_err_ip_required">需要服务器地址。</string>
+    <string name="servers_err_ip_invalid">IP 地址无效。</string>
+    <string name="launcher_edit_nickname_title">编辑昵称</string>
+    <string name="launcher_edit_nickname_hint">您的昵称必须采用 Name_Name 格式（例如 John_Doe）</string>
+    <string name="launcher_edit_nickname_sub">点击即可编辑您的昵称</string>
+    <string name="launcher_menu_servers_sub">添加和管理服务器</string>
+    <string name="launcher_menu_settings_sub">图形和聊天选项</string>
+    <string name="launcher_change_server">更改服务器</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">游戏资料下载</string>
+    <string name="download_status_installed">数据已安装并可以播放</string>
+    <string name="download_status_temp_zip">下载的数据文件存在（准备提取）</string>
+    <string name="download_status_missing">未找到数据（需要下载）</string>
+    <string name="download_btn_start">开始新的下载</string>
+    <string name="download_btn_resume">简历下载</string>
+    <string name="download_btn_extract">重新提取现有数据</string>
+    <string name="download_btn_pause">暂停下载</string>
+    <string name="download_btn_cancel">取消</string>
+    <string name="download_btn_delete">删除游戏数据</string>
+    <string name="download_preparing">正在准备...</string>
+    <string name="download_extracting">正在提取...</string>
+    <string name="download_downloading">正在下载...</string>
+    <string name="download_paused">下载已暂停</string>
+    <string name="download_speed">速度：%1$s</string>
+    <string name="download_check_updates">检查服务器更新</string>
+    <string name="download_data_presence_ok">游戏数据已在设备上验证。</string>
+    <string name="download_data_presence_missing">需要下载完整数据才能玩。</string>
+    <string name="download_install_path">安装路径：%1$s</string>
+    <string name="download_delete_title">删除游戏数据</string>
+    <string name="download_delete_desc">您确定要删除所有游戏数据吗？您需要重新下载才能玩。</string>
+    <string name="download_delete_confirm">是的，删除</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">游戏数据丢失或不完整！</string>
+    <string name="dialog_missing_data_desc">必须下载游戏数据才能玩。
+您想立即打开下载吗？</string>
+    <string name="dialog_btn_download">下载数据</string>
+    <string name="dialog_btn_cancel">取消</string>
+    <string name="dialog_btn_confirm">确认</string>
+    <string name="dialog_btn_ok">好的</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">支持与联系</string>
+    <string name="support_sub">联系我们获取支持、错误报告和服务器更新：</string>
+    <string name="support_discord">不和谐服务器</string>
+    <string name="support_telegram">Telegram 支持频道</string>
+    <string name="support_website">官方网站</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">游戏资料下载</string>
+    <string name="notification_channel_desc">波斯语 SA-MP 的下载和提取进度</string>
+    <string name="notification_title_extracting">提取波斯 SA-MP 游戏数据</string>
+    <string name="notification_title_paused">游戏数据下载（已暂停）</string>
+    <string name="notification_title_downloading">下载波斯语 SA-MP 游戏数据</string>
+    <string name="notification_action_resume">简历</string>
+    <string name="notification_action_pause">暂停</string>
+    <string name="notification_action_cancel">取消</string>
+
+    <string name="settings_save_btn">保存设置并与游戏同步</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">首页</string>
+    <string name="nav_servers">服务器</string>
+    <string name="nav_downloads">下载</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">连接并加入服务器</string>
+    <string name="servers_no_search_results">未找到匹配搜索的服务器。</string>
+    <string name="servers_empty_list">列表中没有服务器。
+点击“添加服务器”以添加新服务器。</string>
+    <string name="servers_official_tag">官方服务器</string>
+    <string name="servers_player_count">%1$d/%2$d玩家</string>
+    <string name="launcher_server_active">活动服务器</string>
+    <string name="launcher_server_offline">离线</string>
+    <string name="launcher_online_players">在线玩家：</string>
+    <string name="download_management_title">游戏数据和下载</string>
+    <string name="download_status_card_title">游戏数据状态</string>
+    <string name="download_tag_installed">已安装</string>
+    <string name="download_tag_temp_zip">准备提取</string>
+    <string name="download_tag_downloading">正在下载</string>
+    <string name="download_tag_missing">未找到</string>
+    <string name="download_path_label">检查路径：</string>
+    <string name="scoreboard_online_players">在线玩家：%1$d</string>
+    <string name="scoreboard_search_hint">搜索玩家...</string>
+    <string name="scoreboard_col_name">玩家姓名</string>
+    <string name="scoreboard_col_score">分数</string>
+    <string name="scoreboard_col_ping">平</string>
+    <string name="chat_input_hint">点击即可输入...</string>
+    <string name="chat_send">发送</string>
+    <string name="dialog_password_hint">输入密码...</string>
+    <string name="dialog_text_hint">输入文字...</string>
+    <string name="settings_perf_section">性能和 FPS 设置</string>
+    <string name="settings_fps_sub">选择 30 或 60 FPS 限制以防止过热和丢帧。</string>
+    <string name="fps_30_cool">30 FPS（酷）</string>
+    <string name="fps_60_normal">60 FPS（正常）</string>
+    <string name="fps_90_max">90 FPS（最大）</string>
+    <string name="draw_dist_low">低（平滑）</string>
+    <string name="draw_dist_med">中等</string>
+    <string name="draw_dist_high">高</string>
+    <string name="booster_cleaning">优化和释放 RAM...</string>
+    <string name="booster_done">优化完成！</string>
+    <string name="booster_ram_info">释放：%1$dMB |可用内存：%2$dMB</string>
+    <string name="server_sync_downloading">下载服务器更新</string>
+    <string name="server_sync_checking">正在检查和获取服务器模组...</string>
+    <string name="server_sync_fetching">正在下载...</string>
+    <string name="server_sync_file_progress">%2$d的文件%1$d</string>
+    <string name="update_app_forced_title">强制应用程序更新</string>
+    <string name="update_app_available_title">新的应用程序版本可用</string>
+    <string name="update_app_download_btn">下载更新</string>
+    <string name="update_app_later_btn">稍后/玩游戏</string>
+    <string name="update_app_support_btn">客户支持</string>
+    <string name="update_app_no_link">下载链接在服务器上尚不可用。</string>
+    <string name="update_data_forced_title">强制游戏数据更新</string>
+    <string name="update_data_available_title">游戏数据有更新</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">正在检查服务器...</string>
+    <string name="download_status_new_version">新版本上线！</string>
+    <string name="download_status_latest_version">您正在使用最新版本（%1$s）</string>
+    <string name="download_status_conn_error">与服务器连接错误</string>
+    <string name="download_status_check_error">检查更新时出错</string>
+    <string name="download_status_unchecked">未检查</string>
+    <string name="download_status_unknown">未知</string>
+    <string name="download_status_ready">准备下载</string>
+    <string name="download_status_already_installed">数据已安装。要再次下载，请先删除现有数据。</string>
+    <string name="download_status_insufficient_storage">存储空间不足！ （%1$dMB 可用，至少需要 1500 MB）</string>
+    <string name="download_status_resuming">正在恢复游戏数据下载...</string>
+    <string name="download_status_starting">开始游戏数据下载...</string>
+    <string name="download_status_progress">正在下载数据... (%1$d%%)</string>
+    <string name="download_status_unpacking">提取游戏数据（解压）...</string>
+    <string name="download_status_err_403">访问被拒绝（状态 403 禁止）。服务器阻止下载。</string>
+    <string name="download_status_err_404">在服务器上找不到数据文件（404 未找到）。</string>
+    <string name="download_status_err_server">服务器临时错误（代码%1$d）。请稍后重试。</string>
+    <string name="download_status_err_generic">下载数据时出错！请检查您的互联网连接。</string>
+    <string name="download_status_reextracting">重新提取现有数据...</string>
+    <string name="download_status_unpacking_file">重建/提取：%1$s(%2$d%%)</string>
+    <string name="download_status_success">提取成功完成！游戏数据已准备好，可以开始玩了。</string>
+    <string name="toast_download_required">要加入服务器，必须先下载游戏数据。</string>
+    <string name="toast_support_tg">支持：t.me/%1$s</string>
+    <string name="toast_checking_server_update">正在检查服务器更新...</string>
+    <string name="toast_game_launch_error">游戏启动错误：%1$s</string>
+    <string name="toast_server_added">服务器%1$s添加成功。</string>
+    <string name="settings_quality_medium">中等</string>
+    <string name="settings_fps_counter_label">FPS 计数器显示</string>
+    <string name="settings_pc_money_label">个人电脑货币风格</string>
+    <string name="settings_chat_section_label">聊天设置</string>
+    <string name="settings_chat_bg_label">玻璃聊天背景</string>
+    <string name="settings_chat_font_weight_label">聊天字体粗细</string>
+    <string name="settings_chat_weight_normal">正常</string>
+    <string name="settings_chat_weight_medium">中等</string>
+    <string name="settings_chat_weight_bold">大胆</string>
+    <string name="settings_chat_pos_x_label">聊天水平位置 (X)</string>
+    <string name="settings_chat_pos_y_label">聊天垂直位置 (Y)</string>
+    <string name="settings_chat_scale_label">聊天尺寸（比例）</string>
+    <string name="settings_minimap_section_label">小地图和地图设置</string>
+    <string name="settings_minimap_pos_x_label">小地图水平位置 (X)</string>
+    <string name="settings_minimap_pos_y_label">小地图垂直位置 (Y)</string>
+    <string name="settings_minimap_scale_label">小地图尺寸（比例）</string>
+    <string name="settings_macro_binder_title">宏命令绑定器</string>
+    <string name="settings_macro_binder_sub">使用短标题保存常用命令，以显示在玻璃聊天按钮上。</string>
+    <string name="settings_macro_title_hint">标题（例如 Medkit）</string>
+    <string name="settings_macro_cmd_hint">命令（例如 /usemedkit）</string>
+    <string name="settings_macro_add_btn">+ 添加宏</string>
+    <string name="settings_hud_controls_title">自定义 HUD 和控件设置</string>
+    <string name="settings_custom_hud_pro">定制专业HUD</string>
+    <string name="settings_enable_custom_hud">启用自定义 HUD</string>
+    <string name="settings_hud_pos_x_label">HUD 水平位置 (X)</string>
+    <string name="settings_hud_pos_y_label">HUD 垂直位置 (Y)</string>
+    <string name="settings_hud_scale_label">HUD总体规模</string>
+    <string name="settings_minimap_settings_title">小地图设置</string>
+    <string name="settings_minimap_zoom_format">小地图缩放：%1$.1fx</string>
+    <string name="settings_hp_gauge_title">生命值 (HP) 设置</string>
+    <string name="settings_show_hp_gauge">显示健康指标</string>
+    <string name="settings_hp_pos_x">健康量表 X 位置</string>
+    <string name="settings_hp_pos_y">健康量表 Y 位置</string>
+    <string name="settings_hp_scale">健康表尺寸</string>
+    <string name="settings_shield_gauge_title">屏蔽规设置</string>
+    <string name="settings_show_shield_gauge">显示屏蔽规格</string>
+    <string name="settings_shield_pos_x">屏蔽规 X 位置</string>
+    <string name="settings_shield_pos_y">屏蔽量规 Y 位置</string>
+    <string name="settings_shield_scale">屏蔽规格尺寸</string>
+    <string name="settings_breath_gauge_title">氧气/呼吸计设置</string>
+    <string name="anticheat_unauthorized_files">在游戏数据文件夹中检测到未经授权的文件（Cheats/CLEO）。</string>
+    <string name="migration_progress">正在将旧数据从 /storage/emulated/0/GTA 迁移到新位置...</string>
+    <string name="modsync_running">同步正在运行。</string>
+    <string name="modsync_manifest_fetching">正在获取服务器清单...</string>
+    <string name="modsync_manifest_err">获取服务器清单时出错（代码%1$d）</string>
+    <string name="modsync_no_new_mods">没有为服务器找到新的模组。</string>
+    <string name="modsync_cleaning_inactive">清理不活动的模组...</string>
+    <string name="modsync_all_up_to_date">所有模组都是最新的。</string>
+    <string name="modsync_complete_success">服务器更新成功完成。</string>
+    <string name="modsync_success_count">Mod同步完成（%1$d文件下载）</string>
+    <string name="modsync_err_generic">Mod同步错误：%1$s</string>
+    <string name="modsync_downloading_file">下载：%1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">显示氧气/呼吸计</string>
+    <string name="settings_breath_pos_x">氧气 X 位置</string>
+    <string name="settings_breath_pos_y">氧气 Y 位置</string>
+    <string name="settings_breath_scale">氧气表尺寸</string>
+    <string name="settings_money_title">金钱显示设置</string>
+    <string name="settings_show_money">出示钱卡</string>
+    <string name="settings_money_pos_x">金钱 X 头寸</string>
+    <string name="settings_money_pos_y">货币 Y 位置</string>
+    <string name="settings_money_scale">钱卡尺寸</string>
+    <string name="settings_weapon_title">武器显示设置</string>
+    <string name="settings_show_weapon">显示武器卡</string>
+    <string name="settings_weapon_pos_x">武器X位置</string>
+    <string name="settings_weapon_pos_y">武器 Y 位置</string>
+    <string name="settings_weapon_scale">武器卡尺寸</string>
+    <string name="settings_reset_hud_btn">重置 HUD 位置</string>
+    <string name="settings_voice_chat_title_sec">语音聊天</string>
+    <string name="settings_voice_chat_btn_show">显示语音聊天按钮</string>
+    <string name="settings_voice_pos_x">语音按钮水平位置 (X)</string>
+    <string name="settings_voice_pos_y">语音按钮垂直位置 (Y)</string>
+    <string name="settings_voice_scale_label">语音按钮尺寸（比例）</string>
+    <string name="settings_samp_menu_title">SAMP 主菜单</string>
+    <string name="settings_samp_menu_pos_x">菜单水平位置 (X)</string>
+    <string name="settings_samp_menu_pos_y">菜单垂直位置（Y）</string>
+    <string name="settings_samp_menu_scale">菜单大小（比例）</string>
+    <string name="settings_passenger_title">乘客入口按钮（PASSENGER）</string>
+    <string name="settings_passenger_pos_x">乘客按钮水平位置 (X)</string>
+    <string name="settings_passenger_pos_y">乘客按钮垂直位置 (Y)</string>
+    <string name="settings_passenger_scale_label">乘客按钮尺寸（比例）</string>
+    <string name="settings_vehicle_panel_section">车辆控制面板设置</string>
+    <string name="settings_vehicle_panel_show">显示车辆操作面板</string>
+    <string name="settings_engine_btn_show">发动机切换按钮</string>
+    <string name="settings_engine_cmd_label">引擎命令：</string>
+    <string name="settings_lights_btn_show">灯切换按钮</string>
+    <string name="settings_lights_cmd_label">灯光命令：</string>
+    <string name="settings_lock_btn_show">门锁按钮</string>
+    <string name="settings_lock_cmd_label">锁定命令：</string>
+    <string name="settings_vehicle_panel_pos_size">车辆面板位置和尺寸</string>
+    <string name="settings_vehicle_panel_pos_x_label">车辆面板水平位置 (X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">车辆面板垂直位置（Y）</string>
+    <string name="settings_vehicle_panel_scale_label">车辆面板尺寸（比例）</string>
+    <string name="settings_save_exit_btn">保存并退出</string>
+    <string name="download_status_extract_error">提取文件时出错！</string>
+    <string name="download_status_cleaning">清理游戏数据...</string>
+    <string name="download_status_deleted_success">游戏数据删除成功。您现在可以再次下载。</string>
+    <string name="download_status_cancelled">下载已取消。</string>
+</resources>

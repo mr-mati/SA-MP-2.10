@@ -2350,7 +2350,12 @@ void CPlayerPed::AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot)
     CVector vecPos = m_pPed->GetPosition();
     CVector vecRot{ 0.0f, 0.0f, 0.0f };
     attach.pObject = new CObject(pInfo->dwModelId, vecPos, vecRot, 200.0f, 1);
-    attach.pObject->m_pEntity->m_bUsesCollision = false;
+    if(attach.pObject && attach.pObject->m_pEntity) {
+        attach.pObject->m_pEntity->m_bUsesCollision = false;
+        FLog("AttachObject: Created attached object, Model: %d, Entity: 0x%X, Slot: %d, PlayerID: %d", pInfo->dwModelId, (uintptr_t)attach.pObject->m_pEntity, iSlot, m_bytePlayerNumber);
+    } else {
+        FLog("AttachObject: Failed to create attached object, Model: %d, Slot: %d, PlayerID: %d", pInfo->dwModelId, iSlot, m_bytePlayerNumber);
+    }
 }
 
 void CPlayerPed::SetAttachOffset(int iSlot, CVector pos, CVector rot)
@@ -2367,10 +2372,11 @@ void CPlayerPed::DeattachObject(int iSlot)
     auto attach = GetAttachedObject(iSlot);
     if(attach)
     {
+        uintptr_t entityAddr = attach->pObject ? (uintptr_t)attach->pObject->m_pEntity : 0;
+        FLog("DeattachObject: Destroying attached object, Entity: 0x%X, Slot: %d, PlayerID: %d", entityAddr, iSlot, m_bytePlayerNumber);
         delete attach->pObject;
         m_aAttachedObject.erase(iSlot);
     }
-
 }
 
 bool CPlayerPed::IsValidAttach(int iSlot)
@@ -2395,10 +2401,11 @@ void CPlayerPed::FlushAttach()
 
 void CPlayerPed::ProcessAttach()
 {
-    if(!m_pPed) return;
+    if (!m_pPed || m_aAttachedObject.empty()) return;
+
     bool needRender = true;
 
-    if(m_pPed->IsInVehicle() && m_pPed->pVehicle->IsRCVehicleModelID())
+    if (m_pPed->IsInVehicle() && m_pPed->pVehicle && m_pPed->pVehicle->IsRCVehicleModelID())
         needRender = false;
 
     m_pPed->UpdateRpHAnim();
@@ -2407,32 +2414,33 @@ void CPlayerPed::ProcessAttach()
     {
         ProcessHeadMatrix();
     }
-    for (auto iter : m_aAttachedObject)
+
+    for (const auto& iter : m_aAttachedObject)
     {
-        auto attach = iter.second;
+        const auto& attach = iter.second;
 
         CObject* pObject = attach.pObject;
-        if (pObject && pObject->m_pEntity && m_pPed->IsAdded() && m_pPed->m_pRwClump)
+        if (!pObject || !pObject->m_pEntity)
+            continue;
+
+        if (!pObject->m_dwGTAId || GamePool_Object_GetAt(pObject->m_dwGTAId) != pObject->m_pEntity)
+            continue;
+
+        if (m_pPed->IsAdded() && m_pPed->m_pRwClump)
         {
             auto hierarchy = GetAnimHierarchyFromSkinClump(m_pPed->m_pRwClump);
-
-            int iID;
-            if (hierarchy)
-            {
-
-                iID = RpHAnimIDGetIndex(hierarchy, attach.dwBone);
-            }
-            else
-            {
+            if (!hierarchy || !hierarchy->pMatrixArray)
                 continue;
-            }
+
+            int iID = RpHAnimIDGetIndex(hierarchy, attach.dwBone);
             if (iID == -1)
-            {
                 continue;
-            }
-            pObject->m_pEntity->Remove();
 
-            if(!needRender)
+            if (pObject->m_pEntity->IsAdded()) {
+                pObject->m_pEntity->Remove();
+            }
+
+            if (!needRender)
                 continue;
 
             RwMatrix boneMat;
@@ -2443,39 +2451,38 @@ void CPlayerPed::ProcessAttach()
             worldPos.y = boneMat.pos.y + boneMat.right.y * attach.vecOffset.x + boneMat.up.y * attach.vecOffset.y + boneMat.at.y * attach.vecOffset.z;
             worldPos.z = boneMat.pos.z + boneMat.right.z * attach.vecOffset.x + boneMat.up.z * attach.vecOffset.y + boneMat.at.z * attach.vecOffset.z;
 
-            // Zero out translation before applying local rotation and scale
-            boneMat.pos = {0.0f, 0.0f, 0.0f};
-
-            CVector axis { 1.0f, 0.0f, 0.0f };
-            if (attach.vecRotation.x != 0.0f)
-            {
-                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.x);
-            }
-            axis.Set( 0.0f, 1.0f, 0.0f );
-            if (attach.vecRotation.y != 0.0f)
-            {
-                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.y);
-            }
-            axis.Set( 0.0f, 0.0f, 1.0f );
-            if (attach.vecRotation.z != 0.0f)
-            {
-                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.z);
-            }
-
-            RwMatrixScale(&boneMat, &attach.vecScale);
-
-            // Restore world position
-            boneMat.pos = worldPos;
-
-            constexpr float boundaryLimit = 10000.0f;
-            if (std::abs(boneMat.pos.x) >= boundaryLimit ||
-                std::abs(boneMat.pos.y) >= boundaryLimit ||
-                std::abs(boneMat.pos.z) >= boundaryLimit)
+            if (!std::isfinite(worldPos.x) || !std::isfinite(worldPos.y) || !std::isfinite(worldPos.z) ||
+                    std::abs(worldPos.x) >= 2990.0f || std::abs(worldPos.y) >= 2990.0f || std::abs(worldPos.z) >= 2990.0f)
             {
                 continue;
             }
 
-            pObject->m_pEntity->SetMatrix((CMatrix&)boneMat); // copy to CMatrix
+            boneMat.pos = { 0.0f, 0.0f, 0.0f };
+
+            CVector axis{ 1.0f, 0.0f, 0.0f };
+            if (std::isfinite(attach.vecRotation.x) && attach.vecRotation.x != 0.0f)
+            {
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.x);
+            }
+            axis.Set(0.0f, 1.0f, 0.0f);
+            if (std::isfinite(attach.vecRotation.y) && attach.vecRotation.y != 0.0f)
+            {
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.y);
+            }
+            axis.Set(0.0f, 0.0f, 1.0f);
+            if (std::isfinite(attach.vecRotation.z) && attach.vecRotation.z != 0.0f)
+            {
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.z);
+            }
+
+            if (std::isfinite(attach.vecScale.x) && std::isfinite(attach.vecScale.y) && std::isfinite(attach.vecScale.z))
+            {
+                RwMatrixScale(&boneMat, (RwV3d*)&attach.vecScale);
+            }
+
+            boneMat.pos = worldPos;
+
+            pObject->m_pEntity->SetMatrix((CMatrix&)boneMat);
 
             pObject->m_pEntity->UpdateRW();
             pObject->m_pEntity->UpdateRwFrame();
@@ -2484,6 +2491,9 @@ void CPlayerPed::ProcessAttach()
         }
         else
         {
+            if (pObject->m_pEntity->IsAdded()) {
+                pObject->m_pEntity->Remove();
+            }
             pObject->m_pEntity->SetPosn(0.0f, 0.0f, 0.0f);
         }
     }

@@ -65,6 +65,7 @@ public:
 
 	bool		m_bAttachedToPed;
 	bool		m_bForceRender;
+	float		m_fDrawDistance;
 
     CPhysical		*m_pEntity;
     uint8_t		m_byteMoving;

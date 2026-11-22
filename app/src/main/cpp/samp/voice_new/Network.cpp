@@ -1,10 +1,13 @@
 #include "../main.h"
 #include "../game/game.h"
 #include "../net/netgame.h"
+#include "../gui/gui.h"
+#include "../gui/samp_widgets/chat.h"
 
 #include "Network.h"
 
 extern CNetGame *pNetGame;
+extern UI *pUI;
 
 bool Network::Init() noexcept
 {
@@ -107,9 +110,8 @@ bool Network::SendVoicePacket(const void *dataAddr, const uint16_t dataSize) noe
         return false;
 
     Network::outputVoicePacket->length = dataSize;
-    Network::outputVoicePacket->CalcHash();
-
     std::memcpy(Network::outputVoicePacket->data, dataAddr, dataSize);
+    Network::outputVoicePacket->CalcHash();
 
     const auto voicePacketAddr = reinterpret_cast<const char*>(&Network::outputVoicePacket);
     const auto voicePacketSize = static_cast<int>(Network::outputVoicePacket->GetFullSize());
@@ -235,7 +237,17 @@ void Network::VoiceThread() noexcept
                                    Network::inputVoicePacket.GetSize(), NULL);
 
         if(received == SOCKET_ERROR)
-            break;
+        {
+            if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR || errno == ECONNREFUSED)
+            {
+                SleepForMilliseconds(10);
+                continue;
+            }
+            // For other socket errors, log and pause briefly without killing the thread
+            LogVoice("[sv:err:network:voicethread] recv socket error: %d", errno);
+            SleepForMilliseconds(50);
+            continue;
+        }
 
         if(received < static_cast<decltype(received)>(sizeof(VoicePacket)))
             continue;
@@ -316,7 +328,12 @@ bool Network::OnRaknetReceive(Packet* packet) noexcept
         case SV::ControlPacketType::serverInfo:
         {
             const auto& stData = *reinterpret_cast<SV::ServerInfoPacket*>(controlPacketPtr->data);
-            if(controlPacketPtr->length != sizeof(stData)) return false;
+            if(controlPacketPtr->length != sizeof(stData))
+            {
+                delete[] controlPacketPtr->data;
+                delete controlPacketPtr;
+                return false;
+            }
 
             FLog("[sv:dbg:network:serverInfo] : connecting to voiceserver "
                 "'*.*.*.*:%hu'...", Network::serverIp.c_str(), stData.serverPort);
@@ -330,7 +347,14 @@ bool Network::OnRaknetReceive(Packet* packet) noexcept
             if (connect(Network::socketHandle, reinterpret_cast<const sockaddr*>(&serverAddress),
                         sizeof(serverAddress)) == SOCKET_ERROR)
             {
-                FLog("[sv:err:network:serverInfo] : connect error.");
+                FLog("[sv:err:network:serverInfo] : connect error. Voice chat unavailable, continuing game connection...");
+                if (pUI && pUI->chat())
+                {
+                    pUI->chat()->addClientMessage("{FF5555}[Voice] {FFFFFF}اتصال به سرور صوتی برقرار نشد (تلاش برای ورود به بازی...)", ImColor(255, 85, 85));
+                }
+                Network::connectionStatus = ConnectionStatus::Disconnected;
+                delete[] controlPacketPtr->data;
+                delete controlPacketPtr;
                 return false;
             }
 
@@ -347,12 +371,20 @@ bool Network::OnRaknetReceive(Packet* packet) noexcept
             Network::connectionStatus = ConnectionStatus::SVConnecting;
 
             Network::voiceThread = std::thread(Network::VoiceThread);
+
+            delete[] controlPacketPtr->data;
+            delete controlPacketPtr;
         }
             break;
         case SV::ControlPacketType::pluginInit:
         {
             const auto& stData = *reinterpret_cast<SV::PluginInitPacket*>(controlPacketPtr->data);
-            if(controlPacketPtr->length != sizeof(stData)) return false;
+            if(controlPacketPtr->length != sizeof(stData))
+            {
+                delete[] controlPacketPtr->data;
+                delete controlPacketPtr;
+                return false;
+            }
 
             FLog("[sv:dbg:network:pluginInit] : plugin init packet "
                 "(bitrate:%u;mute:%hhu)", stData.bitrate, stData.mute);
@@ -364,6 +396,9 @@ bool Network::OnRaknetReceive(Packet* packet) noexcept
             }
 
             Network::connectionStatus = ConnectionStatus::Connected;
+
+            delete[] controlPacketPtr->data;
+            delete controlPacketPtr;
         }
             break;
         default:

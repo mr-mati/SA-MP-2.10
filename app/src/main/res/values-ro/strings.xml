@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">persan SA-MP</string>
+    <string name="action_settings">Setări</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">PERSIAN SA-MP</string>
+    <string name="splash_subtitle">LANSATOR MOBIL PUBLIC SAMP</string>
+    <string name="splash_loading">L O A D I N G . . .</string>
+    <string name="splash_original_launcher">Utilizați Public Launcher</string>
+    <string name="select_language_title">Selectați Limba preferată</string>
+    <string name="select_language_subtitle">Vă rugăm să alegeți limba pentru a continua</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">Bună,%1$s</string>
+    <string name="launcher_default_player">Jucător</string>
+    <string name="launcher_welcome_sub">Bun venit la Persian SA-MP Public Launcher!</string>
+    <string name="launcher_edit_nickname">Editați numele</string>
+    <string name="launcher_perm_title">Chat vocal și permisiuni de stocare</string>
+    <string name="launcher_perm_desc">Sunt necesare permisiuni pentru chatul vocal și gestionarea datelor.</string>
+    <string name="launcher_perm_grant">Acordă</string>
+    <string name="launcher_enter_server">Alăturați-vă serverului</string>
+    <string name="launcher_menu_downloads">Descărcări</string>
+    <string name="launcher_menu_downloads_sub">Descărcați și gestionați datele</string>
+    <string name="launcher_menu_guide">Ghid</string>
+    <string name="launcher_menu_guide_sub">Reguli și informații despre lansatorul</string>
+    <string name="launcher_menu_about">Despre</string>
+    <string name="launcher_menu_about_sub">Lansatorul persan</string>
+    <string name="launcher_menu_contact">Contactați-ne</string>
+    <string name="launcher_menu_contact_sub">Canalul de asistență Telegram</string>
+    <string name="launcher_server_info_title">Server activ pe ecranul de pornire</string>
+    <string name="launcher_server_mode">Persan SA-MP Client</string>
+    <string name="launcher_server_desc">Cea mai bună experiență Android SA-MP cu grafică optimizată, suport complet pentru server și chat vocal dedicat.</string>
+    <string name="launcher_server_address">Adresă:%1$s:%2$d</string>
+    <string name="launcher_close">Închide</string>
+    <string name="launcher_guide_title">Ghidul utilizatorului pentru Persian SA-MP</string>
+    <string name="launcher_guide_content">1. Porecla dvs. trebuie să fie în format Name_Name.
+2. Puteți adăuga sau edita servere în fila Servere.
+3. Fixarea unui server îl afișează pe ecranul de start.
+4. Trișarea pe servere va duce la interdicție.</string>
+    <string name="launcher_about_title">Despre Persian SA-MP</string>
+    <string name="launcher_about_content">Persian SA-MP Public Launcher permite o conexiune rapidă și ușoară la toate serverele Android SA-MP.</string>
+    <string name="launcher_subtitle">Client SA-MP public pentru Android</string>
+    <string name="launcher_pinned_servers_title">Serverele dvs. fixate</string>
+    <string name="launcher_view_all_servers">Vedeți toate serverele</string>
+    <string name="launcher_no_pinned_title">Niciun server fixat încă</string>
+    <string name="launcher_no_pinned_desc">Fixați un server din fila Servere pentru acces rapid aici.</string>
+    <string name="launcher_go_to_servers">Accesați Servere</string>
+    <string name="launcher_featured_servers">Servere recomandate</string>
+    <string name="launcher_join_game">Alăturați-vă jocului</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">Harta San Andreas</string>
+    <string name="map_dialog_sub_3d">Vizualizare 3D | Atingeți harta pentru a seta punctul de trecere</string>
+    <string name="map_dialog_sub_2d">Vedere 2D | Atingeți harta pentru a seta punctul de trecere</string>
+    <string name="map_close">Închide Harta</string>
+    <string name="map_your_location">Locația curentă: X:%1$.0f| Y:%2$.0f</string>
+    <string name="map_route_distance_km">Traseu rutier |%1$.1fkm</string>
+    <string name="map_route_distance_m">Traseu rutier |%1$dm</string>
+    <string name="map_delete_route">Eliminați punctul de trecere</string>
+    <string name="map_toggle_3d">Comutați vizualizarea 3D/2D</string>
+    <string name="map_toggle_satellite">Comutați stilul hărții (satelit/standard)</string>
+    <string name="map_zoom_in">Măriți</string>
+    <string name="map_zoom_out">Micșorați</string>
+    <string name="map_center_player">Recente la Player</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Setări joc</string>
+    <string name="settings_language">Limba aplicației</string>
+    <string name="settings_language_sub">Alegeți limba pentru interfața de utilizare a lansatorului</string>
+    <string name="settings_back">Înapoi</string>
+    <string name="settings_save">Salvați setările</string>
+    <string name="settings_account_title">Pseudonim</string>
+    <string name="settings_account_hint">de ex.: John_Doe</string>
+    <string name="settings_graphics_title">Grafică și imagini</string>
+    <string name="settings_fps_limit">Limită FPS</string>
+    <string name="settings_draw_distance">Desenați Distanța</string>
+    <string name="settings_shadows">Calitate umbră</string>
+    <string name="settings_shadow_off">Oprit</string>
+    <string name="settings_shadow_low">Scăzut</string>
+    <string name="settings_shadow_medium">Mediu</string>
+    <string name="settings_shadow_high">Înalt</string>
+    <string name="settings_fps_counter">Afișaj contor FPS</string>
+    <string name="settings_pc_money">Stil PC Money</string>
+    <string name="settings_hud_title">Setări HUD și chat</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">general</string>
+    <string name="tab_chat_map">Chat și hartă</string>
+    <string name="tab_hud">HUD</string>
+    <string name="tab_vehicle">Vehicul</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">Caracteristici generale</string>
+    <string name="settings_voice_chat_title">Chat vocal</string>
+    <string name="settings_voice_chat_sub">Activați sistemul de comunicare vocală în joc</string>
+    <string name="settings_fast_connect_title">Conectare rapidă</string>
+    <string name="settings_fast_connect_sub">Reduceți timpul de așteptare la reconectare</string>
+    <string name="settings_fps_counter_title">Afișaj contor FPS</string>
+    <string name="settings_fps_counter_sub">Afișare live frame rate în partea de sus a ecranului</string>
+    <string name="settings_auto_reconnect_title">Reconectare automată</string>
+    <string name="settings_auto_reconnect_sub">Reconectați automat dacă conexiunea se întrerupe</string>
+    <string name="settings_widescreen_title">Remediere ecran lat</string>
+    <string name="settings_widescreen_sub">Optimizați raportul de aspect pentru afișajele moderne</string>
+    <string name="settings_streamer_title">Modul Streamer</string>
+    <string name="settings_streamer_sub">Ascundeți IP-ul serverului și informațiile sensibile în timpul înregistrării</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">Setări Chat, Font și MiniHartă</string>
+    <string name="settings_chat_bg_title">Fundal de chat de sticlă</string>
+    <string name="settings_chat_bg_sub">Afișează fundal translucid în spatele textului de chat</string>
+    <string name="settings_chat_font_weight_title">Greutatea fontului pentru chat</string>
+    <string name="settings_chat_weight_normal_label">Normal</string>
+    <string name="settings_chat_weight_medium_label">Mediu</string>
+    <string name="settings_chat_weight_bold_label">Îndrăzneț</string>
+    <string name="settings_chat_pos_x_title">Poziție orizontală de chat:%1$d</string>
+    <string name="settings_chat_pos_y_title">Poziție verticală de chat:%1$d</string>
+    <string name="settings_chat_scale_title">Dimensiune chat:%1$.2fx</string>
+    <string name="settings_minimap_title">Setări MiniHartă și Hartă</string>
+    <string name="settings_minimap_pos_x">Poziție orizontală MiniMap:%1$d</string>
+    <string name="settings_minimap_pos_y">Poziție verticală MiniMap:%1$d</string>
+    <string name="settings_minimap_scale">Dimensiune MiniHartă:%1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">Previzualizare live și setări HUD</string>
+    <string name="settings_hud_canvas_label">Previzualizare live a elementelor din joc:</string>
+    <string name="settings_hud_custom_title">Activați HUD personalizat</string>
+    <string name="settings_hud_custom_sub">Afișați sănătatea, armura, banii și armele în stil modern</string>
+    <string name="settings_hud_hp">Bara de sănătate</string>
+    <string name="settings_hud_shield">Barul de armuri</string>
+    <string name="settings_hud_money">Bani</string>
+    <string name="settings_hud_weapon">Armă</string>
+    <string name="settings_hud_pos_x">Poziție orizontală a HUD:%1$d</string>
+    <string name="settings_hud_pos_y">Poziție verticală HUD:%1$d</string>
+    <string name="settings_hud_scale">Scara HUD:%1$.2fx</string>
+    <string name="settings_voice_scale">Scala butonului de voce:%1$.2fx</string>
+    <string name="settings_reset_hud_positions">Resetează pozițiile</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">Setări și comenzi ale vehiculului</string>
+    <string name="settings_vehicle_preview_near">Previzualizare când se află în apropierea vehiculului:</string>
+    <string name="settings_vehicle_preview_inside">Previzualizare când se află în interiorul vehiculului:</string>
+    <string name="settings_vehicle_panel_title">Activați panoul de control al vehiculului</string>
+    <string name="settings_vehicle_panel_sub">Afișați butoanele Motor, Lumină și Blocare în timpul conducerii</string>
+    <string name="settings_vehicle_engine_title">Buton de pornire a motorului</string>
+    <string name="settings_vehicle_light_title">Buton de lumini</string>
+    <string name="settings_vehicle_lock_title">Buton de blocare a ușii</string>
+    <string name="settings_vehicle_passenger_scale">Dimensiunea butonului pasager:%1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">Poziția orizontală a pasagerului:%1$d</string>
+    <string name="settings_vehicle_passenger_pos_y">Poziția verticală a pasagerului:%1$d</string>
+    <string name="settings_vehicle_panel_pos_x">Poziție orizontală a panoului vehiculului:%1$d</string>
+    <string name="settings_vehicle_panel_pos_y">Poziția verticală a panoului vehiculului:%1$d</string>
+    <string name="settings_vehicle_panel_scale">Dimensiunea panoului vehiculului:%1$.2fx</string>
+    <string name="settings_btn_passenger">G - pasager</string>
+    <string name="settings_btn_engine">Motor</string>
+    <string name="settings_btn_light">Lumini</string>
+    <string name="settings_btn_lock">Blocare</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">Managementul serverului</string>
+    <string name="servers_subtitle">Adăugați și gestionați serverele dvs. preferate</string>
+    <string name="servers_add_button">Adăugați server</string>
+    <string name="servers_search_placeholder">Căutați numele serverului sau adresa IP...</string>
+    <string name="servers_dialog_add_title">Adăugați un server nou</string>
+    <string name="servers_dialog_edit_title">Editați serverul</string>
+    <string name="servers_dialog_name">Nume server</string>
+    <string name="servers_dialog_ip">Adresa IP a serverului</string>
+    <string name="servers_dialog_port">Port</string>
+    <string name="servers_dialog_pass">Parola (Opțional)</string>
+    <string name="servers_dialog_save">Salvați serverul</string>
+    <string name="servers_dialog_delete_title">Șterge serverul</string>
+    <string name="servers_dialog_delete_desc">Sigur doriți să ștergeți%1$sdin lista dvs.?</string>
+    <string name="servers_dialog_delete_confirm">Da, Șterge</string>
+    <string name="servers_dialog_ip_hint">Adresa serverului (de exemplu, play.server.com:7777)</string>
+    <string name="servers_dialog_name_hint">Titlu personalizat (Opțional)</string>
+    <string name="servers_dialog_pass_hint">Parola serverului (Opțional)</string>
+    <string name="servers_err_ip_required">Este necesară adresa serverului.</string>
+    <string name="servers_err_ip_invalid">Adresă IP nevalidă.</string>
+    <string name="launcher_edit_nickname_title">Editează porecla</string>
+    <string name="launcher_edit_nickname_hint">Porecla dvs. trebuie să fie în formatul Name_Name (de exemplu, John_Doe)</string>
+    <string name="launcher_edit_nickname_sub">Atingeți pentru a vă edita porecla</string>
+    <string name="launcher_menu_servers_sub">Adăugați și gestionați servere</string>
+    <string name="launcher_menu_settings_sub">Opțiuni grafice și chat</string>
+    <string name="launcher_change_server">Schimbați serverul</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">Descărcarea datelor jocului</string>
+    <string name="download_status_installed">Datele sunt instalate și gata de redare</string>
+    <string name="download_status_temp_zip">Fișierul de date descărcat există (gata de extras)</string>
+    <string name="download_status_missing">Date nu au fost găsite (descărcarea necesară)</string>
+    <string name="download_btn_start">Începeți o nouă descărcare</string>
+    <string name="download_btn_resume">Reluați descărcarea</string>
+    <string name="download_btn_extract">Reextrageți datele existente</string>
+    <string name="download_btn_pause">Întrerupeți descărcarea</string>
+    <string name="download_btn_cancel">Anulează</string>
+    <string name="download_btn_delete">Ștergeți datele jocului</string>
+    <string name="download_preparing">Se pregatesc...</string>
+    <string name="download_extracting">Se extrage...</string>
+    <string name="download_downloading">Se descarcă...</string>
+    <string name="download_paused">Descărcarea întreruptă</string>
+    <string name="download_speed">Viteza:%1$s</string>
+    <string name="download_check_updates">Verificați actualizările serverului</string>
+    <string name="download_data_presence_ok">Datele jocului au fost verificate pe dispozitiv.</string>
+    <string name="download_data_presence_missing">Pentru a juca este necesară descărcarea datelor complete.</string>
+    <string name="download_install_path">Calea de instalare:%1$s</string>
+    <string name="download_delete_title">Ștergeți datele jocului</string>
+    <string name="download_delete_desc">Sigur doriți să ștergeți toate datele jocului? Va trebui să-l re-descărcați pentru a juca.</string>
+    <string name="download_delete_confirm">Da, Șterge</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">Datele jocului lipsesc sau sunt incomplete!</string>
+    <string name="dialog_missing_data_desc">Datele jocului trebuie descărcate pentru a putea juca.
+Doriți să deschideți Descărcări acum?</string>
+    <string name="dialog_btn_download">Descărcați date</string>
+    <string name="dialog_btn_cancel">Anulează</string>
+    <string name="dialog_btn_confirm">Confirmați</string>
+    <string name="dialog_btn_ok">OK</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">Suport &amp; Contact</string>
+    <string name="support_sub">Contactați-ne pentru asistență, rapoarte de erori și actualizări de server:</string>
+    <string name="support_discord">Serverul Discord</string>
+    <string name="support_telegram">Canalul de asistență Telegram</string>
+    <string name="support_website">Site-ul oficial</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">Descărcarea datelor jocului</string>
+    <string name="notification_channel_desc">Descărcarea și progresul extragerii pentru Persian SA-MP</string>
+    <string name="notification_title_extracting">Extragerea datelor de joc persană SA-MP</string>
+    <string name="notification_title_paused">Descărcarea datelor jocului (în pauză)</string>
+    <string name="notification_title_downloading">Se descarcă datele jocului Persian SA-MP</string>
+    <string name="notification_action_resume">Reluați</string>
+    <string name="notification_action_pause">Pauză</string>
+    <string name="notification_action_cancel">Anulează</string>
+
+    <string name="settings_save_btn">Salvați setările și sincronizați cu jocul</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Acasă</string>
+    <string name="nav_servers">Servere</string>
+    <string name="nav_downloads">Descărcări</string>
+    <string name="nav_settings">Setări</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">Conectați-vă și alăturați-vă serverului</string>
+    <string name="servers_no_search_results">Nu s-au găsit servere care să corespundă căutării.</string>
+    <string name="servers_empty_list">Nu există servere în listă.
+Atingeți „Adăugați server” pentru a adăuga un nou server.</string>
+    <string name="servers_official_tag">Server oficial</string>
+    <string name="servers_player_count">Jucători%1$d/%2$d</string>
+    <string name="launcher_server_active">Server activ</string>
+    <string name="launcher_server_offline">Offline</string>
+    <string name="launcher_online_players">Jucători online:</string>
+    <string name="download_management_title">Date despre jocuri și descărcări</string>
+    <string name="download_status_card_title">Starea datelor jocului</string>
+    <string name="download_tag_installed">Instalat</string>
+    <string name="download_tag_temp_zip">Gata de extras</string>
+    <string name="download_tag_downloading">Descărcarea</string>
+    <string name="download_tag_missing">Nu a fost găsit</string>
+    <string name="download_path_label">Calea verificată:</string>
+    <string name="scoreboard_online_players">Jucători online:%1$d</string>
+    <string name="scoreboard_search_hint">Caută player...</string>
+    <string name="scoreboard_col_name">Numele jucătorului</string>
+    <string name="scoreboard_col_score">Scor</string>
+    <string name="scoreboard_col_ping">Ping</string>
+    <string name="chat_input_hint">Atingeți pentru a tasta...</string>
+    <string name="chat_send">Trimite</string>
+    <string name="dialog_password_hint">Introdu parola...</string>
+    <string name="dialog_text_hint">Introdu text...</string>
+    <string name="settings_perf_section">Setări de performanță și FPS</string>
+    <string name="settings_fps_sub">Selectați limita de 30 sau 60 FPS pentru a preveni supraîncălzirea și căderea cadrelor.</string>
+    <string name="fps_30_cool">30 FPS (Cool)</string>
+    <string name="fps_60_normal">60 FPS (normal)</string>
+    <string name="fps_90_max">90 FPS (maximum)</string>
+    <string name="draw_dist_low">Scăzut (neted)</string>
+    <string name="draw_dist_med">Mediu</string>
+    <string name="draw_dist_high">Înalt</string>
+    <string name="booster_cleaning">Optimizarea si eliberarea memoriei RAM...</string>
+    <string name="booster_done">Optimizare finalizată!</string>
+    <string name="booster_ram_info">Eliberat:%1$dMB | RAM liberă:%2$dMB</string>
+    <string name="server_sync_downloading">Descărcarea actualizării serverului</string>
+    <string name="server_sync_checking">Se verifică și se preiau modurile de server...</string>
+    <string name="server_sync_fetching">Se descarcă...</string>
+    <string name="server_sync_file_progress">Fișierul%1$ddin%2$d</string>
+    <string name="update_app_forced_title">Actualizare obligatorie a aplicației</string>
+    <string name="update_app_available_title">Versiune nouă de aplicație disponibilă</string>
+    <string name="update_app_download_btn">Descărcați actualizarea</string>
+    <string name="update_app_later_btn">Mai târziu / Joacă</string>
+    <string name="update_app_support_btn">Suport pentru clienți</string>
+    <string name="update_app_no_link">Linkul de descărcare nu este încă disponibil pe server.</string>
+    <string name="update_data_forced_title">Actualizare obligatorie a datelor jocului</string>
+    <string name="update_data_available_title">Actualizarea datelor jocului este disponibilă</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">Se verifică serverul...</string>
+    <string name="download_status_new_version">Noua versiune disponibila!</string>
+    <string name="download_status_latest_version">Utilizați cea mai recentă versiune (%1$s)</string>
+    <string name="download_status_conn_error">Eroare de conectare cu serverul</string>
+    <string name="download_status_check_error">Eroare la verificarea actualizărilor</string>
+    <string name="download_status_unchecked">Neverificat</string>
+    <string name="download_status_unknown">Necunoscut</string>
+    <string name="download_status_ready">Gata de descărcat</string>
+    <string name="download_status_already_installed">Datele sunt deja instalate. Pentru a descărca din nou, ștergeți mai întâi datele existente.</string>
+    <string name="download_status_insufficient_storage">Spațiu de stocare insuficient! (%1$dMB gratuit, este necesar cel puțin 1500 MB)</string>
+    <string name="download_status_resuming">Se reia descărcarea datelor jocului...</string>
+    <string name="download_status_starting">Se începe descărcarea datelor jocului...</string>
+    <string name="download_status_progress">Se descarcă date... (%1$d%%)</string>
+    <string name="download_status_unpacking">Se extrag datele jocului (se despachetează)...</string>
+    <string name="download_status_err_403">Acces interzis (Starea 403 Interzis). Descărcare blocată de server.</string>
+    <string name="download_status_err_404">Fișierul de date nu a fost găsit pe server (404 Nu a fost găsit).</string>
+    <string name="download_status_err_server">Eroare temporară de server (Cod%1$d). Vă rugăm să încercați din nou mai târziu.</string>
+    <string name="download_status_err_generic">Eroare la descărcarea datelor! Vă rugăm să vă verificați conexiunea la internet.</string>
+    <string name="download_status_reextracting">Se reextrag datele existente...</string>
+    <string name="download_status_unpacking_file">Reconstrucție/Extragere:%1$s(%2$d%%)</string>
+    <string name="download_status_success">Extragerea s-a finalizat cu succes! Datele jocului sunt gata de jucat.</string>
+    <string name="toast_download_required">Pentru a vă alătura serverului, datele jocului trebuie descărcate mai întâi.</string>
+    <string name="toast_support_tg">Suport: t.me/%1$s</string>
+    <string name="toast_checking_server_update">Se verifică actualizarea serverului...</string>
+    <string name="toast_game_launch_error">Eroare de lansare a jocului:%1$s</string>
+    <string name="toast_server_added">Serverul%1$sa fost adăugat cu succes.</string>
+    <string name="settings_quality_medium">Mediu</string>
+    <string name="settings_fps_counter_label">Afișaj contor FPS</string>
+    <string name="settings_pc_money_label">Stil PC Money</string>
+    <string name="settings_chat_section_label">Setări chat</string>
+    <string name="settings_chat_bg_label">Fundal de chat de sticlă</string>
+    <string name="settings_chat_font_weight_label">Greutatea fontului pentru chat</string>
+    <string name="settings_chat_weight_normal">Normal</string>
+    <string name="settings_chat_weight_medium">Mediu</string>
+    <string name="settings_chat_weight_bold">Îndrăzneț</string>
+    <string name="settings_chat_pos_x_label">Poziție orizontală de chat (X)</string>
+    <string name="settings_chat_pos_y_label">Poziție verticală de chat (Y)</string>
+    <string name="settings_chat_scale_label">Dimensiune chat (scală)</string>
+    <string name="settings_minimap_section_label">Setări MiniHartă și Hartă</string>
+    <string name="settings_minimap_pos_x_label">Poziție orizontală MiniMap (X)</string>
+    <string name="settings_minimap_pos_y_label">Poziție verticală MiniMap (Y)</string>
+    <string name="settings_minimap_scale_label">Dimensiunea mini-hărții (scală)</string>
+    <string name="settings_macro_binder_title">Macro Command Binder</string>
+    <string name="settings_macro_binder_sub">Salvați comenzile utilizate frecvent cu un titlu scurt pentru a le afișa pe butoanele de chat din sticlă.</string>
+    <string name="settings_macro_title_hint">Titlu (de exemplu, Medkit)</string>
+    <string name="settings_macro_cmd_hint">Comanda (de exemplu, /usemedkit)</string>
+    <string name="settings_macro_add_btn">+ Adăugați o macrocomandă</string>
+    <string name="settings_hud_controls_title">Setări HUD și comenzi personalizate</string>
+    <string name="settings_custom_hud_pro">HUD profesional personalizat</string>
+    <string name="settings_enable_custom_hud">Activați HUD personalizat</string>
+    <string name="settings_hud_pos_x_label">Poziție orizontală HUD (X)</string>
+    <string name="settings_hud_pos_y_label">Poziție verticală HUD (Y)</string>
+    <string name="settings_hud_scale_label">Scara generală HUD</string>
+    <string name="settings_minimap_settings_title">Setări pentru mini-hărți</string>
+    <string name="settings_minimap_zoom_format">Zoom mini-hărți:%1$.1fx</string>
+    <string name="settings_hp_gauge_title">Setări pentru indicatorul de sănătate (HP).</string>
+    <string name="settings_show_hp_gauge">Afișați indicatorul de sănătate</string>
+    <string name="settings_hp_pos_x">Poziția X al indicatorului de sănătate</string>
+    <string name="settings_hp_pos_y">Poziția Y al indicatorului de sănătate</string>
+    <string name="settings_hp_scale">Dimensiunea indicatorului de sănătate</string>
+    <string name="settings_shield_gauge_title">Setări Shield Gauge</string>
+    <string name="settings_show_shield_gauge">Arată Shield Gauge</string>
+    <string name="settings_shield_pos_x">Poziția X</string>
+    <string name="settings_shield_pos_y">Poziția Y ecartamentului de scut</string>
+    <string name="settings_shield_scale">Dimensiunea ecartamentului scutului</string>
+    <string name="settings_breath_gauge_title">Setări pentru indicatorul de oxigen/respirație</string>
+    <string name="anticheat_unauthorized_files">Fișierele neautorizate (Cheats/CLEO) au fost detectate în folderul cu datele jocului.</string>
+    <string name="migration_progress">Se migrează datele moștenite de la /storage/emulated/0/GTA la o locație nouă...</string>
+    <string name="modsync_running">Sincronizarea rulează.</string>
+    <string name="modsync_manifest_fetching">Se preia manifestul serverului...</string>
+    <string name="modsync_manifest_err">Eroare la preluarea manifestului serverului (Cod%1$d)</string>
+    <string name="modsync_no_new_mods">Nu s-au găsit modificări noi pentru server.</string>
+    <string name="modsync_cleaning_inactive">Se curăță modurile inactive...</string>
+    <string name="modsync_all_up_to_date">Toate modurile sunt la zi.</string>
+    <string name="modsync_complete_success">Actualizarea serverului a fost finalizată cu succes.</string>
+    <string name="modsync_success_count">Sincronizarea modului finalizată (fișierele%1$ddescărcate)</string>
+    <string name="modsync_err_generic">Eroare de sincronizare a modului:%1$s</string>
+    <string name="modsync_downloading_file">Descărcare:%1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">Afișați indicatorul de oxigen/respirație</string>
+    <string name="settings_breath_pos_x">Poziția oxigenului X</string>
+    <string name="settings_breath_pos_y">Poziția Oxigenului Y</string>
+    <string name="settings_breath_scale">Dimensiunea indicatorului de oxigen</string>
+    <string name="settings_money_title">Setări de afișare a banilor</string>
+    <string name="settings_show_money">Afișați cardul de bani</string>
+    <string name="settings_money_pos_x">Poziția Money X</string>
+    <string name="settings_money_pos_y">Poziția Money Y</string>
+    <string name="settings_money_scale">Dimensiunea cardului de bani</string>
+    <string name="settings_weapon_title">Setări de afișare a armelor</string>
+    <string name="settings_show_weapon">Arată cardul armei</string>
+    <string name="settings_weapon_pos_x">Poziția armei X</string>
+    <string name="settings_weapon_pos_y">Poziția Y a armei</string>
+    <string name="settings_weapon_scale">Dimensiunea cardului armei</string>
+    <string name="settings_reset_hud_btn">Resetați pozițiile HUD</string>
+    <string name="settings_voice_chat_title_sec">Chat vocal</string>
+    <string name="settings_voice_chat_btn_show">Afișați butonul de chat vocal</string>
+    <string name="settings_voice_pos_x">Buton vocal Poziție orizontală (X)</string>
+    <string name="settings_voice_pos_y">Poziție verticală a butonului vocal (Y)</string>
+    <string name="settings_voice_scale_label">Dimensiunea butonului vocal (scală)</string>
+    <string name="settings_samp_menu_title">Meniul principal SAMP</string>
+    <string name="settings_samp_menu_pos_x">Meniu Poziție orizontală (X)</string>
+    <string name="settings_samp_menu_pos_y">Meniu Poziție verticală (Y)</string>
+    <string name="settings_samp_menu_scale">Dimensiunea meniului (scală)</string>
+    <string name="settings_passenger_title">Buton de intrare pasager (PASAGER)</string>
+    <string name="settings_passenger_pos_x">Butonul pasagerului Poziție orizontală (X)</string>
+    <string name="settings_passenger_pos_y">Poziția verticală a butonului pasagerului (Y)</string>
+    <string name="settings_passenger_scale_label">Dimensiunea butonului pasagerului (scara)</string>
+    <string name="settings_vehicle_panel_section">Setările panoului de control al vehiculului</string>
+    <string name="settings_vehicle_panel_show">Afișați panoul de acțiuni ale vehiculului</string>
+    <string name="settings_engine_btn_show">Buton de comutare a motorului</string>
+    <string name="settings_engine_cmd_label">Comanda motorului:</string>
+    <string name="settings_lights_btn_show">Buton de comutare a luminilor</string>
+    <string name="settings_lights_cmd_label">Comandă lumini:</string>
+    <string name="settings_lock_btn_show">Buton de blocare a ușii</string>
+    <string name="settings_lock_cmd_label">Comanda de blocare:</string>
+    <string name="settings_vehicle_panel_pos_size">Poziția și dimensiunea panoului vehiculului</string>
+    <string name="settings_vehicle_panel_pos_x_label">Poziția orizontală a panoului vehiculului (X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">Poziția verticală a panoului vehiculului (Y)</string>
+    <string name="settings_vehicle_panel_scale_label">Dimensiunea panoului vehiculului (scală)</string>
+    <string name="settings_save_exit_btn">Salvați și ieșiți</string>
+    <string name="download_status_extract_error">Eroare la extragerea fișierelor!</string>
+    <string name="download_status_cleaning">Se curăță datele jocului...</string>
+    <string name="download_status_deleted_success">Datele jocului au fost șterse cu succes. Acum puteți descărca din nou.</string>
+    <string name="download_status_cancelled">Descărcarea a fost anulată.</string>
+</resources>

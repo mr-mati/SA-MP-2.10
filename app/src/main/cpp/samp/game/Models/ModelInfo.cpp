@@ -72,13 +72,14 @@ CBaseModelInfo* CModelInfo::AddTimeModel(int index)
 
 void CModelInfo::Initialise()
 {
-    if (orig_ModelInfo_Initialise) {
-        orig_ModelInfo_Initialise();
-    }
     memset(ms_modelInfoPtrs, 0, sizeof(ms_modelInfoPtrs));
     ms_atomicModelInfoStore.m_nCount = 0;
     ms_pedModelInfoStore.m_nCount = 0;
     ms_vehicleModelInfoStore.m_nCount = 0;
+
+    if (orig_ModelInfo_Initialise) {
+        orig_ModelInfo_Initialise();
+    }
 }
 
 void CModelInfo::injectHooks()

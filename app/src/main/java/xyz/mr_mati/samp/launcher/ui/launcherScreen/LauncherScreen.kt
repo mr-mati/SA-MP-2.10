@@ -43,6 +43,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,12 +86,11 @@ fun MainLauncherScreen(
         label = "pulseAlpha"
     )
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MegaDarkBg)
-        ) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MegaDarkBg)
+    ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -148,7 +148,7 @@ fun MainLauncherScreen(
                                 color = MegaGreenDark
                             )
                             Text(
-                                text = "کلاینت عمومی سرورهای سمپ اندروید",
+                                text = stringResource(R.string.launcher_subtitle),
                                 fontSize = 11.sp,
                                 color = MegaTextMuted
                             )
@@ -187,13 +187,13 @@ fun MainLauncherScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "سرورهای پین‌شده شما",
+                            text = stringResource(R.string.launcher_pinned_servers_title),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = MegaTextWhite
                         )
                         TextButton(onClick = onNavigateToServers) {
-                            Text("مشاهده همه سرورها", color = MegaGreenDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.launcher_view_all_servers), color = MegaGreenDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -214,13 +214,13 @@ fun MainLauncherScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "هیچ سروری پین نشده است",
+                                    text = stringResource(R.string.launcher_no_pinned_title),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MegaTextWhite
                                 )
                                 Text(
-                                    text = "برای دسترسی سریع در این صفحه، یک سرور را از بخش سرورها پین کنید.",
+                                    text = stringResource(R.string.launcher_no_pinned_desc),
                                     fontSize = 12.sp,
                                     color = MegaTextMuted,
                                     textAlign = TextAlign.Center
@@ -230,7 +230,7 @@ fun MainLauncherScreen(
                                     shape = RoundedCornerShape(10.dp),
                                     border = BorderStroke(1.dp, MegaGreenDark)
                                 ) {
-                                    Text("ورود به بخش سرورها", color = MegaGreenDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.launcher_go_to_servers), color = MegaGreenDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -250,7 +250,7 @@ fun MainLauncherScreen(
                     if (featuredServersList.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
-                                text = "سرورهای پیشنهادی (Featured)",
+                                text = stringResource(R.string.launcher_featured_servers),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MegaTextWhite
@@ -311,13 +311,13 @@ fun MainLauncherScreen(
 
                                 Column {
                                     Text(
-                                        text = if (nickname.isBlank()) "بازیکن" else nickname,
+                                        text = if (nickname.isBlank()) stringResource(R.string.launcher_default_player) else nickname,
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MegaTextWhite
                                     )
                                     Text(
-                                        text = "نام کاربری شما (برای تغییر تپ کنید)",
+                                        text = stringResource(R.string.launcher_edit_nickname_sub),
                                         fontSize = 11.sp,
                                         color = MegaTextMuted
                                     )
@@ -339,16 +339,16 @@ fun MainLauncherScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         ShortcutGridCard(
-                            title = "لیست سرورها",
-                            subtitle = "مدیریت و افزودن",
+                            title = stringResource(R.string.nav_servers),
+                            subtitle = stringResource(R.string.launcher_menu_servers_sub),
                             icon = Icons.Default.Dns,
                             modifier = Modifier.weight(1f),
                             onClick = onNavigateToServers
                         )
 
                         ShortcutGridCard(
-                            title = "دانلود دیتا",
-                            subtitle = "مدیریت فایل‌ها",
+                            title = stringResource(R.string.nav_downloads),
+                            subtitle = stringResource(R.string.launcher_menu_downloads_sub),
                             icon = Icons.Default.Download,
                             modifier = Modifier.weight(1f),
                             onClick = onNavigateToDownloads
@@ -360,16 +360,16 @@ fun MainLauncherScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         ShortcutGridCard(
-                            title = "تنظیمات",
-                            subtitle = "گرافیک و چت",
+                            title = stringResource(R.string.nav_settings),
+                            subtitle = stringResource(R.string.launcher_menu_settings_sub),
                             icon = Icons.Default.Settings,
                             modifier = Modifier.weight(1f),
                             onClick = onNavigateToSettings
                         )
 
                         ShortcutGridCard(
-                            title = "پشتیبانی",
-                            subtitle = "کانال تلگرام",
+                            title = stringResource(R.string.support_title),
+                            subtitle = stringResource(R.string.launcher_menu_contact_sub),
                             icon = Icons.Default.Send,
                             modifier = Modifier.weight(1f),
                             onClick = onNavigateToSupport
@@ -384,7 +384,7 @@ fun MainLauncherScreen(
                     onDismissRequest = { showNicknameDialog = false },
                     title = {
                         Text(
-                            text = "ویرایش نام کاربری (Nickname)",
+                            text = stringResource(R.string.launcher_edit_nickname_title),
                             fontWeight = FontWeight.Bold,
                             color = MegaTextWhite,
                             fontSize = 16.sp
@@ -393,7 +393,7 @@ fun MainLauncherScreen(
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                text = "نام شما باید به صورت Name_Name باشد (مثلا: Ali_Reza)",
+                                text = stringResource(R.string.launcher_edit_nickname_hint),
                                 fontSize = 12.sp,
                                 color = MegaTextMuted
                             )
@@ -425,12 +425,12 @@ fun MainLauncherScreen(
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary)
                         ) {
-                            Text("ذخیره", color = Color.Black, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_save), color = Color.Black, fontWeight = FontWeight.Bold)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { showNicknameDialog = false }) {
-                            Text("انصراف", color = MegaTextWhite)
+                            Text(stringResource(R.string.dialog_btn_cancel), color = MegaTextWhite)
                         }
                     },
                     containerColor = MegaDarkSurface,
@@ -438,7 +438,6 @@ fun MainLauncherScreen(
                 )
             }
         }
-    }
 }
 
 @Composable
@@ -480,7 +479,7 @@ fun PinnedServerHeroCard(
                             .background(MegaGreenPrimary.copy(alpha = if (isOnline) alphaAnim else 0.4f))
                     )
                     Text(
-                        text = if (isOnline) "سرور فعال" else "آفلاین",
+                        text = if (isOnline) stringResource(R.string.launcher_server_active) else stringResource(R.string.launcher_server_offline),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isOnline) MegaGreenDark else AccentWarning
@@ -565,7 +564,7 @@ fun PinnedServerHeroCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "بازیکنان آنلاین:",
+                    text = stringResource(R.string.launcher_online_players),
                     fontSize = 12.sp,
                     color = MegaTextMuted
                 )
@@ -608,7 +607,7 @@ fun PinnedServerHeroCard(
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = "ورود به سرور",
+                            text = stringResource(R.string.launcher_enter_server),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.Black
@@ -621,7 +620,7 @@ fun PinnedServerHeroCard(
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, MegaGreenDark)
                 ) {
-                    Text("تغییر سرور", color = MegaGreenDark, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.launcher_change_server), color = MegaGreenDark, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -709,7 +708,7 @@ fun FeaturedServerCard(
                 colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary),
                 contentPadding = PaddingValues(0.dp)
             ) {
-                Text("ورود", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.launcher_enter_server), color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -31,9 +31,9 @@ CPlayerPool::~CPlayerPool()
 // 0.3.7
 void CPlayerPool::Process()
 {
-	for (PLAYERID playerId = 0; playerId < MAX_PLAYERS; playerId++)
+	for (PLAYERID playerId = 0; playerId <= m_iLastPlayerID; playerId++)
 	{
-		if (m_bPlayerSlotState[playerId] == true) {
+		if (m_bPlayerSlotState[playerId] == true && m_pPlayers[playerId]) {
 			m_pPlayers[playerId]->Process();
 		}
 	}
@@ -222,7 +222,7 @@ void CPlayerPool::ProcessAttachedObjects()
 		}
 	}
 
-	for (PLAYERID playerId = 0; playerId < MAX_PLAYERS; playerId++)
+	for (PLAYERID playerId = 0; playerId <= m_iLastPlayerID; playerId++)
 	{
 		CRemotePlayer* pRemotePlayer = GetAt(playerId);
 		if (pRemotePlayer)

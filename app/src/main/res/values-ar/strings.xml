@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">الفارسية SA-MP</string>
+    <string name="action_settings">الإعدادات</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">الفارسية SA-MP</string>
+    <string name="splash_subtitle">قاذفة الجوال العامة SAMP</string>
+    <string name="splash_loading">L O A D I N G . . .</string>
+    <string name="splash_original_launcher">استخدم المشغل العام</string>
+    <string name="select_language_title">حدد اللغة المفضلة</string>
+    <string name="select_language_subtitle">الرجاء اختيار لغتك للمتابعة</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">مرحبًا،%1$s</string>
+    <string name="launcher_default_player">لاعب</string>
+    <string name="launcher_welcome_sub">مرحبًا بك في المشغل العام الفارسي SA-MP!</string>
+    <string name="launcher_edit_nickname">تحرير الاسم</string>
+    <string name="launcher_perm_title">الدردشة الصوتية وأذونات التخزين</string>
+    <string name="launcher_perm_desc">الأذونات مطلوبة للدردشة الصوتية وإدارة البيانات.</string>
+    <string name="launcher_perm_grant">جرانت</string>
+    <string name="launcher_enter_server">الانضمام إلى الخادم</string>
+    <string name="launcher_menu_downloads">التنزيلات</string>
+    <string name="launcher_menu_downloads_sub">تنزيل وإدارة البيانات</string>
+    <string name="launcher_menu_guide">دليل</string>
+    <string name="launcher_menu_guide_sub">قواعد ومعلومات المشغل</string>
+    <string name="launcher_menu_about">حول</string>
+    <string name="launcher_menu_about_sub">قاذفة الفارسية</string>
+    <string name="launcher_menu_contact">اتصل بنا</string>
+    <string name="launcher_menu_contact_sub">قناة دعم التليجرام</string>
+    <string name="launcher_server_info_title">الخادم النشط على الشاشة الرئيسية</string>
+    <string name="launcher_server_mode">العميل الفارسي SA-MP</string>
+    <string name="launcher_server_desc">أفضل تجربة لنظام Android SA-MP مع رسومات محسنة ودعم كامل للخادم ودردشة صوتية مخصصة.</string>
+    <string name="launcher_server_address">العنوان:%1$s:%2$d</string>
+    <string name="launcher_close">إغلاق</string>
+    <string name="launcher_guide_title">دليل المستخدم للغة الفارسية SA-MP</string>
+    <string name="launcher_guide_content">1. يجب أن يكون لقبك بتنسيق Name_Name.
+2. يمكنك إضافة أو تعديل الخوادم في علامة التبويب الخوادم.
+3. يؤدي تثبيت الخادم إلى عرضه على الشاشة الرئيسية.
+4. سيؤدي الغش على الخوادم إلى الحظر.</string>
+    <string name="launcher_about_title">حول الفارسية SA-MP</string>
+    <string name="launcher_about_content">يتيح برنامج الفارسي SA-MP Public Launcher اتصالاً سريعًا وسهلاً بجميع خوادم SA-MP Android.</string>
+    <string name="launcher_subtitle">عميل SA-MP العام لنظام Android</string>
+    <string name="launcher_pinned_servers_title">خوادمك المثبتة</string>
+    <string name="launcher_view_all_servers">عرض جميع الخوادم</string>
+    <string name="launcher_no_pinned_title">لم يتم تثبيت أي خادم حتى الآن</string>
+    <string name="launcher_no_pinned_desc">قم بتثبيت خادم من علامة التبويب "الخوادم" للوصول السريع هنا.</string>
+    <string name="launcher_go_to_servers">اذهب إلى الخوادم</string>
+    <string name="launcher_featured_servers">الخوادم المميزة</string>
+    <string name="launcher_join_game">انضم للعبة</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">خريطة سان أندرياس</string>
+    <string name="map_dialog_sub_3d">عرض ثلاثي الأبعاد | اضغط على الخريطة لتعيين نقطة الطريق</string>
+    <string name="map_dialog_sub_2d">عرض ثنائي الأبعاد | اضغط على الخريطة لتعيين نقطة الطريق</string>
+    <string name="map_close">إغلاق الخريطة</string>
+    <string name="map_your_location">الموقع الحالي: X:%1$.0f| ص:%2$.0f</string>
+    <string name="map_route_distance_km">طريق الطريق |%1$.1fكم</string>
+    <string name="map_route_distance_m">طريق الطريق |%1$dم</string>
+    <string name="map_delete_route">إزالة نقطة الطريق</string>
+    <string name="map_toggle_3d">تبديل العرض ثلاثي الأبعاد / ثنائي الأبعاد</string>
+    <string name="map_toggle_satellite">تبديل نمط الخريطة (قمر صناعي / قياسي)</string>
+    <string name="map_zoom_in">تكبير</string>
+    <string name="map_zoom_out">تصغير</string>
+    <string name="map_center_player">إعادة التركيز على المشغل</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">إعدادات اللعبة</string>
+    <string name="settings_language">لغة التطبيق</string>
+    <string name="settings_language_sub">اختر لغة واجهة المستخدم للمشغل</string>
+    <string name="settings_back">العودة</string>
+    <string name="settings_save">حفظ الإعدادات</string>
+    <string name="settings_account_title">اللقب</string>
+    <string name="settings_account_hint">على سبيل المثال: John_Doe</string>
+    <string name="settings_graphics_title">الرسومات والمرئيات</string>
+    <string name="settings_fps_limit">حد الإطارات في الثانية</string>
+    <string name="settings_draw_distance">رسم المسافة</string>
+    <string name="settings_shadows">جودة الظل</string>
+    <string name="settings_shadow_off">إيقاف</string>
+    <string name="settings_shadow_low">منخفض</string>
+    <string name="settings_shadow_medium">متوسط</string>
+    <string name="settings_shadow_high">عالية</string>
+    <string name="settings_fps_counter">عرض عداد FPS</string>
+    <string name="settings_pc_money">نمط أموال الكمبيوتر</string>
+    <string name="settings_hud_title">شاشة عرض المعلومات وإعدادات الدردشة</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">عام</string>
+    <string name="tab_chat_map">الدردشة والخريطة</string>
+    <string name="tab_hud">هود</string>
+    <string name="tab_vehicle">مركبة</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">الميزات العامة</string>
+    <string name="settings_voice_chat_title">الدردشة الصوتية</string>
+    <string name="settings_voice_chat_sub">تمكين نظام الاتصال الصوتي داخل اللعبة</string>
+    <string name="settings_fast_connect_title">اتصال سريع</string>
+    <string name="settings_fast_connect_sub">تقليل وقت الانتظار عند إعادة الاتصال</string>
+    <string name="settings_fps_counter_title">عرض عداد FPS</string>
+    <string name="settings_fps_counter_sub">عرض معدل الإطارات المباشر في أعلى الشاشة</string>
+    <string name="settings_auto_reconnect_title">إعادة الاتصال التلقائي</string>
+    <string name="settings_auto_reconnect_sub">إعادة الاتصال تلقائيًا في حالة انقطاع الاتصال</string>
+    <string name="settings_widescreen_title">إصلاح الشاشة العريضة</string>
+    <string name="settings_widescreen_sub">تحسين نسبة العرض إلى الارتفاع لشاشات العرض الحديثة</string>
+    <string name="settings_streamer_title">وضع غاسل</string>
+    <string name="settings_streamer_sub">إخفاء عنوان IP الخاص بالخادم والمعلومات الحساسة أثناء التسجيل</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">إعدادات الدردشة والخط والخريطة المصغرة</string>
+    <string name="settings_chat_bg_title">خلفية الدردشة الزجاجية</string>
+    <string name="settings_chat_bg_sub">عرض خلفية شفافة خلف نص الدردشة</string>
+    <string name="settings_chat_font_weight_title">وزن خط الدردشة</string>
+    <string name="settings_chat_weight_normal_label">عادي</string>
+    <string name="settings_chat_weight_medium_label">متوسط</string>
+    <string name="settings_chat_weight_bold_label">جريئة</string>
+    <string name="settings_chat_pos_x_title">الوضع الأفقي للدردشة:%1$d</string>
+    <string name="settings_chat_pos_y_title">الوضع العمودي للدردشة:%1$d</string>
+    <string name="settings_chat_scale_title">حجم الدردشة:%1$.2fx</string>
+    <string name="settings_minimap_title">MiniMap وإعدادات الخريطة</string>
+    <string name="settings_minimap_pos_x">الوضع الأفقي للخريطة المصغرة:%1$d</string>
+    <string name="settings_minimap_pos_y">الموضع العمودي للخريطة المصغرة:%1$d</string>
+    <string name="settings_minimap_scale">حجم الخريطة المصغرة:%1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">المعاينة المباشرة وإعدادات HUD</string>
+    <string name="settings_hud_canvas_label">معاينة العناصر المباشرة داخل اللعبة:</string>
+    <string name="settings_hud_custom_title">تمكين HUD المخصص</string>
+    <string name="settings_hud_custom_sub">عرض الصحة والدروع والمال والأسلحة بأسلوب حديث</string>
+    <string name="settings_hud_hp">شريط اتش بي</string>
+    <string name="settings_hud_shield">شريط الدروع</string>
+    <string name="settings_hud_money">المال</string>
+    <string name="settings_hud_weapon">سلاح</string>
+    <string name="settings_hud_pos_x">HUD الوضع الأفقي:%1$d</string>
+    <string name="settings_hud_pos_y">HUD الوضع الرأسي:%1$d</string>
+    <string name="settings_hud_scale">مقياس HUD:%1$.2fx</string>
+    <string name="settings_voice_scale">مقياس زر الصوت:%1$.2fx</string>
+    <string name="settings_reset_hud_positions">إعادة تعيين المواقف</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">إعدادات السيارة وضوابطها</string>
+    <string name="settings_vehicle_preview_near">المعاينة عندما تكون بالقرب من السيارة:</string>
+    <string name="settings_vehicle_preview_inside">المعاينة عندما تكون داخل السيارة:</string>
+    <string name="settings_vehicle_panel_title">تمكين لوحة التحكم في السيارة</string>
+    <string name="settings_vehicle_panel_sub">عرض أزرار المحرك والإضاءة والقفل أثناء القيادة</string>
+    <string name="settings_vehicle_engine_title">زر تشغيل المحرك</string>
+    <string name="settings_vehicle_light_title">زر الأضواء</string>
+    <string name="settings_vehicle_lock_title">زر قفل الباب</string>
+    <string name="settings_vehicle_passenger_scale">حجم زر الركاب:%1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">الوضع الأفقي للراكب:%1$d</string>
+    <string name="settings_vehicle_passenger_pos_y">الوضع الرأسي للراكب:%1$d</string>
+    <string name="settings_vehicle_panel_pos_x">الوضع الأفقي للوحة المركبة:%1$d</string>
+    <string name="settings_vehicle_panel_pos_y">الوضع الرأسي للوحة المركبة:%1$d</string>
+    <string name="settings_vehicle_panel_scale">حجم لوحة السيارة:%1$.2fx</string>
+    <string name="settings_btn_passenger">ز - الراكب</string>
+    <string name="settings_btn_engine">المحرك</string>
+    <string name="settings_btn_light">أضواء</string>
+    <string name="settings_btn_lock">قفل</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">إدارة الخادم</string>
+    <string name="servers_subtitle">إضافة وإدارة الخوادم المفضلة لديك</string>
+    <string name="servers_add_button">أضف الخادم</string>
+    <string name="servers_search_placeholder">البحث عن اسم الخادم أو عنوان IP...</string>
+    <string name="servers_dialog_add_title">إضافة خادم جديد</string>
+    <string name="servers_dialog_edit_title">تحرير الخادم</string>
+    <string name="servers_dialog_name">اسم الخادم</string>
+    <string name="servers_dialog_ip">عنوان IP للخادم</string>
+    <string name="servers_dialog_port">ميناء</string>
+    <string name="servers_dialog_pass">كلمة المرور (اختياري)</string>
+    <string name="servers_dialog_save">حفظ الخادم</string>
+    <string name="servers_dialog_delete_title">حذف الخادم</string>
+    <string name="servers_dialog_delete_desc">هل أنت متأكد أنك تريد حذف%1$sمن قائمتك؟</string>
+    <string name="servers_dialog_delete_confirm">نعم، احذف</string>
+    <string name="servers_dialog_ip_hint">عنوان الخادم (على سبيل المثال، play.server.com:7777)</string>
+    <string name="servers_dialog_name_hint">عنوان مخصص (اختياري)</string>
+    <string name="servers_dialog_pass_hint">كلمة مرور الخادم (اختياري)</string>
+    <string name="servers_err_ip_required">عنوان الخادم مطلوب.</string>
+    <string name="servers_err_ip_invalid">عنوان IP غير صالح.</string>
+    <string name="launcher_edit_nickname_title">تحرير اللقب</string>
+    <string name="launcher_edit_nickname_hint">يجب أن يكون لقبك بتنسيق Name_Name (مثل John_Doe)</string>
+    <string name="launcher_edit_nickname_sub">انقر لتعديل لقبك</string>
+    <string name="launcher_menu_servers_sub">إضافة وإدارة الخوادم</string>
+    <string name="launcher_menu_settings_sub">خيارات الرسومات والدردشة</string>
+    <string name="launcher_change_server">تغيير الخادم</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">تحميل بيانات اللعبة</string>
+    <string name="download_status_installed">تم تثبيت البيانات وجاهزة للعب</string>
+    <string name="download_status_temp_zip">ملف البيانات الذي تم تنزيله موجود (جاهز للاستخراج)</string>
+    <string name="download_status_missing">لم يتم العثور على البيانات (التنزيل مطلوب)</string>
+    <string name="download_btn_start">ابدأ التنزيل الجديد</string>
+    <string name="download_btn_resume">استئناف التنزيل</string>
+    <string name="download_btn_extract">إعادة استخراج البيانات الموجودة</string>
+    <string name="download_btn_pause">وقفة التحميل</string>
+    <string name="download_btn_cancel">إلغاء</string>
+    <string name="download_btn_delete">حذف بيانات اللعبة</string>
+    <string name="download_preparing">جارٍ التحضير...</string>
+    <string name="download_extracting">استخراج...</string>
+    <string name="download_downloading">جارٍ التنزيل...</string>
+    <string name="download_paused">التحميل متوقف</string>
+    <string name="download_speed">السرعة:%1$s</string>
+    <string name="download_check_updates">التحقق من تحديثات الخادم</string>
+    <string name="download_data_presence_ok">تم التحقق من بيانات اللعبة على الجهاز.</string>
+    <string name="download_data_presence_missing">يلزم تنزيل البيانات الكاملة للعب.</string>
+    <string name="download_install_path">مسار التثبيت:%1$s</string>
+    <string name="download_delete_title">حذف بيانات اللعبة</string>
+    <string name="download_delete_desc">هل أنت متأكد أنك تريد حذف جميع بيانات اللعبة؟ ستحتاج إلى إعادة تنزيله للعب.</string>
+    <string name="download_delete_confirm">نعم، احذف</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">بيانات اللعبة مفقودة أو غير مكتملة!</string>
+    <string name="dialog_missing_data_desc">يجب تنزيل بيانات اللعبة للعب.
+هل ترغب في فتح التنزيلات الآن؟</string>
+    <string name="dialog_btn_download">تنزيل البيانات</string>
+    <string name="dialog_btn_cancel">إلغاء</string>
+    <string name="dialog_btn_confirm">تأكيد</string>
+    <string name="dialog_btn_ok">حسنًا</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">الدعم والاتصال</string>
+    <string name="support_sub">اتصل بنا للحصول على الدعم وتقارير الأخطاء وتحديثات الخادم:</string>
+    <string name="support_discord">خادم الخلاف</string>
+    <string name="support_telegram">قناة دعم التليجرام</string>
+    <string name="support_website">الموقع الرسمي</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">تحميل بيانات اللعبة</string>
+    <string name="notification_channel_desc">تقدم عملية التنزيل والاستخراج لـ SA-MP الفارسية</string>
+    <string name="notification_title_extracting">استخراج بيانات لعبة SA-MP الفارسية</string>
+    <string name="notification_title_paused">تنزيل بيانات اللعبة (متوقف مؤقتًا)</string>
+    <string name="notification_title_downloading">تنزيل بيانات اللعبة الفارسية SA-MP</string>
+    <string name="notification_action_resume">استئناف</string>
+    <string name="notification_action_pause">وقفة</string>
+    <string name="notification_action_cancel">إلغاء</string>
+
+    <string name="settings_save_btn">حفظ الإعدادات والمزامنة مع اللعبة</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">الصفحة الرئيسية</string>
+    <string name="nav_servers">الخوادم</string>
+    <string name="nav_downloads">التنزيلات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">الاتصال والانضمام إلى الخادم</string>
+    <string name="servers_no_search_results">لم يتم العثور على خوادم مطابقة للبحث.</string>
+    <string name="servers_empty_list">لا توجد خوادم في القائمة.
+اضغط على "إضافة خادم" لإضافة خادم جديد.</string>
+    <string name="servers_official_tag">الخادم الرسمي</string>
+    <string name="servers_player_count">مشغلات%1$d/%2$d</string>
+    <string name="launcher_server_active">خادم نشط</string>
+    <string name="launcher_server_offline">غير متصل</string>
+    <string name="launcher_online_players">اللاعبون عبر الإنترنت:</string>
+    <string name="download_management_title">بيانات اللعبة وتنزيلاتها</string>
+    <string name="download_status_card_title">حالة بيانات اللعبة</string>
+    <string name="download_tag_installed">تم التثبيت</string>
+    <string name="download_tag_temp_zip">جاهز للاستخراج</string>
+    <string name="download_tag_downloading">جارٍ التنزيل</string>
+    <string name="download_tag_missing">لم يتم العثور عليه</string>
+    <string name="download_path_label">المسار المحدد:</string>
+    <string name="scoreboard_online_players">اللاعبون عبر الإنترنت:%1$d</string>
+    <string name="scoreboard_search_hint">بحث عن مشغل...</string>
+    <string name="scoreboard_col_name">اسم اللاعب</string>
+    <string name="scoreboard_col_score">النتيجة</string>
+    <string name="scoreboard_col_ping">بينغ</string>
+    <string name="chat_input_hint">انقر للكتابة...</string>
+    <string name="chat_send">أرسل</string>
+    <string name="dialog_password_hint">أدخل كلمة المرور...</string>
+    <string name="dialog_text_hint">أدخل النص...</string>
+    <string name="settings_perf_section">إعدادات الأداء وFPS</string>
+    <string name="settings_fps_sub">حدد حد 30 أو 60 إطارًا في الثانية لمنع ارتفاع درجة الحرارة وسقوط الإطار.</string>
+    <string name="fps_30_cool">30 إطارًا في الثانية (رائع)</string>
+    <string name="fps_60_normal">60 إطارًا في الثانية (عادي)</string>
+    <string name="fps_90_max">90 إطارًا في الثانية (الحد الأقصى)</string>
+    <string name="draw_dist_low">منخفض (ناعم)</string>
+    <string name="draw_dist_med">متوسط</string>
+    <string name="draw_dist_high">عالية</string>
+    <string name="booster_cleaning">تحسين وتحرير ذاكرة الوصول العشوائي...</string>
+    <string name="booster_done">اكتمل التحسين!</string>
+    <string name="booster_ram_info">المحرر:%1$dميغابايت | ذاكرة الوصول العشوائي المجانية:%2$dميجابايت</string>
+    <string name="server_sync_downloading">جارٍ تنزيل تحديث الخادم</string>
+    <string name="server_sync_checking">جارٍ التحقق من تعديلات الخادم وإحضارها...</string>
+    <string name="server_sync_fetching">جارٍ التنزيل...</string>
+    <string name="server_sync_file_progress">ملف%1$dمن%2$d</string>
+    <string name="update_app_forced_title">تحديث التطبيق الإلزامي</string>
+    <string name="update_app_available_title">إصدار التطبيق الجديد متاح</string>
+    <string name="update_app_download_btn">تنزيل التحديث</string>
+    <string name="update_app_later_btn">لاحقًا / العب اللعبة</string>
+    <string name="update_app_support_btn">دعم العملاء</string>
+    <string name="update_app_no_link">رابط التحميل غير متوفر على السيرفر بعد.</string>
+    <string name="update_data_forced_title">تحديث بيانات اللعبة الإلزامية</string>
+    <string name="update_data_available_title">تحديث بيانات اللعبة متاح</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">جارٍ التحقق من الخادم...</string>
+    <string name="download_status_new_version">الإصدار الجديد متاح!</string>
+    <string name="download_status_latest_version">أنت تستخدم أحدث إصدار (%1$s)</string>
+    <string name="download_status_conn_error">خطأ في الاتصال بالخادم</string>
+    <string name="download_status_check_error">خطأ في التحقق من التحديثات</string>
+    <string name="download_status_unchecked">لم يتم التحقق منها</string>
+    <string name="download_status_unknown">غير معروف</string>
+    <string name="download_status_ready">جاهز للتنزيل</string>
+    <string name="download_status_already_installed">تم بالفعل تثبيت البيانات. للتنزيل مرة أخرى، احذف البيانات الموجودة أولاً.</string>
+    <string name="download_status_insufficient_storage">مساحة تخزين غير كافية! (%1$dميجابايت مجانًا، ويلزم 1500 ميجابايت على الأقل)</string>
+    <string name="download_status_resuming">استئناف تنزيل بيانات اللعبة...</string>
+    <string name="download_status_starting">جارٍ بدء تنزيل بيانات اللعبة...</string>
+    <string name="download_status_progress">جارٍ تنزيل البيانات... (%1$d%%)</string>
+    <string name="download_status_unpacking">استخراج بيانات اللعبة (التفريغ)...</string>
+    <string name="download_status_err_403">تم رفض الوصول (الحالة 403 محظور). تم حظر التنزيل من الخادم.</string>
+    <string name="download_status_err_404">لم يتم العثور على ملف البيانات على الخادم (404 غير موجود).</string>
+    <string name="download_status_err_server">خطأ مؤقت في الخادم (الرمز%1$d). يرجى المحاولة مرة أخرى لاحقا.</string>
+    <string name="download_status_err_generic">حدث خطأ أثناء تنزيل البيانات! يرجى التحقق من اتصالك بالإنترنت.</string>
+    <string name="download_status_reextracting">إعادة استخراج البيانات الموجودة...</string>
+    <string name="download_status_unpacking_file">إعادة البناء/الاستخراج:%1$s(%2$d%%)</string>
+    <string name="download_status_success">اكتمل الاستخراج بنجاح! بيانات اللعبة جاهزة للعب.</string>
+    <string name="toast_download_required">للانضمام إلى الخادم، يجب تنزيل بيانات اللعبة أولاً.</string>
+    <string name="toast_support_tg">الدعم: t.me/%1$s</string>
+    <string name="toast_checking_server_update">جارٍ التحقق من تحديث الخادم...</string>
+    <string name="toast_game_launch_error">خطأ في تشغيل اللعبة:%1$s</string>
+    <string name="toast_server_added">تمت إضافة الخادم%1$sبنجاح.</string>
+    <string name="settings_quality_medium">متوسط</string>
+    <string name="settings_fps_counter_label">عرض عداد FPS</string>
+    <string name="settings_pc_money_label">نمط أموال الكمبيوتر</string>
+    <string name="settings_chat_section_label">إعدادات الدردشة</string>
+    <string name="settings_chat_bg_label">خلفية الدردشة الزجاجية</string>
+    <string name="settings_chat_font_weight_label">وزن خط الدردشة</string>
+    <string name="settings_chat_weight_normal">عادي</string>
+    <string name="settings_chat_weight_medium">متوسط</string>
+    <string name="settings_chat_weight_bold">جريئة</string>
+    <string name="settings_chat_pos_x_label">الوضع الأفقي للدردشة (X)</string>
+    <string name="settings_chat_pos_y_label">الوضع العمودي للدردشة (Y)</string>
+    <string name="settings_chat_scale_label">حجم الدردشة (المقياس)</string>
+    <string name="settings_minimap_section_label">MiniMap وإعدادات الخريطة</string>
+    <string name="settings_minimap_pos_x_label">الوضع الأفقي للخريطة المصغرة (X)</string>
+    <string name="settings_minimap_pos_y_label">الوضع العمودي للخريطة المصغرة (Y)</string>
+    <string name="settings_minimap_scale_label">حجم الخريطة المصغرة (المقياس)</string>
+    <string name="settings_macro_binder_title">مجلد أوامر الماكرو</string>
+    <string name="settings_macro_binder_sub">احفظ الأوامر المستخدمة بشكل متكرر بعنوان قصير لعرضها على أزرار الدردشة الزجاجية.</string>
+    <string name="settings_macro_title_hint">العنوان (على سبيل المثال، Medkit)</string>
+    <string name="settings_macro_cmd_hint">الأمر (على سبيل المثال /usemedkit)</string>
+    <string name="settings_macro_add_btn">+ إضافة ماكرو</string>
+    <string name="settings_hud_controls_title">إعدادات HUD وعناصر التحكم المخصصة</string>
+    <string name="settings_custom_hud_pro">شاشة HUD احترافية مخصصة</string>
+    <string name="settings_enable_custom_hud">تمكين HUD المخصص</string>
+    <string name="settings_hud_pos_x_label">HUD الوضع الأفقي (X)</string>
+    <string name="settings_hud_pos_y_label">HUD الوضع الرأسي (Y)</string>
+    <string name="settings_hud_scale_label">HUD النطاق الشامل</string>
+    <string name="settings_minimap_settings_title">إعدادات الخريطة المصغرة</string>
+    <string name="settings_minimap_zoom_format">تكبير الخريطة المصغرة:%1$.1fx</string>
+    <string name="settings_hp_gauge_title">إعدادات مقياس الصحة (HP).</string>
+    <string name="settings_show_hp_gauge">عرض مقياس الصحة</string>
+    <string name="settings_hp_pos_x">موضع مقياس الصحة X</string>
+    <string name="settings_hp_pos_y">موضع مقياس الصحة Y</string>
+    <string name="settings_hp_scale">حجم مقياس الصحة</string>
+    <string name="settings_shield_gauge_title">إعدادات مقياس الدرع</string>
+    <string name="settings_show_shield_gauge">إظهار مقياس الدرع</string>
+    <string name="settings_shield_pos_x">موضع مقياس الدرع X</string>
+    <string name="settings_shield_pos_y">موضع مقياس الدرع Y</string>
+    <string name="settings_shield_scale">حجم مقياس الدرع</string>
+    <string name="settings_breath_gauge_title">إعدادات مقياس الأكسجين/التنفس</string>
+    <string name="anticheat_unauthorized_files">تم اكتشاف ملفات غير مصرح بها (Cheats/CLEO) في مجلد بيانات اللعبة.</string>
+    <string name="migration_progress">ترحيل البيانات القديمة من /storage/emulated/0/GTA إلى الموقع الجديد...</string>
+    <string name="modsync_running">المزامنة قيد التشغيل.</string>
+    <string name="modsync_manifest_fetching">جارٍ جلب بيان الخادم...</string>
+    <string name="modsync_manifest_err">حدث خطأ أثناء جلب بيان الخادم (الرمز%1$d)</string>
+    <string name="modsync_no_new_mods">لم يتم العثور على تعديلات جديدة للخادم.</string>
+    <string name="modsync_cleaning_inactive">تنظيف التعديلات غير النشطة...</string>
+    <string name="modsync_all_up_to_date">جميع التعديلات محدثة.</string>
+    <string name="modsync_complete_success">تم استكمال تحديث الخادم بنجاح.</string>
+    <string name="modsync_success_count">اكتملت مزامنة التعديل (تم تنزيل ملفات%1$d)</string>
+    <string name="modsync_err_generic">خطأ في مزامنة التعديل:%1$s</string>
+    <string name="modsync_downloading_file">التحميل:%1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">عرض مقياس الأكسجين/التنفس</string>
+    <string name="settings_breath_pos_x">موضع الأكسجين X</string>
+    <string name="settings_breath_pos_y">موقف الأكسجين Y</string>
+    <string name="settings_breath_scale">حجم مقياس الأكسجين</string>
+    <string name="settings_money_title">إعدادات عرض الأموال</string>
+    <string name="settings_show_money">إظهار بطاقة المال</string>
+    <string name="settings_money_pos_x">موقف المال X</string>
+    <string name="settings_money_pos_y">موقف المال Y</string>
+    <string name="settings_money_scale">حجم بطاقة المال</string>
+    <string name="settings_weapon_title">إعدادات عرض الأسلحة</string>
+    <string name="settings_show_weapon">إظهار بطاقة السلاح</string>
+    <string name="settings_weapon_pos_x">موضع السلاح X</string>
+    <string name="settings_weapon_pos_y">موقف السلاح Y</string>
+    <string name="settings_weapon_scale">حجم بطاقة السلاح</string>
+    <string name="settings_reset_hud_btn">إعادة تعيين مواقع HUD</string>
+    <string name="settings_voice_chat_title_sec">الدردشة الصوتية</string>
+    <string name="settings_voice_chat_btn_show">إظهار زر الدردشة الصوتية</string>
+    <string name="settings_voice_pos_x">زر الصوت الوضع الأفقي (X)</string>
+    <string name="settings_voice_pos_y">الوضع الرأسي لزر الصوت (Y)</string>
+    <string name="settings_voice_scale_label">حجم زر الصوت (المقياس)</string>
+    <string name="settings_samp_menu_title">القائمة الرئيسية لسامب</string>
+    <string name="settings_samp_menu_pos_x">القائمة الوضع الأفقي (X)</string>
+    <string name="settings_samp_menu_pos_y">القائمة الوضع الرأسي (Y)</string>
+    <string name="settings_samp_menu_scale">حجم القائمة (المقياس)</string>
+    <string name="settings_passenger_title">زر دخول الراكب (PASSENGER)</string>
+    <string name="settings_passenger_pos_x">الوضع الأفقي لزر الراكب (X)</string>
+    <string name="settings_passenger_pos_y">الوضع الرأسي لزر الراكب (Y)</string>
+    <string name="settings_passenger_scale_label">حجم زر الراكب (مقياس)</string>
+    <string name="settings_vehicle_panel_section">إعدادات لوحة تحكم السيارة</string>
+    <string name="settings_vehicle_panel_show">إظهار لوحة إجراءات المركبة</string>
+    <string name="settings_engine_btn_show">زر تبديل المحرك</string>
+    <string name="settings_engine_cmd_label">أمر المحرك:</string>
+    <string name="settings_lights_btn_show">زر تبديل الأضواء</string>
+    <string name="settings_lights_cmd_label">أمر الأضواء:</string>
+    <string name="settings_lock_btn_show">زر قفل الباب</string>
+    <string name="settings_lock_cmd_label">أمر القفل:</string>
+    <string name="settings_vehicle_panel_pos_size">موضع لوحة المركبة وحجمها</string>
+    <string name="settings_vehicle_panel_pos_x_label">الوضع الأفقي للوحة المركبة (X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">الوضع الرأسي للوحة السيارة (Y)</string>
+    <string name="settings_vehicle_panel_scale_label">حجم لوحة السيارة (المقياس)</string>
+    <string name="settings_save_exit_btn">حفظ والخروج</string>
+    <string name="download_status_extract_error">خطأ في استخراج الملفات!</string>
+    <string name="download_status_cleaning">تنظيف بيانات اللعبة...</string>
+    <string name="download_status_deleted_success">تم حذف بيانات اللعبة بنجاح. يمكنك الآن التنزيل مرة أخرى.</string>
+    <string name="download_status_cancelled">تم إلغاء التنزيل.</string>
+</resources>

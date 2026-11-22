@@ -23,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import xyz.mr_mati.samp.launcher.util.MacroItem
@@ -140,7 +142,7 @@ fun GlassmorphismChatInputBox(
                 ) {
                     if (inputText.isEmpty()) {
                         Text(
-                            text = "برای نوشتن ضربه بزنید...",
+                            text = stringResource(R.string.chat_input_hint),
                             color = Color(0xFF64748B),
                             fontSize = 13.sp,
                             fontFamily = FontFamily.SansSerif,
@@ -207,7 +209,7 @@ fun GlassmorphismChatInputBox(
                         backgroundColor = Color(0xFFDCFCE7)
                     )
                     GlassHudButton(
-                        text = "ارسال",
+                        text = stringResource(R.string.chat_send),
                         onClick = {
                             if (inputText.isNotBlank()) {
                                 keyboardController?.hide()

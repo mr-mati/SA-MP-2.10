@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,6 +71,8 @@ fun GlassmorphismSettingsScreen(
     drawDistance: MutableState<Int>,
     shadowQuality: MutableState<Int>,
     miniMapScale: MutableState<Float> = mutableStateOf(8.5f),
+    miniMapPosX: MutableState<Float> = mutableStateOf(0f),
+    miniMapPosY: MutableState<Float> = mutableStateOf(0f),
     // Custom HUD Settings
     isCustomHudEnabled: MutableState<Boolean> = mutableStateOf(true),
     hudPosX: MutableState<Float> = mutableStateOf(0f),
@@ -96,7 +100,12 @@ fun GlassmorphismSettingsScreen(
     isWeaponVisible: MutableState<Boolean> = mutableStateOf(true)
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabTitles = listOf("عمومی و عملکرد", "چت", "رابط کاربری (HUD)", "ماشین")
+    val tabTitles = listOf(
+        stringResource(R.string.tab_general),
+        stringResource(R.string.tab_chat_map),
+        stringResource(R.string.tab_hud),
+        stringResource(R.string.tab_vehicle)
+    )
 
     AnimatedVisibility(
         visible = isVisible,
@@ -132,7 +141,7 @@ fun GlassmorphismSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "تنظیمات بازی و عملکرد (Settings)",
+                        text = stringResource(R.string.settings_title),
                         color = Color(0xFF4ADE80),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -189,9 +198,9 @@ fun GlassmorphismSettingsScreen(
                     when (selectedTab) {
                         0 -> {
                             // 0. General & Performance Tab
-                            SettingsSection(title = "تنظیمات عملکرد و بهینه‌سازی (Performance & FPS)") {
+                            SettingsSection(title = stringResource(R.string.settings_perf_section)) {
                                 Text(
-                                    text = "جهت جلوگیری از داغ شدن گوشی و افت فریم، حد فریم 30 یا 60 را انتخاب کنید.",
+                                    text = stringResource(R.string.settings_fps_sub),
                                     color = Color(0xFF94A3B8),
                                     fontSize = 11.sp
                                 )
@@ -199,13 +208,17 @@ fun GlassmorphismSettingsScreen(
 
                                 // FPS Limit Option
                                 Column {
-                                    Text(text = "حد فریم (FPS Limit):", color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(text = stringResource(R.string.settings_fps_limit), color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        val fpsOpts = listOf(30 to "30 FPS (خنک)", 60 to "60 FPS (عادی)", 90 to "90 FPS (حداکثر)")
+                                        val fpsOpts = listOf(
+                                            30 to stringResource(R.string.fps_30_cool),
+                                            60 to stringResource(R.string.fps_60_normal),
+                                            90 to stringResource(R.string.fps_90_max)
+                                        )
                                         fpsOpts.forEach { (fpsVal, fpsName) ->
                                             val isSelected = (fpsLimit.value == fpsVal)
                                             GlassHudButton(
@@ -222,13 +235,17 @@ fun GlassmorphismSettingsScreen(
 
                                 // Draw Distance Option
                                 Column {
-                                    Text(text = "فاصله رندر اشیاء (Draw Distance):", color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(text = stringResource(R.string.settings_draw_distance), color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        val drawOpts = listOf(0 to "پایین (روان)", 1 to "متوسط", 2 to "زیاد")
+                                        val drawOpts = listOf(
+                                            0 to stringResource(R.string.draw_dist_low),
+                                            1 to stringResource(R.string.draw_dist_med),
+                                            2 to stringResource(R.string.draw_dist_high)
+                                        )
                                         drawOpts.forEach { (dVal, dName) ->
                                             val isSelected = (drawDistance.value == dVal)
                                             GlassHudButton(
@@ -245,13 +262,17 @@ fun GlassmorphismSettingsScreen(
 
                                 // Shadow Quality Option
                                 Column {
-                                    Text(text = "کیفیت سایه‌ها (Shadow Quality):", color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(text = stringResource(R.string.settings_shadows), color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        val shdOpts = listOf(0 to "خاموش", 1 to "متوسط", 2 to "زیاد")
+                                        val shdOpts = listOf(
+                                            0 to stringResource(R.string.settings_shadow_off),
+                                            1 to stringResource(R.string.settings_shadow_medium),
+                                            2 to stringResource(R.string.settings_shadow_high)
+                                        )
                                         shdOpts.forEach { (sVal, sName) ->
                                             val isSelected = (shadowQuality.value == sVal)
                                             GlassHudButton(
@@ -266,13 +287,13 @@ fun GlassmorphismSettingsScreen(
 
                                 Spacer(modifier = Modifier.height(14.dp))
                                 SettingsToggle(
-                                    label = "نمایش فریم‌ریت (FPS Counter)",
+                                    label = stringResource(R.string.settings_fps_counter_label),
                                     checked = isFpsCounter.value,
                                     onCheckedChange = { isFpsCounter.value = it }
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 SettingsToggle(
-                                    label = "استایل پول کامپیوتر (PC Money Style)",
+                                    label = stringResource(R.string.settings_pc_money_label),
                                     checked = isPCMoney.value,
                                     onCheckedChange = { isPCMoney.value = it }
                                 )
@@ -280,9 +301,9 @@ fun GlassmorphismSettingsScreen(
                         }
                         1 -> {
                             // 1. Chat Tab
-                            SettingsSection(title = "تنظیمات چت (Chat Settings)") {
+                            SettingsSection(title = stringResource(R.string.settings_chat_section_label)) {
                                 SettingsToggle(
-                                    label = "پس زمینه چت (Glass Background)",
+                                    label = stringResource(R.string.settings_chat_bg_label),
                                     checked = isChatBackground.value,
                                     onCheckedChange = { isChatBackground.value = it }
                                 )
@@ -290,13 +311,17 @@ fun GlassmorphismSettingsScreen(
 
                                 // Font Weight Selector
                                 Column {
-                                    Text(text = "ضخامت فونت چت (Chat Font Weight)", color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(text = stringResource(R.string.settings_chat_font_weight_label), color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        val weights = listOf("عادی (Normal)", "متوسط (Medium)", "بولد (Bold)")
+                                        val weights = listOf(
+                                            stringResource(R.string.settings_chat_weight_normal),
+                                            stringResource(R.string.settings_chat_weight_medium),
+                                            stringResource(R.string.settings_chat_weight_bold)
+                                        )
                                         weights.forEachIndexed { wIndex, wName ->
                                             val isWSelected = (chatFontWeight.value == wIndex)
                                             GlassHudButton(
@@ -310,9 +335,19 @@ fun GlassmorphismSettingsScreen(
                                 }
 
                                 Spacer(modifier = Modifier.height(12.dp))
-                                SettingsSlider(label = "موقعیت افقی چت (X)", value = chatPosX.value, onValueChange = { chatPosX.value = it }, valueRange = 0f..1000f)
-                                SettingsSlider(label = "موقعیت عمودی چت (Y)", value = chatPosY.value, onValueChange = { chatPosY.value = it }, valueRange = 0f..600f)
-                                SettingsSlider(label = "مقیاس چت (Scale)", value = chatScale.value, onValueChange = { chatScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_chat_pos_x_label), value = chatPosX.value, onValueChange = { chatPosX.value = it }, valueRange = 0f..1000f)
+                                SettingsSlider(label = stringResource(R.string.settings_chat_pos_y_label), value = chatPosY.value, onValueChange = { chatPosY.value = it }, valueRange = 0f..600f)
+                                SettingsSlider(label = stringResource(R.string.settings_chat_scale_label), value = chatScale.value, onValueChange = { chatScale.value = it }, valueRange = 0.5f..1.8f)
+
+                                Spacer(modifier = Modifier.height(16.dp))
+                                HorizontalDivider(color = Color(0xFFCBD5E1))
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                Text(text = stringResource(R.string.settings_minimap_section_label), color = Color(0xFFF8FAFC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                SettingsSlider(label = stringResource(R.string.settings_minimap_pos_x_label), value = miniMapPosX.value, onValueChange = { miniMapPosX.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_minimap_pos_y_label), value = miniMapPosY.value, onValueChange = { miniMapPosY.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_minimap_scale_label), value = miniMapScale.value, onValueChange = { miniMapScale.value = it }, valueRange = 3f..15f)
 
                                 Spacer(modifier = Modifier.height(16.dp))
                                 HorizontalDivider(color = Color(0xFFCBD5E1))
@@ -323,9 +358,9 @@ fun GlassmorphismSettingsScreen(
                                 var macroLabelInput by remember { mutableStateOf("") }
                                 var macroCommandInput by remember { mutableStateOf("") }
 
-                                SettingsSection(title = "بایندینگ دستورات سریع (Macro Command Binder)") {
+                                SettingsSection(title = stringResource(R.string.settings_macro_binder_title)) {
                                     Text(
-                                        text = "دستورات پرکاربرد خود را با یک عنوان کوتاه ثبت کنید تا روی دکمه‌های شیشه‌ای چت نمایش داده شوند.",
+                                        text = stringResource(R.string.settings_macro_binder_sub),
                                         color = Color(0xFF64748B),
                                         fontSize = 11.sp
                                     )
@@ -339,14 +374,14 @@ fun GlassmorphismSettingsScreen(
                                         OutlinedTextField(
                                             value = macroLabelInput,
                                             onValueChange = { macroLabelInput = it },
-                                            placeholder = { Text("عنوان (مثلا: مدکیت)", color = Color(0xFF94A3B8), fontSize = 11.sp) },
+                                            placeholder = { Text(stringResource(R.string.settings_macro_title_hint), color = Color(0xFF94A3B8), fontSize = 11.sp) },
                                             singleLine = true,
                                             modifier = Modifier.weight(1f)
                                         )
                                         OutlinedTextField(
                                             value = macroCommandInput,
                                             onValueChange = { macroCommandInput = it },
-                                            placeholder = { Text("دستور (مثلا: /usemedkit)", color = Color(0xFF94A3B8), fontSize = 11.sp) },
+                                            placeholder = { Text(stringResource(R.string.settings_macro_cmd_hint), color = Color(0xFF94A3B8), fontSize = 11.sp) },
                                             singleLine = true,
                                             modifier = Modifier.weight(1.2f)
                                         )
@@ -368,7 +403,7 @@ fun GlassmorphismSettingsScreen(
                                             shape = RoundedCornerShape(10.dp),
                                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4ADE80))
                                         ) {
-                                            Text("+ ثبت", color = Color(0xFF062C12), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                            Text(stringResource(R.string.settings_macro_add_btn), color = Color(0xFF062C12), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         }
                                     }
 
@@ -410,11 +445,11 @@ fun GlassmorphismSettingsScreen(
                         }
                         2 -> {
                             // 2. HUD Tab
-                            SettingsSection(title = "تنظیمات هاد اختصاصی و دکمه‌ها (HUD & Controls)") {
-                                Text(text = "هاد حرفه‌ای جدید (Custom Professional HUD)", color = Color(0xFF34D399), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            SettingsSection(title = stringResource(R.string.settings_hud_controls_title)) {
+                                Text(text = stringResource(R.string.settings_custom_hud_pro), color = Color(0xFF34D399), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 SettingsToggle(
-                                    label = "فعال‌سازی هاد اختصاصی (Custom HUD)",
+                                    label = stringResource(R.string.settings_enable_custom_hud),
                                     checked = isCustomHudEnabled.value,
                                     onCheckedChange = {
                                         isCustomHudEnabled.value = it
@@ -422,78 +457,78 @@ fun GlassmorphismSettingsScreen(
                                     }
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                SettingsSlider(label = "موقعیت افقی کل هاد (X)", value = hudPosX.value, onValueChange = { hudPosX.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "موقعیت عمودی کل هاد (Y)", value = hudPosY.value, onValueChange = { hudPosY.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "مقیاس کل هاد (Scale)", value = hudScale.value, onValueChange = { hudScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_hud_pos_x_label), value = hudPosX.value, onValueChange = { hudPosX.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_hud_pos_y_label), value = hudPosY.value, onValueChange = { hudPosY.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_hud_scale_label), value = hudScale.value, onValueChange = { hudScale.value = it }, valueRange = 0.5f..1.8f)
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "تنظیمات مینی‌مپ (Mini-Map Settings)", color = Color(0xFF38BDF8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_minimap_settings_title), color = Color(0xFF38BDF8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 SettingsSlider(
-                                    label = String.format(java.util.Locale.US, "زوم مینی‌مپ (Mini-Map Zoom): %.1fx", miniMapScale.value),
+                                    label = stringResource(R.string.settings_minimap_zoom_format, miniMapScale.value),
                                     value = miniMapScale.value,
                                     onValueChange = { miniMapScale.value = it },
                                     valueRange = 4.0f..14.0f
                                 )
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "تنظیمات اختصاصی نوار HP (Health Gauge)", color = Color(0xFFF87171), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_hp_gauge_title), color = Color(0xFFF87171), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 SettingsToggle(
-                                    label = "نمایش نوار HP",
+                                    label = stringResource(R.string.settings_show_hp_gauge),
                                     checked = isHpVisible.value,
                                     onCheckedChange = { isHpVisible.value = it }
                                 )
-                                SettingsSlider(label = "موقعیت X نوار HP", value = hpPosX.value, onValueChange = { hpPosX.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "موقعیت Y نوار HP", value = hpPosY.value, onValueChange = { hpPosY.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "اندازه نوار HP", value = hpScale.value, onValueChange = { hpScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_hp_pos_x), value = hpPosX.value, onValueChange = { hpPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_hp_pos_y), value = hpPosY.value, onValueChange = { hpPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_hp_scale), value = hpScale.value, onValueChange = { hpScale.value = it }, valueRange = 0.5f..1.8f)
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "تنظیمات اختصاصی نوار شیلد (Shield Gauge)", color = Color(0xFF60A5FA), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_shield_gauge_title), color = Color(0xFF60A5FA), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 SettingsToggle(
-                                    label = "نمایش نوار شیلد",
+                                    label = stringResource(R.string.settings_show_shield_gauge),
                                     checked = isShieldVisible.value,
                                     onCheckedChange = { isShieldVisible.value = it }
                                 )
-                                SettingsSlider(label = "موقعیت X شیلد", value = shieldPosX.value, onValueChange = { shieldPosX.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "موقعیت Y شیلد", value = shieldPosY.value, onValueChange = { shieldPosY.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "اندازه شیلد", value = shieldScale.value, onValueChange = { shieldScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_shield_pos_x), value = shieldPosX.value, onValueChange = { shieldPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_shield_pos_y), value = shieldPosY.value, onValueChange = { shieldPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_shield_scale), value = shieldScale.value, onValueChange = { shieldScale.value = it }, valueRange = 0.5f..1.8f)
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "تنظیمات اکسیژن و انرژی آب (Oxygen/Breath Gauge)", color = Color(0xFF22D3EE), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_breath_gauge_title), color = Color(0xFF22D3EE), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 SettingsToggle(
-                                    label = "نمایش نوار انرژی اکسیژن زیر آب",
+                                    label = stringResource(R.string.settings_breath_show),
                                     checked = isBreathVisible.value,
                                     onCheckedChange = { isBreathVisible.value = it }
                                 )
-                                SettingsSlider(label = "موقعیت X اکسیژن", value = breathPosX.value, onValueChange = { breathPosX.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "موقعیت Y اکسیژن", value = breathPosY.value, onValueChange = { breathPosY.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "اندازه اکسیژن", value = breathScale.value, onValueChange = { breathScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_breath_pos_x), value = breathPosX.value, onValueChange = { breathPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_breath_pos_y), value = breathPosY.value, onValueChange = { breathPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_breath_scale), value = breathScale.value, onValueChange = { breathScale.value = it }, valueRange = 0.5f..1.8f)
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "تنظیمات اختصاصی کارت پول (Money Display)", color = Color(0xFF34D399), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_money_title), color = Color(0xFF34D399), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 SettingsToggle(
-                                    label = "نمایش کارت پول",
+                                    label = stringResource(R.string.settings_show_money),
                                     checked = isMoneyVisible.value,
                                     onCheckedChange = { isMoneyVisible.value = it }
                                 )
-                                SettingsSlider(label = "موقعیت X پول", value = moneyPosX.value, onValueChange = { moneyPosX.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "موقعیت Y پول", value = moneyPosY.value, onValueChange = { moneyPosY.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "اندازه کارت پول", value = moneyScale.value, onValueChange = { moneyScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_money_pos_x), value = moneyPosX.value, onValueChange = { moneyPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_money_pos_y), value = moneyPosY.value, onValueChange = { moneyPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_money_scale), value = moneyScale.value, onValueChange = { moneyScale.value = it }, valueRange = 0.5f..1.8f)
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "تنظیمات اختصاصی اسلحه و تیر (Weapon Display)", color = Color(0xFFFBBF24), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_weapon_title), color = Color(0xFFFBBF24), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 SettingsToggle(
-                                    label = "نمایش کارت اسلحه",
+                                    label = stringResource(R.string.settings_show_weapon),
                                     checked = isWeaponVisible.value,
                                     onCheckedChange = { isWeaponVisible.value = it }
                                 )
-                                SettingsSlider(label = "موقعیت X اسلحه", value = weaponPosX.value, onValueChange = { weaponPosX.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "موقعیت Y اسلحه", value = weaponPosY.value, onValueChange = { weaponPosY.value = it }, valueRange = -300f..300f)
-                                SettingsSlider(label = "اندازه کارت اسلحه", value = weaponScale.value, onValueChange = { weaponScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_weapon_pos_x), value = weaponPosX.value, onValueChange = { weaponPosX.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_weapon_pos_y), value = weaponPosY.value, onValueChange = { weaponPosY.value = it }, valueRange = -300f..300f)
+                                SettingsSlider(label = stringResource(R.string.settings_weapon_scale), value = weaponScale.value, onValueChange = { weaponScale.value = it }, valueRange = 0.5f..1.8f)
 
                                 Spacer(modifier = Modifier.height(14.dp))
                                 GlassHudButton(
-                                    text = "بازنشانی جابه‌جایی‌های هاد (Reset Positions)",
+                                    text = stringResource(R.string.settings_reset_hud_btn),
                                     onClick = {
                                         hudPosX.value = 0f; hudPosY.value = 0f; hudScale.value = 1f
                                         hpPosX.value = 0f; hpPosY.value = 0f; hpScale.value = 1f
@@ -507,38 +542,38 @@ fun GlassmorphismSettingsScreen(
                                 )
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "ویس چت (Voice Chat)", color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_voice_chat_title_sec), color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 SettingsToggle(
-                                    label = "نمایش دکمه ویس چت (Voice Chat Button)",
+                                    label = stringResource(R.string.settings_voice_chat_btn_show),
                                     checked = isVoiceButtonVisible.value,
                                     onCheckedChange = { isVoiceButtonVisible.value = it }
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                SettingsSlider(label = "موقعیت افقی دکمه ویس (X)", value = voicePosX.value, onValueChange = { voicePosX.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "موقعیت عمودی دکمه ویس (Y)", value = voicePosY.value, onValueChange = { voicePosY.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "اندازه دکمه ویس (Scale)", value = voiceScale.value, onValueChange = { voiceScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_voice_pos_x), value = voicePosX.value, onValueChange = { voicePosX.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_voice_pos_y), value = voicePosY.value, onValueChange = { voicePosY.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_voice_scale_label), value = voiceScale.value, onValueChange = { voiceScale.value = it }, valueRange = 0.5f..1.8f)
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "منوی اصلی SAMP MENU", color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_samp_menu_title), color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(6.dp))
-                                SettingsSlider(label = "موقعیت افقی منو (X)", value = sampMenuPosX.value, onValueChange = { sampMenuPosX.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "موقعیت عمودی منو (Y)", value = sampMenuPosY.value, onValueChange = { sampMenuPosY.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "اندازه منو (Scale)", value = sampMenuScale.value, onValueChange = { sampMenuScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_samp_menu_pos_x), value = sampMenuPosX.value, onValueChange = { sampMenuPosX.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_samp_menu_pos_y), value = sampMenuPosY.value, onValueChange = { sampMenuPosY.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_samp_menu_scale), value = sampMenuScale.value, onValueChange = { sampMenuScale.value = it }, valueRange = 0.5f..1.8f)
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "دکمه سوار شدن سرنشین (PASSENGER)", color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_passenger_title), color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(6.dp))
-                                SettingsSlider(label = "موقعیت افقی دکمه سرنشین (X)", value = passengerPosX.value, onValueChange = { passengerPosX.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "موقعیت عمودی دکمه سرنشین (Y)", value = passengerPosY.value, onValueChange = { passengerPosY.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "اندازه دکمه سرنشین (Scale)", value = passengerScale.value, onValueChange = { passengerScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_passenger_pos_x), value = passengerPosX.value, onValueChange = { passengerPosX.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_passenger_pos_y), value = passengerPosY.value, onValueChange = { passengerPosY.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_passenger_scale_label), value = passengerScale.value, onValueChange = { passengerScale.value = it }, valueRange = 0.5f..1.8f)
                             }
                         }
                         3 -> {
                             // 3. Vehicle Tab
-                            SettingsSection(title = "تنظیمات پنل وسیله نقلیه (Vehicle Panel)") {
+                            SettingsSection(title = stringResource(R.string.settings_vehicle_panel_section)) {
                                 SettingsToggle(
-                                    label = "نمایش پنل اکشن‌های ماشین (Vehicle Panel)",
+                                    label = stringResource(R.string.settings_vehicle_panel_show),
                                     checked = isVehiclePanelVisible.value,
                                     onCheckedChange = { isVehiclePanelVisible.value = it }
                                 )
@@ -547,12 +582,12 @@ fun GlassmorphismSettingsScreen(
 
                                 // Engine Control
                                 SettingsToggle(
-                                    label = "دکمه روشن/خاموش موتور (Engine)",
+                                    label = stringResource(R.string.settings_engine_btn_show),
                                     checked = isEngineBtnVisible.value,
                                     onCheckedChange = { isEngineBtnVisible.value = it }
                                 )
                                 SettingsCommandField(
-                                    label = "دستور (CMD) موتور:",
+                                    label = stringResource(R.string.settings_engine_cmd_label),
                                     value = cmdEngine.value,
                                     onValueChange = { cmdEngine.value = it }
                                 )
@@ -561,12 +596,12 @@ fun GlassmorphismSettingsScreen(
 
                                 // Light Control
                                 SettingsToggle(
-                                    label = "دکمه چراغ‌های ماشین (Lights)",
+                                    label = stringResource(R.string.settings_lights_btn_show),
                                     checked = isLightBtnVisible.value,
                                     onCheckedChange = { isLightBtnVisible.value = it }
                                 )
                                 SettingsCommandField(
-                                    label = "دستور (CMD) چراغ:",
+                                    label = stringResource(R.string.settings_lights_cmd_label),
                                     value = cmdLight.value,
                                     onValueChange = { cmdLight.value = it }
                                 )
@@ -575,23 +610,23 @@ fun GlassmorphismSettingsScreen(
 
                                 // Lock Control
                                 SettingsToggle(
-                                    label = "دکمه قفل / کلید (Lock/Key)",
+                                    label = stringResource(R.string.settings_lock_btn_show),
                                     checked = isLockBtnVisible.value,
                                     onCheckedChange = { isLockBtnVisible.value = it }
                                 )
                                 SettingsCommandField(
-                                    label = "دستور (CMD) قفل:",
+                                    label = stringResource(R.string.settings_lock_cmd_label),
                                     value = cmdLock.value,
                                     onValueChange = { cmdLock.value = it }
                                 )
 
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(text = "موقعیت و اندازه پنل ماشین", color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.settings_vehicle_panel_pos_size), color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(6.dp))
 
-                                SettingsSlider(label = "موقعیت افقی پنل (X)", value = vehiclePanelPosX.value, onValueChange = { vehiclePanelPosX.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "موقعیت عمودی پنل (Y)", value = vehiclePanelPosY.value, onValueChange = { vehiclePanelPosY.value = it }, valueRange = -500f..500f)
-                                SettingsSlider(label = "اندازه پنل (Scale)", value = vehiclePanelScale.value, onValueChange = { vehiclePanelScale.value = it }, valueRange = 0.5f..1.8f)
+                                SettingsSlider(label = stringResource(R.string.settings_vehicle_panel_pos_x_label), value = vehiclePanelPosX.value, onValueChange = { vehiclePanelPosX.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_vehicle_panel_pos_y_label), value = vehiclePanelPosY.value, onValueChange = { vehiclePanelPosY.value = it }, valueRange = -500f..500f)
+                                SettingsSlider(label = stringResource(R.string.settings_vehicle_panel_scale_label), value = vehiclePanelScale.value, onValueChange = { vehiclePanelScale.value = it }, valueRange = 0.5f..1.8f)
                             }
                         }
                     }
@@ -605,7 +640,7 @@ fun GlassmorphismSettingsScreen(
                     horizontalArrangement = Arrangement.End
                 ) {
                     GlassHudButton(
-                        text = "ذخیره و خروج (Save & Exit)",
+                        text = stringResource(R.string.settings_save_exit_btn),
                         onClick = onClose,
                         modifier = Modifier.width(180.dp).height(42.dp),
                         backgroundColor = Color(0xFF4ADE80)

@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">پرشین سمپ</string>
+    <string name="action_settings">تنظیمات</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">پرشین سمپ</string>
+    <string name="splash_subtitle">سامانه عمومی بازی سمپ برای تلفن همراه</string>
+    <string name="splash_loading">در حال بارگیری . . .</string>
+    <string name="splash_original_launcher">استفاده از سامانه عمومی</string>
+    <string name="select_language_title">گزینش زبان کاربری</string>
+    <string name="select_language_subtitle">لطفاً جهت ادامه، زبان مورد نظر خود را انتخاب نمایید</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">درود، %1$s</string>
+    <string name="launcher_default_player">بازیکن</string>
+    <string name="launcher_welcome_sub">به سامانه عمومی پرشین سمپ خوش آمدید!</string>
+    <string name="launcher_edit_nickname">ویرایش شناسه کاربری</string>
+    <string name="launcher_perm_title">دسترسی‌های مکالمه صوتی و حافظه</string>
+    <string name="launcher_perm_desc">جهت ارتباط صوتی و مدیریت داده‌های بازی، اعطای دسترسی الزامی است.</string>
+    <string name="launcher_perm_grant">اعطا</string>
+    <string name="launcher_enter_server">ورود به سرور</string>
+    <string name="launcher_menu_downloads">دریافت داده‌ها</string>
+    <string name="launcher_menu_downloads_sub">دریافت و مدیریت داده‌های بازی</string>
+    <string name="launcher_menu_guide">راهنما</string>
+    <string name="launcher_menu_guide_sub">قوانین و اطلاعات سامانه</string>
+    <string name="launcher_menu_about">درباره سامانه</string>
+    <string name="launcher_menu_about_sub">سامانه پرشین</string>
+    <string name="launcher_menu_contact">ارتباط با ما</string>
+    <string name="launcher_menu_contact_sub">کانال پشتیبانی تلگرام</string>
+    <string name="launcher_server_info_title">سرور فعال در صفحه اصلی</string>
+    <string name="launcher_server_mode">سامانه پرشین سمپ</string>
+    <string name="launcher_server_desc">برترین تجربه بازی آنلاین سمپ در اندروید با جلوه‌های بصری بهینه‌شده، پشتیبانی کامل از سرورها و سامانه مکالمه صوتی اختصاصی.</string>
+    <string name="launcher_server_address">نشانی: %1$s:%2$d</string>
+    <string name="launcher_close">بستن</string>
+    <string name="launcher_guide_title">راهنمای کاربری پرشین سمپ</string>
+    <string name="launcher_guide_content">۱. نام کاربری شما باید به صورت Name_Name باشد.
+۲. از بخش سرورها می‌توانید سرورهای مورد نظر خود را اضافه یا ویرایش کنید.
+۳. با سنجاق کردن سرور، سرور انتخابی در صفحه اصلی نمایش داده می‌شود.
+۴. استفاده از ابزارهای تقلب در سرورها موجب مسدودی حساب خواهد شد.</string>
+    <string name="launcher_about_title">درباره پرشین سمپ</string>
+    <string name="launcher_about_content">سامانه عمومی پرشین سمپ امکان اتصال سریع و آسان به تمامی سرورهای سمپ اندروید را برای شما فراهم می‌سازد.</string>
+    <string name="launcher_subtitle">سامانه عمومی آنلاین برای اندروید</string>
+    <string name="launcher_pinned_servers_title">سرورهای سنجاق‌شده شما</string>
+    <string name="launcher_view_all_servers">مشاهده تمامی سرورها</string>
+    <string name="launcher_no_pinned_title">هیچ سروری سنجاق نشده است</string>
+    <string name="launcher_no_pinned_desc">برای دسترسی سریع در این صفحه، سرور دلخواه را از بخش سرورها سنجاق نمایید.</string>
+    <string name="launcher_go_to_servers">ورود به بخش سرورها</string>
+    <string name="launcher_featured_servers">سرورهای برگزیده</string>
+    <string name="launcher_join_game">ورود به بازی</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">نقشه سان اندریاس</string>
+    <string name="map_dialog_sub_3d">نمای سه بعدی | لمس نقشه جهت تعیین مقصد</string>
+    <string name="map_dialog_sub_2d">نمای دو بعدی | لمس نقشه جهت تعیین مقصد</string>
+    <string name="map_close">بستن نقشه</string>
+    <string name="map_your_location">موقعیت کنونی: X: %1$.0f | Y: %2$.0f</string>
+    <string name="map_route_distance_km">مسیر جاده‌ای | %1$.1f کیلومتر</string>
+    <string name="map_route_distance_m">مسیر جاده‌ای | %1$d متر</string>
+    <string name="map_delete_route">حذف مقصد</string>
+    <string name="map_toggle_3d">تغییر نمای سه بعدی / دو بعدی</string>
+    <string name="map_toggle_satellite">تغییر سبک نقشه (ماهواره‌ای / استاندارد)</string>
+    <string name="map_zoom_in">بزرگ‌نمایی</string>
+    <string name="map_zoom_out">کوچک‌نمایی</string>
+    <string name="map_center_player">بازگشت به موقعیت بازیکن</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">تنظیمات بازی</string>
+    <string name="settings_language">زبان برنامه</string>
+    <string name="settings_language_sub">تغییر زبان رابط کاربری سامانه</string>
+    <string name="settings_back">بازگشت</string>
+    <string name="settings_save">ذخیره تنظیمات</string>
+    <string name="settings_account_title">نام کاربری</string>
+    <string name="settings_account_hint">مانند: Ali_Reza</string>
+    <string name="settings_graphics_title">تنظیمات گرافیک و جلوه‌های بصری</string>
+    <string name="settings_fps_limit">محدودیت نرخ فریم</string>
+    <string name="settings_draw_distance">فاصله دید</string>
+    <string name="settings_shadows">کیفیت سایه‌ها</string>
+    <string name="settings_shadow_off">خاموش</string>
+    <string name="settings_shadow_low">پایین</string>
+    <string name="settings_shadow_medium">متوسط</string>
+    <string name="settings_shadow_high">بالا</string>
+    <string name="settings_fps_counter">نمایش شمارشگر فریم</string>
+    <string name="settings_pc_money">نمایش پول به سبک رایانه</string>
+    <string name="settings_hud_title">تنظیمات رابط کاربری و گفت‌وگو</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">عمومی</string>
+    <string name="tab_chat_map">گفت‌وگو و نقشه</string>
+    <string name="tab_hud">رابط کاربری</string>
+    <string name="tab_vehicle">خودرو</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">قابلیت‌های عمومی</string>
+    <string name="settings_voice_chat_title">مکالمه صوتی</string>
+    <string name="settings_voice_chat_sub">فعال‌سازی سامانه ارتباط صوتی داخل بازی</string>
+    <string name="settings_fast_connect_title">اتصال سریع</string>
+    <string name="settings_fast_connect_sub">کاهش زمان انتظار برای اتصال مجدد</string>
+    <string name="settings_fps_counter_title">نمایش شمارشگر فریم</string>
+    <string name="settings_fps_counter_sub">نمایش زنده نرخ فریم در بالای صفحه</string>
+    <string name="settings_auto_reconnect_title">اتصال مجدد خودکار</string>
+    <string name="settings_auto_reconnect_sub">اتصال مجدد خودکار هنگام قطعی ارتباط</string>
+    <string name="settings_widescreen_title">اصلاح صفحه عریض</string>
+    <string name="settings_widescreen_sub">بهینه‌سازی نسبت تصویر برای نمایشگرهای مدرن</string>
+    <string name="settings_streamer_title">حالت پخش زنده</string>
+    <string name="settings_streamer_sub">مخفی‌سازی نشانی اینترنتی سرور و اطلاعات حساس هنگام ضبط</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">تنظیمات گفت‌وگو، قلم و نقشه کوچک</string>
+    <string name="settings_chat_bg_title">پس‌زمینه شیشه‌ای گفت‌وگو</string>
+    <string name="settings_chat_bg_sub">نمایش کادر شیشه‌ای نیمه‌شفاف پشت متن گفت‌وگو</string>
+    <string name="settings_chat_font_weight_title">ضخامت قلم گفت‌وگو</string>
+    <string name="settings_chat_weight_normal_label">معمولی</string>
+    <string name="settings_chat_weight_medium_label">متوسط</string>
+    <string name="settings_chat_weight_bold_label">برجسته</string>
+    <string name="settings_chat_pos_x_title">موقعیت افقی گفت‌وگو: %1$d</string>
+    <string name="settings_chat_pos_y_title">موقعیت عمودی گفت‌وگو: %1$d</string>
+    <string name="settings_chat_scale_title">اندازه گفت‌وگو: %1$.2fx</string>
+    <string name="settings_minimap_title">تنظیمات نقشه کوچک</string>
+    <string name="settings_minimap_pos_x">موقعیت افقی نقشه کوچک: %1$d</string>
+    <string name="settings_minimap_pos_y">موقعیت عمودی نقشه کوچک: %1$d</string>
+    <string name="settings_minimap_scale">اندازه نقشه کوچک: %1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">پیش‌نمایش زنده و تنظیمات رابط کاربری</string>
+    <string name="settings_hud_canvas_label">پیش‌نمایش موقعیت عناصر داخل بازی:</string>
+    <string name="settings_hud_custom_title">فعال‌سازی رابط کاربری اختصاصی</string>
+    <string name="settings_hud_custom_sub">نمایش نوار تندرستی، زره، دارایی و سلاح با استایل مدرن</string>
+    <string name="settings_hud_hp">نوار تندرستی</string>
+    <string name="settings_hud_shield">نوار زره</string>
+    <string name="settings_hud_money">دارایی</string>
+    <string name="settings_hud_weapon">سلاح</string>
+    <string name="settings_hud_pos_x">موقعیت افقی رابط کاربری: %1$d</string>
+    <string name="settings_hud_pos_y">موقعیت عمودی رابط کاربری: %1$d</string>
+    <string name="settings_hud_scale">مقیاس رابط کاربری: %1$.2fx</string>
+    <string name="settings_voice_scale">اندازه دکمه مکالمه صوتی: %1$.2fx</string>
+    <string name="settings_reset_hud_positions">بازنشانی موقعیت‌ها</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">تنظیمات خودرو و کلیدهای هدایت</string>
+    <string name="settings_vehicle_preview_near">پیش‌نمایش موقعیت هنگام نزدیکی به خودرو:</string>
+    <string name="settings_vehicle_preview_inside">پیش‌نمایش پنل هنگام حضور در خودرو:</string>
+    <string name="settings_vehicle_panel_title">فعال‌سازی پنل مدیریت خودرو</string>
+    <string name="settings_vehicle_panel_sub">نمایش کلیدهای استارت، چراغ و قفل هنگام رانندگی</string>
+    <string name="settings_vehicle_engine_title">کلید روشن کردن موتور</string>
+    <string name="settings_vehicle_light_title">کلید چراغ‌ها</string>
+    <string name="settings_vehicle_lock_title">کلید قفل درها</string>
+    <string name="settings_vehicle_passenger_scale">اندازه کلید سرنشین: %1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">موقعیت افقی کلید سرنشین: %1$d</string>
+    <string name="settings_vehicle_passenger_pos_y">موقعیت عمودی کلید سرنشین: %1$d</string>
+    <string name="settings_vehicle_panel_pos_x">موقعیت افقی پنل خودرو: %1$d</string>
+    <string name="settings_vehicle_panel_pos_y">موقعیت عمودی پنل خودرو: %1$d</string>
+    <string name="settings_vehicle_panel_scale">مقیاس پنل خودرو: %1$.2fx</string>
+    <string name="settings_btn_passenger">ورود به عنوان سرنشین</string>
+    <string name="settings_btn_engine">موتور</string>
+    <string name="settings_btn_light">چراغ</string>
+    <string name="settings_btn_lock">قفل</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">مدیریت سرورها</string>
+    <string name="servers_subtitle">سرورهای دلخواه خود را افزوده و مدیریت نمایید</string>
+    <string name="servers_add_button">افزودن سرور</string>
+    <string name="servers_search_placeholder">جستجوی نام یا نشانی اینترنتی سرور...</string>
+    <string name="servers_dialog_add_title">افزودن سرور جدید</string>
+    <string name="servers_dialog_edit_title">ویرایش سرور</string>
+    <string name="servers_dialog_name">نام سرور</string>
+    <string name="servers_dialog_ip">نشانی اینترنتی سرور</string>
+    <string name="servers_dialog_port">درگاه (پورت)</string>
+    <string name="servers_dialog_pass">گذرواژه (اختیاری)</string>
+    <string name="servers_dialog_save">ذخیره سرور</string>
+    <string name="servers_dialog_delete_title">حذف سرور</string>
+    <string name="servers_dialog_delete_desc">آیا از حذف سرور %1$s از فهرست خود اطمینان دارید؟</string>
+    <string name="servers_dialog_delete_confirm">بله، حذف شود</string>
+    <string name="servers_dialog_ip_hint">نشانی سرور (مانند: play.server.ir:7777)</string>
+    <string name="servers_dialog_name_hint">عنوان دلخواه (اختیاری)</string>
+    <string name="servers_dialog_pass_hint">گذرواژه سرور (در صورت وجود)</string>
+    <string name="servers_err_ip_required">ورود نشانی سرور الزامی است.</string>
+    <string name="servers_err_ip_invalid">نشانی اینترنتی نامعتبر است.</string>
+    <string name="launcher_edit_nickname_title">ویرایش نام کاربری</string>
+    <string name="launcher_edit_nickname_hint">نام شما باید به صورت Name_Name باشد (مانند: Ali_Reza)</string>
+    <string name="launcher_edit_nickname_sub">نام کاربری شما (برای تغییر لمس کنید)</string>
+    <string name="launcher_menu_servers_sub">افزودن و مدیریت سرورها</string>
+    <string name="launcher_menu_settings_sub">تنظیمات گرافیک و گفت‌وگو</string>
+    <string name="launcher_change_server">تغییر سرور</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">دریافت داده‌های بازی</string>
+    <string name="download_status_installed">داده‌ها نصب شده و آماده اجرا است</string>
+    <string name="download_status_temp_zip">فایل فشرده داده‌های دریافتی موجود است (آماده استخراج)</string>
+    <string name="download_status_missing">داده‌ای یافت نشد (نیازمند دریافت)</string>
+    <string name="download_btn_start">شروع دریافت داده‌های جدید</string>
+    <string name="download_btn_resume">ادامه دریافت داده‌ها</string>
+    <string name="download_btn_extract">استخراج مجدد داده‌های موجود</string>
+    <string name="download_btn_pause">توقف دریافت</string>
+    <string name="download_btn_cancel">لغو</string>
+    <string name="download_btn_delete">حذف کامل داده‌های بازی</string>
+    <string name="download_preparing">در حال آماده‌سازی...</string>
+    <string name="download_extracting">در حال استخراج...</string>
+    <string name="download_downloading">در حال دریافت...</string>
+    <string name="download_paused">دریافت متوقف شد</string>
+    <string name="download_speed">سرعت: %1$s</string>
+    <string name="download_check_updates">بررسی به‌روزرسانی‌های سرور</string>
+    <string name="download_data_presence_ok">داده‌های بازی بر روی دستگاه تایید گردید.</string>
+    <string name="download_data_presence_missing">جهت اجرای بازی، دریافت کامل داده‌ها الزامی است.</string>
+    <string name="download_install_path">مسیر نصب: %1$s</string>
+    <string name="download_delete_title">حذف داده‌های بازی</string>
+    <string name="download_delete_desc">آیا از حذف کامل داده‌های بازی اطمینان دارید؟ پس از حذف، جهت اجرای بازی باید مجدداً داده‌ها را دریافت نمایید.</string>
+    <string name="download_delete_confirm">بله، حذف شود</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">داده‌های بازی یافت نشد یا ناقص است!</string>
+    <string name="dialog_missing_data_desc">جهت اجرای بازی، داده‌های بازی باید به طور کامل دریافت و استخراج گردند.
+فایل‌های داده‌های بازی بر روی دستگاه شما یافت نشد یا ناقص است.
+
+آیا مایلید هم‌اکنون وارد بخش دریافت داده‌ها شوید؟</string>
+    <string name="dialog_btn_download">دریافت داده‌های بازی</string>
+    <string name="dialog_btn_cancel">انصراف</string>
+    <string name="dialog_btn_confirm">تایید</string>
+    <string name="dialog_btn_ok">قبول</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">پشتیبانی و ارتباط با ما</string>
+    <string name="support_sub">جهت دریافت پشتیبانی، گزارش اشکالات و اخبار سرور می‌توانید از راه‌های زیر استفاده نمایید:</string>
+    <string name="support_discord">سرور دیسکورد</string>
+    <string name="support_telegram">کانال پشتیبانی تلگرام</string>
+    <string name="support_website">تارنمای رسمی</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">دریافت داده‌های بازی</string>
+    <string name="notification_channel_desc">پیشرفت دریافت و استخراج داده‌های بازی پرشین سمپ</string>
+    <string name="notification_title_extracting">در حال استخراج داده‌های بازی پرشین سمپ</string>
+    <string name="notification_title_paused">دریافت داده‌های بازی (متوقف شده)</string>
+    <string name="notification_title_downloading">در حال دریافت داده‌های بازی پرشین سمپ</string>
+    <string name="notification_action_resume">ادامه</string>
+    <string name="notification_action_pause">توقف</string>
+    <string name="notification_action_cancel">لغو</string>
+
+    <string name="settings_save_btn">ذخیره تنظیمات و همگام‌سازی با بازی</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">صفحه اصلی</string>
+    <string name="nav_servers">سرورها</string>
+    <string name="nav_downloads">دریافت‌ها</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">اتصال و ورود به سرور</string>
+    <string name="servers_no_search_results">هیچ سروری با این مشخصات یافت نشد.</string>
+    <string name="servers_empty_list">هیچ سروری در فهرست وجود ندارد.
+جهت افزودن، کلید «افزودن سرور» را لمس نمایید.</string>
+    <string name="servers_official_tag">سرور رسمی</string>
+    <string name="servers_player_count">%1$d / %2$d بازیکن</string>
+    <string name="launcher_server_active">سرور فعال</string>
+    <string name="launcher_server_offline">آفلاین</string>
+    <string name="launcher_online_players">بازیکنان آنلاین:</string>
+    <string name="download_management_title">مدیریت داده‌ها و دریافت‌ها</string>
+    <string name="download_status_card_title">وضعیت داده‌های بازی</string>
+    <string name="download_tag_installed">نصب شده</string>
+    <string name="download_tag_temp_zip">آماده استخراج</string>
+    <string name="download_tag_downloading">در حال دریافت</string>
+    <string name="download_tag_missing">یافت نشد</string>
+    <string name="download_path_label">مسیر بررسی شده:</string>
+    <string name="scoreboard_online_players">بازیکنان آنلاین: %1$d</string>
+    <string name="scoreboard_search_hint">جستجوی بازیکن...</string>
+    <string name="scoreboard_col_name">نام بازیکن</string>
+    <string name="scoreboard_col_score">امتیاز</string>
+    <string name="scoreboard_col_ping">تأخیر (پینگ)</string>
+    <string name="chat_input_hint">جهت نوشتن لمس نمایید...</string>
+    <string name="chat_send">ارسال</string>
+    <string name="dialog_password_hint">گذرواژه را وارد نمایید...</string>
+    <string name="dialog_text_hint">متن را وارد نمایید...</string>
+    <string name="settings_perf_section">تنظیمات عملکرد و بهینه‌سازی</string>
+    <string name="settings_fps_sub">جهت جلوگیری از داغ شدن دستگاه و افت فریم، حد فریم مناسب را انتخاب نمایید.</string>
+    <string name="fps_30_cool">۳۰ فریم (خنک)</string>
+    <string name="fps_60_normal">۶۰ فریم (عادی)</string>
+    <string name="fps_90_max">۹۰ فریم (حداکثر)</string>
+    <string name="draw_dist_low">پایین (روان)</string>
+    <string name="draw_dist_med">متوسط</string>
+    <string name="draw_dist_high">بالا</string>
+    <string name="booster_cleaning">در حال بهینه‌سازی و آزادسازی حافظه موقت...</string>
+    <string name="booster_done">بهینه‌سازی با موفقیت انجام شد!</string>
+    <string name="booster_ram_info">آزاد شد: %1$d مگابایت | حافظه آزاد: %2$d مگابایت</string>
+    <string name="server_sync_downloading">در حال دریافت به‌روزرسانی سرور</string>
+    <string name="server_sync_checking">در حال بررسی و دریافت پرونده‌های سرور...</string>
+    <string name="server_sync_fetching">در حال دریافت...</string>
+    <string name="server_sync_file_progress">پرونده %1$d از %2$d</string>
+    <string name="update_app_forced_title">به‌روزرسانی الزامی برنامه</string>
+    <string name="update_app_available_title">نسخه جدید برنامه موجود است</string>
+    <string name="update_app_download_btn">دریافت به‌روزرسانی</string>
+    <string name="update_app_later_btn">بعداً / شروع بازی</string>
+    <string name="update_app_support_btn">پشتیبانی سامانه</string>
+    <string name="update_app_no_link">پیوند دریافت هنوز در سرور قرار داده نشده است.</string>
+    <string name="update_data_forced_title">به‌روزرسانی الزامی داده‌های بازی</string>
+    <string name="update_data_available_title">به‌روزرسانی داده‌های بازی موجود است</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">در حال بررسی سرور...</string>
+    <string name="download_status_new_version">نسخه جدید موجود است!</string>
+    <string name="download_status_latest_version">شما از آخرین نسخه استفاده می‌نمایید (%1$s)</string>
+    <string name="download_status_conn_error">خطا در برقراری ارتباط با سرور</string>
+    <string name="download_status_check_error">خطا در بررسی به‌روزرسانی</string>
+    <string name="download_status_unchecked">بررسی نشده</string>
+    <string name="download_status_unknown">نامشخص</string>
+    <string name="download_status_ready">آماده دریافت</string>
+    <string name="download_status_already_installed">داده‌ها از قبل نصب شده است. جهت دریافت مجدد، ابتدا داده‌های موجود را حذف نمایید.</string>
+    <string name="download_status_insufficient_storage">حافظه کافی موجود نیست! (%1$d مگابایت موجود است، حداقل ۱۵۰۰ مگابایت نیاز است)</string>
+    <string name="download_status_resuming">در حال ادامه دریافت داده‌های بازی...</string>
+    <string name="download_status_starting">در حال شروع دریافت داده‌های بازی...</string>
+    <string name="download_status_progress">در حال دریافت داده‌ها... (%1$d%%)</string>
+    <string name="download_status_unpacking">در حال استخراج داده‌های بازی...</string>
+    <string name="download_status_err_403">خطای عدم دسترسی (کد ۴۰۳). سرور اجازه دریافت داده‌ها را نداد.</string>
+    <string name="download_status_err_404">پرونده داده‌ها در سرور یافت نشد (کد ۴۰۴).</string>
+    <string name="download_status_err_server">خطای موقت سرور (کد %1$d). لطفاً شکیبا باشید و مجدداً تلاش نمایید.</string>
+    <string name="download_status_err_generic">خطا در دریافت داده‌ها! لطفاً اتصال اینترنت خود را بررسی نمایید.</string>
+    <string name="download_status_reextracting">در حال استخراج مجدد داده‌های موجود...</string>
+    <string name="download_status_unpacking_file">در حال بازسازی و استخراج: %1$s (%2$d%%)</string>
+    <string name="download_status_success">استخراج با موفقیت انجام شد! داده‌ها آماده اجرای بازی است.</string>
+    <string name="toast_download_required">جهت ورود به سرور، ابتدا باید داده‌های بازی دریافت گردند.</string>
+    <string name="toast_support_tg">پشتیبانی: t.me/%1$s</string>
+    <string name="toast_checking_server_update">در حال بررسی به‌روزرسانی‌های سرور...</string>
+    <string name="toast_game_launch_error">خطا در اجرای بازی: %1$s</string>
+    <string name="toast_server_added">سرور %1$s با موفقیت افزوده گردید.</string>
+    <string name="settings_quality_medium">متوسط</string>
+    <string name="settings_fps_counter_label">نمایش شمارشگر فریم</string>
+    <string name="settings_pc_money_label">نمایش پول به سبک رایانه</string>
+    <string name="settings_chat_section_label">تنظیمات گفت‌وگو</string>
+    <string name="settings_chat_bg_label">پس‌زمینه شیشه‌ای گفت‌وگو</string>
+    <string name="settings_chat_font_weight_label">ضخامت قلم گفت‌وگو</string>
+    <string name="settings_chat_weight_normal">معمولی</string>
+    <string name="settings_chat_weight_medium">متوسط</string>
+    <string name="settings_chat_weight_bold">برجسته</string>
+    <string name="settings_chat_pos_x_label">موقعیت افقی گفت‌وگو (X)</string>
+    <string name="settings_chat_pos_y_label">موقعیت عمودی گفت‌وگو (Y)</string>
+    <string name="settings_chat_scale_label">اندازه گفت‌وگو (مقیاس)</string>
+    <string name="settings_minimap_section_label">تنظیمات نقشه کوچک</string>
+    <string name="settings_minimap_pos_x_label">موقعیت افقی نقشه کوچک (X)</string>
+    <string name="settings_minimap_pos_y_label">موقعیت عمودی نقشه کوچک (Y)</string>
+    <string name="settings_minimap_scale_label">اندازه نقشه کوچک (مقیاس)</string>
+    <string name="settings_macro_binder_title">میانبر دستورات سریع</string>
+    <string name="settings_macro_binder_sub">دستورات پرکاربرد خود را با یک عنوان کوتاه ثبت کنید تا روی دکمه‌های شیشه‌ای گفت‌وگو قرار گیرند.</string>
+    <string name="settings_macro_title_hint">عنوان (مانند: بسته سلامت)</string>
+    <string name="settings_macro_cmd_hint">دستور (مانند: /usemedkit)</string>
+    <string name="settings_macro_add_btn">+ ثبت میانبر</string>
+    <string name="settings_hud_controls_title">تنظیمات رابط کاربری اختصاصی و کلیدها</string>
+    <string name="settings_custom_hud_pro">رابط کاربری اختصاصی پیشرفته</string>
+    <string name="settings_enable_custom_hud">فعال‌سازی رابط کاربری اختصاصی</string>
+    <string name="settings_hud_pos_x_label">موقعیت افقی کل رابط کاربری (X)</string>
+    <string name="settings_hud_pos_y_label">موقعیت عمودی کل رابط کاربری (Y)</string>
+    <string name="settings_hud_scale_label">مقیاس کل رابط کاربری</string>
+    <string name="settings_minimap_settings_title">تنظیمات نقشه کوچک</string>
+    <string name="settings_minimap_zoom_format">بزرگ‌نمایی نقشه کوچک: %1$.1fx</string>
+    <string name="settings_hp_gauge_title">تنظیمات نوار تندرستی</string>
+    <string name="settings_show_hp_gauge">نمایش نوار تندرستی</string>
+    <string name="settings_hp_pos_x">موقعیت افقی نوار تندرستی</string>
+    <string name="settings_hp_pos_y">موقعیت عمودی نوار تندرستی</string>
+    <string name="settings_hp_scale">اندازه نوار تندرستی</string>
+    <string name="settings_shield_gauge_title">تنظیمات نوار زره</string>
+    <string name="settings_show_shield_gauge">نمایش نوار زره</string>
+    <string name="settings_shield_pos_x">موقعیت افقی نوار زره</string>
+    <string name="settings_shield_pos_y">موقعیت عمودی نوار زره</string>
+    <string name="settings_shield_scale">اندازه نوار زره</string>
+    <string name="settings_breath_gauge_title">تنظیمات نوار اکسیژن و تنفس زیر آب</string>
+    <string name="anticheat_unauthorized_files">پرونده‌های غیرمجاز (ابزار تقلب/CLEO) در پوشه داده‌های بازی شناسایی گردید.</string>
+    <string name="migration_progress">در حال انتقال داده‌های قدیمی از مسیر GTA به مسیر جدید...</string>
+    <string name="modsync_running">همگام‌سازی پرونده‌ها در حال اجرا است.</string>
+    <string name="modsync_manifest_fetching">در حال دریافت اطلاعات فهرست پرونده‌های سرور...</string>
+    <string name="modsync_manifest_err">خطا در دریافت فهرست پرونده‌های سرور (کد %1$d)</string>
+    <string name="modsync_no_new_mods">پرونده جدیدی برای سرور یافت نشد.</string>
+    <string name="modsync_cleaning_inactive">در حال پاکسازی پرونده‌های غیرفعال...</string>
+    <string name="modsync_all_up_to_date">تمامی پرونده‌های سرور به‌روز هستند.</string>
+    <string name="modsync_complete_success">به‌روزرسانی پرونده‌های سرور با موفقیت انجام گردید.</string>
+    <string name="modsync_success_count">همگام‌سازی پرونده‌ها با موفقیت انجام شد (%1$d پرونده دریافت گردید)</string>
+    <string name="modsync_err_generic">خطا در همگام‌سازی پرونده‌ها: %1$s</string>
+    <string name="modsync_downloading_file">در حال دریافت: %1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">نمایش نوار انرژی اکسیژن زیر آب</string>
+    <string name="settings_breath_pos_x">موقعیت افقی اکسیژن</string>
+    <string name="settings_breath_pos_y">موقعیت عمودی اکسیژن</string>
+    <string name="settings_breath_scale">اندازه نوار اکسیژن</string>
+    <string name="settings_money_title">تنظیمات اختصاصی نوار دارایی</string>
+    <string name="settings_show_money">نمایش نوار دارایی</string>
+    <string name="settings_money_pos_x">موقعیت افقی دارایی</string>
+    <string name="settings_money_pos_y">موقعیت عمودی دارایی</string>
+    <string name="settings_money_scale">اندازه نوار دارایی</string>
+    <string name="settings_weapon_title">تنظیمات اختصاصی کارت سلاح</string>
+    <string name="settings_show_weapon">نمایش کارت سلاح</string>
+    <string name="settings_weapon_pos_x">موقعیت افقی سلاح</string>
+    <string name="settings_weapon_pos_y">موقعیت عمودی سلاح</string>
+    <string name="settings_weapon_scale">اندازه کارت سلاح</string>
+    <string name="settings_reset_hud_btn">بازنشانی جابه‌جایی‌های رابط کاربری</string>
+    <string name="settings_voice_chat_title_sec">مکالمه صوتی</string>
+    <string name="settings_voice_chat_btn_show">نمایش کلید مکالمه صوتی</string>
+    <string name="settings_voice_pos_x">موقعیت افقی کلید صوتی (X)</string>
+    <string name="settings_voice_pos_y">موقعیت عمودی کلید صوتی (Y)</string>
+    <string name="settings_voice_scale_label">اندازه کلید صوتی (مقیاس)</string>
+    <string name="settings_samp_menu_title">فهرست اصلی سامانه</string>
+    <string name="settings_samp_menu_pos_x">موقعیت افقی فهرست (X)</string>
+    <string name="settings_samp_menu_pos_y">موقعیت عمودی فهرست (Y)</string>
+    <string name="settings_samp_menu_scale">اندازه فهرست (مقیاس)</string>
+    <string name="settings_passenger_title">کلید ورود به عنوان سرنشین</string>
+    <string name="settings_passenger_pos_x">موقعیت افقی کلید سرنشین (X)</string>
+    <string name="settings_passenger_pos_y">موقعیت عمودی کلید سرنشین (Y)</string>
+    <string name="settings_passenger_scale_label">اندازه کلید سرنشین (مقیاس)</string>
+    <string name="settings_vehicle_panel_section">تنظیمات پنل مدیریت خودرو</string>
+    <string name="settings_vehicle_panel_show">نمایش پنل هدایت خودرو</string>
+    <string name="settings_engine_btn_show">کلید روشن/خاموش موتور</string>
+    <string name="settings_engine_cmd_label">دستور موتور:</string>
+    <string name="settings_lights_btn_show">کلید چراغ‌های خودرو</string>
+    <string name="settings_lights_cmd_label">دستور چراغ:</string>
+    <string name="settings_lock_btn_show">کلید قفل درها</string>
+    <string name="settings_lock_cmd_label">دستور قفل:</string>
+    <string name="settings_vehicle_panel_pos_size">موقعیت و اندازه پنل خودرو</string>
+    <string name="settings_vehicle_panel_pos_x_label">موقعیت افقی پنل (X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">موقعیت عمودی پنل (Y)</string>
+    <string name="settings_vehicle_panel_scale_label">اندازه پنل خودرو (مقیاس)</string>
+    <string name="settings_save_exit_btn">ذخیره و خروج</string>
+    <string name="download_status_extract_error">خطا در استخراج پرونده‌ها!</string>
+    <string name="download_status_cleaning">در حال پاک‌سازی داده‌های بازی...</string>
+    <string name="download_status_deleted_success">داده‌های بازی با موفقیت حذف گردید. اکنون می‌توانید مجدداً اقدام به دریافت نمایید.</string>
+    <string name="download_status_cancelled">دریافت لغو گردید.</string>
+</resources>

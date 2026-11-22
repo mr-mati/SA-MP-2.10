@@ -80,14 +80,14 @@ fun DownloadScreen(
             onDismissRequest = { showDeleteConfirmDialog = false },
             title = {
                 Text(
-                    text = "حذف دیتای بازی",
+                    text = stringResource(R.string.download_delete_title),
                     fontWeight = FontWeight.Bold,
                     color = MegaTextWhite
                 )
             },
             text = {
                 Text(
-                    text = "آیا از حذف کامل دیتای بازی اطمینان دارید؟ پس از حذف، برای شروع بازی باید مجدداً دیتا را دانلود کنید.",
+                    text = stringResource(R.string.download_delete_desc),
                     color = MegaTextMuted
                 )
             },
@@ -99,12 +99,12 @@ fun DownloadScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = AccentDanger)
                 ) {
-                    Text("بله، حذف شود", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.download_delete_confirm), color = Color.White, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmDialog = false }) {
-                    Text("انصراف", color = MegaTextWhite)
+                    Text(stringResource(R.string.dialog_btn_cancel), color = MegaTextWhite)
                 }
             },
             containerColor = MegaDarkSurface,
@@ -113,14 +113,13 @@ fun DownloadScreen(
         )
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MegaDarkBg)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-        ) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MegaDarkBg)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -151,14 +150,14 @@ fun DownloadScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "بازگشت",
+                                contentDescription = stringResource(R.string.settings_back),
                                 tint = MegaTextWhite,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
 
                         Text(
-                            text = "مدیریت دیتا و دانلودها",
+                            text = stringResource(R.string.download_management_title),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = MegaTextWhite,
@@ -198,7 +197,7 @@ fun DownloadScreen(
                                     modifier = Modifier.size(22.dp)
                                 )
                                 Text(
-                                    text = "وضعیت دیتای بازی",
+                                    text = stringResource(R.string.download_status_card_title),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MegaTextWhite
@@ -207,10 +206,10 @@ fun DownloadScreen(
 
                             // Status Tag
                             val statusTagText = when {
-                                state.isDataInstalled -> "نصب شده"
-                                state.isTempZipPresent -> "آماده استخراج"
-                                state.isDownloading || state.isPaused -> "در حال دانلود"
-                                else -> "یافت نشد"
+                                state.isDataInstalled -> stringResource(R.string.download_tag_installed)
+                                state.isTempZipPresent -> stringResource(R.string.download_tag_temp_zip)
+                                state.isDownloading || state.isPaused -> stringResource(R.string.download_tag_downloading)
+                                else -> stringResource(R.string.download_tag_missing)
                             }
                             val statusTagColor = when {
                                 state.isDataInstalled -> MegaGreenPrimary
@@ -241,7 +240,7 @@ fun DownloadScreen(
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "مسیر بررسی شده:",
+                                text = stringResource(R.string.download_path_label),
                                 fontSize = 11.sp,
                                 color = MegaTextMuted
                             )
@@ -282,7 +281,7 @@ fun DownloadScreen(
                                             modifier = Modifier.size(20.dp)
                                         )
                                         Text(
-                                            text = "حذف دیتای بازی",
+                                            text = stringResource(R.string.download_btn_delete),
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White
@@ -314,7 +313,7 @@ fun DownloadScreen(
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Text(
-                                                text = "استخراج دیتا",
+                                                text = stringResource(R.string.download_btn_extract),
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.Black
@@ -330,7 +329,7 @@ fun DownloadScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.DeleteForever,
-                                            contentDescription = "حذف فایل زیپ",
+                                            contentDescription = stringResource(R.string.download_btn_delete),
                                             tint = AccentDanger,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -358,7 +357,7 @@ fun DownloadScreen(
                                                 modifier = Modifier.size(20.dp)
                                             )
                                             Text(
-                                                text = "دانلود و نصب دیتای بازی",
+                                                text = stringResource(R.string.download_btn_start),
                                                 fontSize = 14.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.Black
@@ -397,7 +396,7 @@ fun DownloadScreen(
                                 modifier = Modifier.size(22.dp)
                             )
                             Text(
-                                text = "بررسی بروزرسانی لانچر",
+                                text = stringResource(R.string.download_check_updates),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MegaTextWhite
@@ -409,7 +408,7 @@ fun DownloadScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "نسخه کنونی برنامه:",
+                                text = stringResource(R.string.download_check_updates),
                                 fontSize = 12.sp,
                                 color = MegaTextMuted
                             )
@@ -447,7 +446,7 @@ fun DownloadScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = "بررسی آنلاین نسخه جدید",
+                                    text = stringResource(R.string.download_check_updates),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MegaGreenPrimary
@@ -480,9 +479,9 @@ fun DownloadScreen(
                             ) {
                                 Text(
                                     text = when {
-                                        state.isExtracting -> "در حال استخراج..."
-                                        state.isPaused -> "دانلود متوقف شد"
-                                        else -> "در حال دانلود..."
+                                        state.isExtracting -> stringResource(R.string.download_extracting)
+                                        state.isPaused -> stringResource(R.string.download_paused)
+                                        else -> stringResource(R.string.download_downloading)
                                     },
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
@@ -521,7 +520,7 @@ fun DownloadScreen(
                                     )
                                 } else {
                                     Text(
-                                        text = "در حال آماده‌سازی...",
+                                        text = stringResource(R.string.download_preparing),
                                         fontSize = 11.sp,
                                         color = MegaTextMuted
                                     )
@@ -529,7 +528,7 @@ fun DownloadScreen(
 
                                 if (state.speedText.isNotEmpty()) {
                                     Text(
-                                        text = "سرعت: ${state.speedText}",
+                                        text = stringResource(R.string.download_speed, state.speedText),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MegaGreenPrimary
@@ -561,7 +560,7 @@ fun DownloadScreen(
                                                 tint = Color.Black,
                                                 modifier = Modifier.size(18.dp)
                                             )
-                                            Text(text = "توقف دانلود", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                            Text(text = stringResource(R.string.download_btn_pause), color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                         }
                                     }
 
@@ -583,7 +582,7 @@ fun DownloadScreen(
                                                 tint = Color.White,
                                                 modifier = Modifier.size(18.dp)
                                             )
-                                            Text(text = "لغو دانلود", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                            Text(text = stringResource(R.string.download_btn_cancel), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                         }
                                     }
                                 }
@@ -610,7 +609,7 @@ fun DownloadScreen(
                                                 tint = Color.Black,
                                                 modifier = Modifier.size(18.dp)
                                             )
-                                            Text(text = "ادامه دانلود", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                            Text(text = stringResource(R.string.download_btn_resume), color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                         }
                                     }
 
@@ -632,7 +631,7 @@ fun DownloadScreen(
                                                 tint = Color.White,
                                                 modifier = Modifier.size(18.dp)
                                             )
-                                            Text(text = "لغو دانلود", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                            Text(text = stringResource(R.string.download_btn_cancel), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                         }
                                     }
                                 }
@@ -644,5 +643,4 @@ fun DownloadScreen(
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }
-    }
 }

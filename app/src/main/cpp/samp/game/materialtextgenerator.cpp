@@ -36,7 +36,11 @@ void MaterialTextGenerator::Render(const char* text, const ImVec2& size, int fon
 								   const ImColor& font_color, const ImColor& background_color, int text_align)
 {
 	if (pUI) {
-		ImGui::NewFrame();
+		ImGuiContext* g = ImGui::GetCurrentContext();
+		bool wasInFrame = (g != nullptr && g->FrameCountEnded != g->FrameCount);
+		if (!wasInFrame) {
+			ImGui::NewFrame();
+		}
 
 		auto info = Encoding::cp2utf(text).c_str();
 
@@ -59,9 +63,11 @@ void MaterialTextGenerator::Render(const char* text, const ImVec2& size, int fon
 
 		pUI->renderer()->drawText(text_pos, font_color, info, false, font_size);
 
-        ImGui::EndFrame();
-		ImGui::Render();
-		pUI->renderDrawData(ImGui::GetDrawData());
+		if (!wasInFrame) {
+			ImGui::EndFrame();
+			ImGui::Render();
+			pUI->renderDrawData(ImGui::GetDrawData());
+		}
 	}
 }
 

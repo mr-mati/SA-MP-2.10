@@ -22,6 +22,8 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val isSatelliteMap = mutableStateOf(false)
     @JvmField val is3DMap = mutableStateOf(true)
     @JvmField val miniMapScale = mutableStateOf(8.5f)
+    @JvmField val miniMapPosX = mutableStateOf(0f)
+    @JvmField val miniMapPosY = mutableStateOf(0f)
     @JvmField val playerHeading = mutableStateOf(0f)
     @JvmField val playerX = mutableStateOf(0f)
     @JvmField val playerY = mutableStateOf(0f)
@@ -154,6 +156,9 @@ class GameOverlayManager(private val activity: Activity) {
                 isMapVisible = isMapVisible,
                 isSatelliteMap = isSatelliteMap,
                 is3DMap = is3DMap,
+                miniMapScale = miniMapScale,
+                miniMapPosX = miniMapPosX,
+                miniMapPosY = miniMapPosY,
                 playerHeading = playerHeading,
                 isDialogVisible = isDialogVisible,
                 playerX = playerX,
@@ -335,6 +340,8 @@ class GameOverlayManager(private val activity: Activity) {
                     hud.get("is_satellite_map")?.toBooleanStrictOrNull()?.let { isSatelliteMap.value = it }
                     hud.get("is_3d_map")?.toBooleanStrictOrNull()?.let { is3DMap.value = it }
                     hud.get("minimap_scale")?.toFloatOrNull()?.let { if (it in 3.0f..15.0f) miniMapScale.value = it }
+  hud.get("minimap_pos_x")?.toFloatOrNull()?.let { miniMapPosX.value = it }
+  hud.get("minimap_pos_y")?.toFloatOrNull()?.let { miniMapPosY.value = it }
 
                     hud.get("samp_menu_pos_x")?.toFloatOrNull()?.let { sampMenuPosX.value = it }
                     hud.get("samp_menu_pos_y")?.toFloatOrNull()?.let { sampMenuPosY.value = it }
@@ -432,6 +439,8 @@ class GameOverlayManager(private val activity: Activity) {
             wini.put("hud", "is_satellite_map", isSatelliteMap.value)
             wini.put("hud", "is_3d_map", is3DMap.value)
             wini.put("hud", "minimap_scale", miniMapScale.value)
+            wini.put("hud", "minimap_pos_x", miniMapPosX.value)
+            wini.put("hud", "minimap_pos_y", miniMapPosY.value)
 
             wini.put("hud", "samp_menu_pos_x", sampMenuPosX.value)
             wini.put("hud", "samp_menu_pos_y", sampMenuPosY.value)

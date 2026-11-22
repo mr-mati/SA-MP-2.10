@@ -26,14 +26,24 @@ CObjectPool::~CObjectPool()
 
 bool CObjectPool::New(OBJECTID ObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance)
 {
+	if (ObjectID >= MAX_OBJECTS) return false;
+
 	if (m_pObjects[ObjectID] != nullptr) {
 		Delete(ObjectID);
 	}
 
-	m_pObjects[ObjectID] = pGame->NewObject(iModel, vecPos, vecRot, fDrawDistance);
-	if (!m_pObjects[ObjectID]) return false;
+	CObject* pNewObject = pGame->NewObject(iModel, vecPos, vecRot, fDrawDistance);
+	if (!pNewObject || !pNewObject->m_pEntity) {
+        FLog("CObjectPool::New: Failed to create object %d, model %d", ObjectID, iModel);
+        delete pNewObject;
+        m_pObjects[ObjectID] = nullptr;
+        m_bObjectSlotState[ObjectID] = false;
+        return false;
+    }
 
+	m_pObjects[ObjectID] = pNewObject;
 	m_bObjectSlotState[ObjectID] = true;
+    FLog("CObjectPool::New: Created object %d, model %d", ObjectID, iModel);
 	return true;
 }
 
@@ -44,6 +54,7 @@ bool CObjectPool::Delete(OBJECTID ObjectID)
 		CObject* pObject = m_pObjects[ObjectID];
 		if (pObject)
 		{
+            FLog("CObjectPool::Delete: Destroying object %d", ObjectID);
 			delete m_pObjects[ObjectID];
 			m_pObjects[ObjectID] = nullptr;
 			m_bObjectSlotState[ObjectID] = false;
@@ -52,6 +63,10 @@ bool CObjectPool::Delete(OBJECTID ObjectID)
 
 	return true;
 }
+
+#include "util/PerformanceGovernor.h"
+#include <vector>
+#include <algorithm>
 
 void CObjectPool::Process()
 {
@@ -64,9 +79,12 @@ void CObjectPool::Process()
 	uint32_t dwThisTick = GetTickCount();
 	float fElapsedTime = (dwThisTick - s_dwLastTick) / 1000.0f;
 
+	// Frame tracking & Performance Governor update
+	PerformanceGovernor::OnFrame();
+
 	for (OBJECTID i = 0; i < MAX_OBJECTS; i++)
 	{
-		if (m_bObjectSlotState[i]) {
+		if (m_bObjectSlotState[i] && m_pObjects[i]) {
 			m_pObjects[i]->Process(fElapsedTime);
 		}
 	}

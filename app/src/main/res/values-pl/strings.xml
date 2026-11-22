@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Perski SA-MP</string>
+    <string name="action_settings">Ustawienia</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">PERSKI SA-MP</string>
+    <string name="splash_subtitle">PUBLICZNY MOBILNY LAUNCHER SAMP</string>
+    <string name="splash_loading">ŁADOWANIE . . .</string>
+    <string name="splash_original_launcher">Użyj publicznego programu uruchamiającego</string>
+    <string name="select_language_title">Wybierz Preferowany język</string>
+    <string name="select_language_subtitle">Aby kontynuować, wybierz język</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">Witaj,%1$s</string>
+    <string name="launcher_default_player">Gracz</string>
+    <string name="launcher_welcome_sub">Witamy w perskim SA-MP Public Launcherze!</string>
+    <string name="launcher_edit_nickname">Edytuj nazwę</string>
+    <string name="launcher_perm_title">Czat głosowy i uprawnienia do przechowywania</string>
+    <string name="launcher_perm_desc">Do czatu głosowego i zarządzania danymi wymagane są uprawnienia.</string>
+    <string name="launcher_perm_grant">Przyznaj</string>
+    <string name="launcher_enter_server">Dołącz do serwera</string>
+    <string name="launcher_menu_downloads">Pliki do pobrania</string>
+    <string name="launcher_menu_downloads_sub">Pobieraj i zarządzaj danymi</string>
+    <string name="launcher_menu_guide">Przewodnik</string>
+    <string name="launcher_menu_guide_sub">Zasady i informacje o programie uruchamiającym</string>
+    <string name="launcher_menu_about">O</string>
+    <string name="launcher_menu_about_sub">Perski wyrzutnia</string>
+    <string name="launcher_menu_contact">Skontaktuj się z nami</string>
+    <string name="launcher_menu_contact_sub">Kanał wsparcia telegramu</string>
+    <string name="launcher_server_info_title">Aktywny serwer na ekranie głównym</string>
+    <string name="launcher_server_mode">Perski klient SA-MP</string>
+    <string name="launcher_server_desc">Najlepsze doświadczenie SA-MP dla Androida ze zoptymalizowaną grafiką, pełną obsługą serwerów i dedykowanym czatem głosowym.</string>
+    <string name="launcher_server_address">Adres:%1$s:%2$d</string>
+    <string name="launcher_close">Zamknij</string>
+    <string name="launcher_guide_title">Podręcznik użytkownika perskiego SA-MP</string>
+    <string name="launcher_guide_content">1. Twój pseudonim musi być w formacie Imię_Nazwa.
+2. Możesz dodawać lub edytować serwery w zakładce Serwery.
+3. Przypinanie serwera powoduje wyświetlenie go na ekranie głównym.
+4. Oszukiwanie na serwerach będzie skutkować banem.</string>
+    <string name="launcher_about_title">O perskim SA-MP</string>
+    <string name="launcher_about_content">Perski SA-MP Public Launcher umożliwia szybkie i łatwe połączenie ze wszystkimi serwerami SA-MP Android.</string>
+    <string name="launcher_subtitle">Publiczny klient SA-MP dla Androida</string>
+    <string name="launcher_pinned_servers_title">Twoje przypięte serwery</string>
+    <string name="launcher_view_all_servers">Wyświetl wszystkie serwery</string>
+    <string name="launcher_no_pinned_title">Żaden serwer nie jest jeszcze przypięty</string>
+    <string name="launcher_no_pinned_desc">Przypnij serwer z zakładki Serwery, aby uzyskać tutaj szybki dostęp.</string>
+    <string name="launcher_go_to_servers">Przejdź do Serwerów</string>
+    <string name="launcher_featured_servers">Polecane serwery</string>
+    <string name="launcher_join_game">Dołącz do gry</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">Mapa San Andreas</string>
+    <string name="map_dialog_sub_3d">Widok 3D | Kliknij mapę, aby ustawić punkt orientacyjny</string>
+    <string name="map_dialog_sub_2d">Widok 2D | Kliknij mapę, aby ustawić punkt orientacyjny</string>
+    <string name="map_close">Zamknij mapę</string>
+    <string name="map_your_location">Bieżąca lokalizacja: X:%1$.0f| T:%2$.0f</string>
+    <string name="map_route_distance_km">Trasa drogowa |%1$.1fkm</string>
+    <string name="map_route_distance_m">Trasa drogowa |%1$dm</string>
+    <string name="map_delete_route">Usuń Waypoint</string>
+    <string name="map_toggle_3d">Przełącz widok 3D/2D</string>
+    <string name="map_toggle_satellite">Przełącz styl mapy (satelitarna / standardowa)</string>
+    <string name="map_zoom_in">Powiększ</string>
+    <string name="map_zoom_out">Pomniejsz</string>
+    <string name="map_center_player">Ostatnie dla gracza</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Ustawienia gry</string>
+    <string name="settings_language">Język aplikacji</string>
+    <string name="settings_language_sub">Wybierz język interfejsu programu uruchamiającego</string>
+    <string name="settings_back">Powrót</string>
+    <string name="settings_save">Zapisz ustawienia</string>
+    <string name="settings_account_title">Pseudonim</string>
+    <string name="settings_account_hint">np.: John_Doe</string>
+    <string name="settings_graphics_title">Grafika i wizualizacje</string>
+    <string name="settings_fps_limit">Limit klatek na sekundę</string>
+    <string name="settings_draw_distance">Rysuj odległość</string>
+    <string name="settings_shadows">Jakość cieni</string>
+    <string name="settings_shadow_off">Wyłączone</string>
+    <string name="settings_shadow_low">Niski</string>
+    <string name="settings_shadow_medium">Średni</string>
+    <string name="settings_shadow_high">Wysoka</string>
+    <string name="settings_fps_counter">Wyświetlacz licznika FPS</string>
+    <string name="settings_pc_money">Styl pieniędzy na PC</string>
+    <string name="settings_hud_title">Ustawienia HUD i czatu</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">Generał</string>
+    <string name="tab_chat_map">Czat i mapa</string>
+    <string name="tab_hud">HUD</string>
+    <string name="tab_vehicle">Pojazd</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">Funkcje ogólne</string>
+    <string name="settings_voice_chat_title">Czat głosowy</string>
+    <string name="settings_voice_chat_sub">Włącz system komunikacji głosowej w grze</string>
+    <string name="settings_fast_connect_title">Szybkie połączenie</string>
+    <string name="settings_fast_connect_sub">Skróć czas oczekiwania na ponowne połączenie</string>
+    <string name="settings_fps_counter_title">Wyświetlacz licznika FPS</string>
+    <string name="settings_fps_counter_sub">Wyświetlanie liczby klatek na żywo w górnej części ekranu</string>
+    <string name="settings_auto_reconnect_title">Automatyczne ponowne połączenie</string>
+    <string name="settings_auto_reconnect_sub">Automatycznie połącz ponownie, jeśli połączenie zostanie zerwane</string>
+    <string name="settings_widescreen_title">Poprawka szerokoekranowa</string>
+    <string name="settings_widescreen_sub">Zoptymalizuj proporcje dla nowoczesnych wyświetlaczy</string>
+    <string name="settings_streamer_title">Tryb streamera</string>
+    <string name="settings_streamer_sub">Ukryj adres IP serwera i poufne informacje podczas nagrywania</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">Ustawienia czatu, czcionek i minimapy</string>
+    <string name="settings_chat_bg_title">Szklane tło czatu</string>
+    <string name="settings_chat_bg_sub">Wyświetlaj przezroczyste tło za tekstem czatu</string>
+    <string name="settings_chat_font_weight_title">Grubość czcionki czatu</string>
+    <string name="settings_chat_weight_normal_label">Normalne</string>
+    <string name="settings_chat_weight_medium_label">Średni</string>
+    <string name="settings_chat_weight_bold_label">Odważne</string>
+    <string name="settings_chat_pos_x_title">Pozycja pozioma czatu:%1$d</string>
+    <string name="settings_chat_pos_y_title">Pozycja pionowa czatu:%1$d</string>
+    <string name="settings_chat_scale_title">Rozmiar czatu:%1$.2fx</string>
+    <string name="settings_minimap_title">Ustawienia minimapy i mapy</string>
+    <string name="settings_minimap_pos_x">Pozycja pozioma MiniMapy:%1$d</string>
+    <string name="settings_minimap_pos_y">Pozycja pionowa minimapy:%1$d</string>
+    <string name="settings_minimap_scale">Rozmiar minimapy:%1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">Podgląd na żywo i ustawienia HUD</string>
+    <string name="settings_hud_canvas_label">Podgląd elementów gry na żywo:</string>
+    <string name="settings_hud_custom_title">Włącz niestandardowy HUD</string>
+    <string name="settings_hud_custom_sub">Wyświetlaj zdrowie, zbroję, pieniądze i broń w nowoczesnym stylu</string>
+    <string name="settings_hud_hp">Pasek HP</string>
+    <string name="settings_hud_shield">Pasek Zbroi</string>
+    <string name="settings_hud_money">Pieniądze</string>
+    <string name="settings_hud_weapon">Broń</string>
+    <string name="settings_hud_pos_x">Pozycja pozioma HUD:%1$d</string>
+    <string name="settings_hud_pos_y">Pozycja pionowa HUD:%1$d</string>
+    <string name="settings_hud_scale">Skala HUD:%1$.2fx</string>
+    <string name="settings_voice_scale">Skala przycisku głosowego:%1$.2fx</string>
+    <string name="settings_reset_hud_positions">Resetuj pozycje</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">Ustawienia i sterowanie pojazdem</string>
+    <string name="settings_vehicle_preview_near">Podgląd w pobliżu pojazdu:</string>
+    <string name="settings_vehicle_preview_inside">Podgląd w pojeździe:</string>
+    <string name="settings_vehicle_panel_title">Włącz Panel sterowania pojazdu</string>
+    <string name="settings_vehicle_panel_sub">Wyświetlaj przyciski silnika, światła i blokady podczas jazdy</string>
+    <string name="settings_vehicle_engine_title">Przycisk uruchamiania silnika</string>
+    <string name="settings_vehicle_light_title">Przycisk świateł</string>
+    <string name="settings_vehicle_lock_title">Przycisk blokady drzwi</string>
+    <string name="settings_vehicle_passenger_scale">Rozmiar przycisku pasażera:%1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">Pozycja pozioma pasażera:%1$d</string>
+    <string name="settings_vehicle_passenger_pos_y">Pozycja pionowa pasażera:%1$d</string>
+    <string name="settings_vehicle_panel_pos_x">Pozycja pozioma panelu pojazdu:%1$d</string>
+    <string name="settings_vehicle_panel_pos_y">Pozycja pionowa panelu pojazdu:%1$d</string>
+    <string name="settings_vehicle_panel_scale">Rozmiar panelu pojazdu:%1$.2fx</string>
+    <string name="settings_btn_passenger">G - Pasażer</string>
+    <string name="settings_btn_engine">Silnik</string>
+    <string name="settings_btn_light">Światła</string>
+    <string name="settings_btn_lock">Blokada</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">Zarządzanie serwerem</string>
+    <string name="servers_subtitle">Dodaj i zarządzaj swoimi ulubionymi serwerami</string>
+    <string name="servers_add_button">Dodaj serwer</string>
+    <string name="servers_search_placeholder">Wyszukaj nazwę serwera lub adres IP...</string>
+    <string name="servers_dialog_add_title">Dodaj nowy serwer</string>
+    <string name="servers_dialog_edit_title">Edytuj serwer</string>
+    <string name="servers_dialog_name">Nazwa serwera</string>
+    <string name="servers_dialog_ip">Adres IP serwera</string>
+    <string name="servers_dialog_port">Portu</string>
+    <string name="servers_dialog_pass">Hasło (opcjonalnie)</string>
+    <string name="servers_dialog_save">Zapisz serwer</string>
+    <string name="servers_dialog_delete_title">Usuń serwer</string>
+    <string name="servers_dialog_delete_desc">Czy na pewno chcesz usunąć%1$sze swojej listy?</string>
+    <string name="servers_dialog_delete_confirm">Tak, usuń</string>
+    <string name="servers_dialog_ip_hint">Adres serwera (np. play.server.com:7777)</string>
+    <string name="servers_dialog_name_hint">Tytuł niestandardowy (opcjonalnie)</string>
+    <string name="servers_dialog_pass_hint">Hasło serwera (opcjonalnie)</string>
+    <string name="servers_err_ip_required">Adres serwera jest wymagany.</string>
+    <string name="servers_err_ip_invalid">Nieprawidłowy adres IP.</string>
+    <string name="launcher_edit_nickname_title">Edytuj pseudonim</string>
+    <string name="launcher_edit_nickname_hint">Twój pseudonim musi być w formacie Imię_Nazwa (np. John_Doe)</string>
+    <string name="launcher_edit_nickname_sub">Kliknij, aby edytować swój pseudonim</string>
+    <string name="launcher_menu_servers_sub">Dodawaj serwery i zarządzaj nimi</string>
+    <string name="launcher_menu_settings_sub">Opcje grafiki i czatu</string>
+    <string name="launcher_change_server">Zmień serwer</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">Pobieranie danych gry</string>
+    <string name="download_status_installed">Dane są zainstalowane i gotowe do gry</string>
+    <string name="download_status_temp_zip">Pobrany plik danych istnieje (gotowy do wyodrębnienia)</string>
+    <string name="download_status_missing">Nie znaleziono danych (wymagane pobranie)</string>
+    <string name="download_btn_start">Rozpocznij nowe pobieranie</string>
+    <string name="download_btn_resume">Wznów pobieranie</string>
+    <string name="download_btn_extract">Wyodrębnij ponownie istniejące dane</string>
+    <string name="download_btn_pause">Wstrzymaj pobieranie</string>
+    <string name="download_btn_cancel">Anuluj</string>
+    <string name="download_btn_delete">Usuń dane gry</string>
+    <string name="download_preparing">Przygotowanie...</string>
+    <string name="download_extracting">Wyodrębnianie...</string>
+    <string name="download_downloading">Pobieram...</string>
+    <string name="download_paused">Pobierz wstrzymane</string>
+    <string name="download_speed">Prędkość:%1$s</string>
+    <string name="download_check_updates">Sprawdź aktualizacje serwera</string>
+    <string name="download_data_presence_ok">Dane gry zweryfikowane na urządzeniu.</string>
+    <string name="download_data_presence_missing">Do gry wymagane jest pobranie pełnych danych.</string>
+    <string name="download_install_path">Ścieżka instalacji:%1$s</string>
+    <string name="download_delete_title">Usuń dane gry</string>
+    <string name="download_delete_desc">Czy na pewno chcesz usunąć wszystkie dane gry? Aby zagrać, konieczne będzie pobranie go ponownie.</string>
+    <string name="download_delete_confirm">Tak, usuń</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">Brak danych gry lub są one niekompletne!</string>
+    <string name="dialog_missing_data_desc">Aby zagrać, należy pobrać dane gry.
+Czy chcesz teraz otworzyć Pobrane?</string>
+    <string name="dialog_btn_download">Pobierz dane</string>
+    <string name="dialog_btn_cancel">Anuluj</string>
+    <string name="dialog_btn_confirm">Potwierdź</string>
+    <string name="dialog_btn_ok">OK</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">Wsparcie i kontakt</string>
+    <string name="support_sub">Skontaktuj się z nami, aby uzyskać pomoc, raporty o błędach i aktualizacje serwera:</string>
+    <string name="support_discord">Serwer Discord</string>
+    <string name="support_telegram">Kanał wsparcia telegramu</string>
+    <string name="support_website">Oficjalna strona internetowa</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">Pobieranie danych gry</string>
+    <string name="notification_channel_desc">Postęp pobierania i ekstrakcji perskiego SA-MP</string>
+    <string name="notification_title_extracting">Wyodrębnianie danych gry perskiej SA-MP</string>
+    <string name="notification_title_paused">Pobieranie danych gry (wstrzymane)</string>
+    <string name="notification_title_downloading">Pobieranie danych gry perskiej SA-MP</string>
+    <string name="notification_action_resume">Wznów</string>
+    <string name="notification_action_pause">Pauza</string>
+    <string name="notification_action_cancel">Anuluj</string>
+
+    <string name="settings_save_btn">Zapisz ustawienia i synchronizuj z grą</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Dom</string>
+    <string name="nav_servers">Serwery</string>
+    <string name="nav_downloads">Pliki do pobrania</string>
+    <string name="nav_settings">Ustawienia</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">Połącz się i dołącz do serwera</string>
+    <string name="servers_no_search_results">Nie znaleziono serwerów pasujących do wyszukiwania.</string>
+    <string name="servers_empty_list">Brak serwerów na liście.
+Kliknij „Dodaj serwer”, aby dodać nowy serwer.</string>
+    <string name="servers_official_tag">Oficjalny serwer</string>
+    <string name="servers_player_count">Gracze%1$d/%2$d</string>
+    <string name="launcher_server_active">Aktywny serwer</string>
+    <string name="launcher_server_offline">Nieaktywny</string>
+    <string name="launcher_online_players">Gracze sieciowi:</string>
+    <string name="download_management_title">Dane gier i pliki do pobrania</string>
+    <string name="download_status_card_title">Stan danych gry</string>
+    <string name="download_tag_installed">Zainstalowany</string>
+    <string name="download_tag_temp_zip">Gotowy do ekstrakcji</string>
+    <string name="download_tag_downloading">Pobieranie</string>
+    <string name="download_tag_missing">Nie znaleziono</string>
+    <string name="download_path_label">Sprawdzona ścieżka:</string>
+    <string name="scoreboard_online_players">Gracze online:%1$d</string>
+    <string name="scoreboard_search_hint">Wyszukaj gracza...</string>
+    <string name="scoreboard_col_name">Nazwa gracza</string>
+    <string name="scoreboard_col_score">Wynik</string>
+    <string name="scoreboard_col_ping">Ping</string>
+    <string name="chat_input_hint">Kliknij, aby wpisać...</string>
+    <string name="chat_send">Wyślij</string>
+    <string name="dialog_password_hint">Wpisz hasło...</string>
+    <string name="dialog_text_hint">Wpisz tekst...</string>
+    <string name="settings_perf_section">Ustawienia wydajności i FPS</string>
+    <string name="settings_fps_sub">Wybierz limit 30 lub 60 klatek na sekundę, aby zapobiec przegrzaniu i spadkom klatek.</string>
+    <string name="fps_30_cool">30 klatek na sekundę (fajne)</string>
+    <string name="fps_60_normal">60 klatek na sekundę (normalnie)</string>
+    <string name="fps_90_max">90 kl./s (maks.)</string>
+    <string name="draw_dist_low">Niski (gładki)</string>
+    <string name="draw_dist_med">Średni</string>
+    <string name="draw_dist_high">Wysoka</string>
+    <string name="booster_cleaning">Optymalizacja i zwalnianie pamięci RAM...</string>
+    <string name="booster_done">Optymalizacja zakończona!</string>
+    <string name="booster_ram_info">Uwolniono:%1$dMB | Wolna pamięć RAM:%2$dMB</string>
+    <string name="server_sync_downloading">Pobieranie aktualizacji serwera</string>
+    <string name="server_sync_checking">Sprawdzanie i pobieranie modów serwera...</string>
+    <string name="server_sync_fetching">Pobieram...</string>
+    <string name="server_sync_file_progress">Plik%1$dz%2$d</string>
+    <string name="update_app_forced_title">Obowiązkowa aktualizacja aplikacji</string>
+    <string name="update_app_available_title">Dostępna nowa wersja aplikacji</string>
+    <string name="update_app_download_btn">Pobierz aktualizację</string>
+    <string name="update_app_later_btn">Później / Zagraj w grę</string>
+    <string name="update_app_support_btn">Wsparcie Klienta</string>
+    <string name="update_app_no_link">Link do pobrania nie jest jeszcze dostępny na serwerze.</string>
+    <string name="update_data_forced_title">Obowiązkowa aktualizacja danych gry</string>
+    <string name="update_data_available_title">Dostępna jest aktualizacja danych gry</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">Sprawdzam serwer...</string>
+    <string name="download_status_new_version">Dostępna nowa wersja!</string>
+    <string name="download_status_latest_version">Używasz najnowszej wersji (%1$s)</string>
+    <string name="download_status_conn_error">Błąd połączenia z serwerem</string>
+    <string name="download_status_check_error">Błąd podczas sprawdzania dostępności aktualizacji</string>
+    <string name="download_status_unchecked">Niesprawdzone</string>
+    <string name="download_status_unknown">Nieznany</string>
+    <string name="download_status_ready">Gotowe do pobrania</string>
+    <string name="download_status_already_installed">Dane są już zainstalowane. Aby pobrać ponownie, najpierw usuń istniejące dane.</string>
+    <string name="download_status_insufficient_storage">Za mało miejsca do przechowywania! (%1$dMB wolny, wymagane co najmniej 1500 MB)</string>
+    <string name="download_status_resuming">Wznawiam pobieranie danych gry...</string>
+    <string name="download_status_starting">Rozpoczynam pobieranie danych gry...</string>
+    <string name="download_status_progress">Pobieranie danych... (%1$d%%)</string>
+    <string name="download_status_unpacking">Wyodrębnianie danych gry (rozpakowywanie)...</string>
+    <string name="download_status_err_403">Odmowa dostępu (stan 403 Zabroniony). Serwer zablokował pobieranie.</string>
+    <string name="download_status_err_404">Nie znaleziono pliku danych na serwerze (404 Not Found).</string>
+    <string name="download_status_err_server">Tymczasowy błąd serwera (kod%1$d). Spróbuj ponownie później.</string>
+    <string name="download_status_err_generic">Błąd podczas pobierania danych! Sprawdź swoje połączenie internetowe.</string>
+    <string name="download_status_reextracting">Ponowne wyodrębnianie istniejących danych...</string>
+    <string name="download_status_unpacking_file">Przebudowa/ekstrakcja:%1$s(%2$d%%)</string>
+    <string name="download_status_success">Ekstrakcja zakończona pomyślnie! Dane gry są gotowe do gry.</string>
+    <string name="toast_download_required">Aby dołączyć do serwera, należy najpierw pobrać dane gry.</string>
+    <string name="toast_support_tg">Wsparcie: t.me/%1$s</string>
+    <string name="toast_checking_server_update">Sprawdzam aktualizację serwera...</string>
+    <string name="toast_game_launch_error">Błąd uruchomienia gry:%1$s</string>
+    <string name="toast_server_added">Pomyślnie dodano serwer%1$s.</string>
+    <string name="settings_quality_medium">Średni</string>
+    <string name="settings_fps_counter_label">Wyświetlacz licznika FPS</string>
+    <string name="settings_pc_money_label">Styl pieniędzy na PC</string>
+    <string name="settings_chat_section_label">Ustawienia czatu</string>
+    <string name="settings_chat_bg_label">Szklane tło czatu</string>
+    <string name="settings_chat_font_weight_label">Grubość czcionki czatu</string>
+    <string name="settings_chat_weight_normal">Normalne</string>
+    <string name="settings_chat_weight_medium">Średni</string>
+    <string name="settings_chat_weight_bold">Odważne</string>
+    <string name="settings_chat_pos_x_label">Pozycja pozioma czatu (X)</string>
+    <string name="settings_chat_pos_y_label">Pozycja pionowa czatu (Y)</string>
+    <string name="settings_chat_scale_label">Rozmiar czatu (skala)</string>
+    <string name="settings_minimap_section_label">Ustawienia minimapy i mapy</string>
+    <string name="settings_minimap_pos_x_label">Pozycja pozioma MiniMapy (X)</string>
+    <string name="settings_minimap_pos_y_label">Pozycja pionowa minimapy (Y)</string>
+    <string name="settings_minimap_scale_label">Rozmiar minimapy (skala)</string>
+    <string name="settings_macro_binder_title">Zbiór poleceń makr</string>
+    <string name="settings_macro_binder_sub">Zapisuj często używane polecenia z krótkim tytułem, aby wyświetlać je na szklanych przyciskach czatu.</string>
+    <string name="settings_macro_title_hint">Tytuł (np. apteczka)</string>
+    <string name="settings_macro_cmd_hint">Polecenie (np. /usemedkit)</string>
+    <string name="settings_macro_add_btn">+ Dodaj makro</string>
+    <string name="settings_hud_controls_title">Niestandardowe ustawienia HUD i sterowania</string>
+    <string name="settings_custom_hud_pro">Niestandardowy profesjonalny HUD</string>
+    <string name="settings_enable_custom_hud">Włącz niestandardowy HUD</string>
+    <string name="settings_hud_pos_x_label">Pozycja pozioma HUD (X)</string>
+    <string name="settings_hud_pos_y_label">Pozycja pionowa HUD (Y)</string>
+    <string name="settings_hud_scale_label">Ogólna skala HUD</string>
+    <string name="settings_minimap_settings_title">Ustawienia minimapy</string>
+    <string name="settings_minimap_zoom_format">Powiększenie minimapy:%1$.1fx</string>
+    <string name="settings_hp_gauge_title">Ustawienia wskaźnika stanu zdrowia (HP).</string>
+    <string name="settings_show_hp_gauge">Pokaż wskaźnik stanu zdrowia</string>
+    <string name="settings_hp_pos_x">Pozycja X wskaźnika stanu zdrowia</string>
+    <string name="settings_hp_pos_y">Pozycja Y wskaźnika stanu zdrowia</string>
+    <string name="settings_hp_scale">Rozmiar wskaźnika stanu zdrowia</string>
+    <string name="settings_shield_gauge_title">Ustawienia wskaźnika tarczy</string>
+    <string name="settings_show_shield_gauge">Pokaż wskaźnik tarczy</string>
+    <string name="settings_shield_pos_x">Wskaźnik tarczy, pozycja X</string>
+    <string name="settings_shield_pos_y">Pozycja Y wskaźnika tarczy</string>
+    <string name="settings_shield_scale">Rozmiar wskaźnika tarczy</string>
+    <string name="settings_breath_gauge_title">Ustawienia miernika tlenu/oddechu</string>
+    <string name="anticheat_unauthorized_files">W folderze danych gry wykryto nieautoryzowane pliki (Cheats/CLEO).</string>
+    <string name="migration_progress">Migracja starszych danych z /storage/emulated/0/GTA do nowej lokalizacji...</string>
+    <string name="modsync_running">Synchronizacja trwa.</string>
+    <string name="modsync_manifest_fetching">Pobieram manifest serwera...</string>
+    <string name="modsync_manifest_err">Błąd podczas pobierania manifestu serwera (kod%1$d)</string>
+    <string name="modsync_no_new_mods">Nie znaleziono nowych modów dla serwera.</string>
+    <string name="modsync_cleaning_inactive">Czyszczenie nieaktywnych modów...</string>
+    <string name="modsync_all_up_to_date">Wszystkie mody są aktualne.</string>
+    <string name="modsync_complete_success">Aktualizacja serwera zakończyła się pomyślnie.</string>
+    <string name="modsync_success_count">Synchronizacja modów zakończona (pobrane pliki%1$d)</string>
+    <string name="modsync_err_generic">Błąd synchronizacji modów:%1$s</string>
+    <string name="modsync_downloading_file">Pobieranie:%1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">Pokaż wskaźnik poziomu tlenu/oddechu</string>
+    <string name="settings_breath_pos_x">Pozycja X tlenu</string>
+    <string name="settings_breath_pos_y">Pozycja tlenu Y</string>
+    <string name="settings_breath_scale">Rozmiar wskaźnika tlenu</string>
+    <string name="settings_money_title">Ustawienia wyświetlania pieniędzy</string>
+    <string name="settings_show_money">Pokaż kartę pieniężną</string>
+    <string name="settings_money_pos_x">Pozycja X pieniędzy</string>
+    <string name="settings_money_pos_y">Pozycja Y pieniędzy</string>
+    <string name="settings_money_scale">Rozmiar karty pieniężnej</string>
+    <string name="settings_weapon_title">Ustawienia wyświetlania broni</string>
+    <string name="settings_show_weapon">Pokaż kartę broni</string>
+    <string name="settings_weapon_pos_x">Pozycja X broni</string>
+    <string name="settings_weapon_pos_y">Pozycja Y broni</string>
+    <string name="settings_weapon_scale">Rozmiar karty broni</string>
+    <string name="settings_reset_hud_btn">Zresetuj pozycje HUD</string>
+    <string name="settings_voice_chat_title_sec">Czat głosowy</string>
+    <string name="settings_voice_chat_btn_show">Pokaż przycisk czatu głosowego</string>
+    <string name="settings_voice_pos_x">Przycisk brzmienia Pozycja pozioma (X)</string>
+    <string name="settings_voice_pos_y">Pozycja pionowa przycisku brzmienia (Y)</string>
+    <string name="settings_voice_scale_label">Rozmiar przycisku brzmienia (skala)</string>
+    <string name="settings_samp_menu_title">Menu główne SAMP-a</string>
+    <string name="settings_samp_menu_pos_x">Pozycja pozioma menu (X)</string>
+    <string name="settings_samp_menu_pos_y">Pozycja pionowa menu (Y)</string>
+    <string name="settings_samp_menu_scale">Rozmiar menu (skala)</string>
+    <string name="settings_passenger_title">Przycisk wejścia pasażera (PASENGER)</string>
+    <string name="settings_passenger_pos_x">Pozycja pozioma przycisku pasażera (X)</string>
+    <string name="settings_passenger_pos_y">Pozycja pionowa przycisku pasażera (Y)</string>
+    <string name="settings_passenger_scale_label">Rozmiar przycisku pasażera (skala)</string>
+    <string name="settings_vehicle_panel_section">Ustawienia panelu sterowania pojazdu</string>
+    <string name="settings_vehicle_panel_show">Pokaż panel działań pojazdu</string>
+    <string name="settings_engine_btn_show">Przycisk przełączania silnika</string>
+    <string name="settings_engine_cmd_label">Polecenie silnika:</string>
+    <string name="settings_lights_btn_show">Przycisk przełączania świateł</string>
+    <string name="settings_lights_cmd_label">Polecenie świateł:</string>
+    <string name="settings_lock_btn_show">Przycisk blokady drzwi</string>
+    <string name="settings_lock_cmd_label">Zablokuj polecenie:</string>
+    <string name="settings_vehicle_panel_pos_size">Pozycja i rozmiar panelu pojazdu</string>
+    <string name="settings_vehicle_panel_pos_x_label">Pozycja pozioma panelu pojazdu (X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">Pozycja pionowa panelu pojazdu (Y)</string>
+    <string name="settings_vehicle_panel_scale_label">Rozmiar panelu pojazdu (skala)</string>
+    <string name="settings_save_exit_btn">Zapisz i wyjdź</string>
+    <string name="download_status_extract_error">Błąd wyodrębniania plików!</string>
+    <string name="download_status_cleaning">Czyszczenie danych gry...</string>
+    <string name="download_status_deleted_success">Dane gry zostały pomyślnie usunięte. Możesz teraz pobrać ponownie.</string>
+    <string name="download_status_cancelled">Pobieranie anulowane.</string>
+</resources>

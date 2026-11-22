@@ -34,6 +34,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -80,74 +82,73 @@ fun ServersScreen(
         }
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MegaDarkBg)
+            .statusBarsPadding()
+            .nestedScroll(pullToRefreshState.nestedScrollConnection)
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MegaDarkBg)
-                .statusBarsPadding()
-                .nestedScroll(pullToRefreshState.nestedScrollConnection)
+                .padding(horizontal = 18.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 18.dp)
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Screen Header Bar
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Screen Header Bar
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "مدیریت سرورها",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MegaTextWhite
-                        )
-                        Text(
-                            text = "سرورهای دلخواه خود را اضافه و مدیریت کنید",
-                            fontSize = 11.sp,
-                            color = MegaTextMuted
-                        )
-                    }
-
-                    Button(
-                        onClick = { showAddDialog = true },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = null,
-                                tint = Color.Black,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = "افزودن سرور",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.Black
-                            )
-                        }
-                    }
+                Column {
+                    Text(
+                        text = stringResource(R.string.servers_title),
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MegaTextWhite
+                    )
+                    Text(
+                        text = stringResource(R.string.servers_subtitle),
+                        fontSize = 11.sp,
+                        color = MegaTextMuted
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = { showAddDialog = true },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            tint = Color.Black,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.servers_add_button),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+                    }
+                }
+            }
 
-                // Search Bar
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text("جستجوی نام یا آدرس IP سرور...", color = MegaTextMuted, fontSize = 13.sp) },
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Search Bar
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text(stringResource(R.string.servers_search_placeholder), color = MegaTextMuted, fontSize = 13.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
@@ -178,8 +179,8 @@ fun ServersScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (searchQuery.isNotBlank()) "هیچ سروری با این مشخصات یافت نشد."
-                            else "هیچ سروری در لیست وجود ندارد.\nبا دکمه 'افزودن سرور' سرور جدید اضافه کنید.",
+                            text = if (searchQuery.isNotBlank()) stringResource(R.string.servers_no_search_results)
+                            else stringResource(R.string.servers_empty_list),
                             color = MegaTextMuted,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
@@ -211,7 +212,7 @@ fun ServersScreen(
             // Dialog: Add Server
             if (showAddDialog) {
                 ServerInputDialog(
-                    title = "افزودن سرور جدید",
+                    title = stringResource(R.string.servers_dialog_add_title),
                     initialName = "",
                     initialIp = "",
                     initialPort = "7777",
@@ -227,7 +228,7 @@ fun ServersScreen(
             // Dialog: Edit Server
             editingServer?.let { server ->
                 ServerInputDialog(
-                    title = "ویرایش سرور",
+                    title = stringResource(R.string.servers_dialog_edit_title),
                     initialName = server.name,
                     initialIp = server.ip,
                     initialPort = server.port.toString(),
@@ -246,7 +247,7 @@ fun ServersScreen(
                     onDismissRequest = { deletingServer = null },
                     title = {
                         Text(
-                            text = "حذف سرور",
+                            text = stringResource(R.string.servers_dialog_delete_title),
                             fontWeight = FontWeight.Bold,
                             color = MegaTextWhite,
                             fontSize = 16.sp
@@ -254,7 +255,7 @@ fun ServersScreen(
                     },
                     text = {
                         Text(
-                            text = "آیا از حذف سرور '${server.name}' اطمینان دارید؟",
+                            text = stringResource(R.string.servers_dialog_delete_desc, server.name),
                             color = MegaTextMuted,
                             fontSize = 13.sp
                         )
@@ -268,12 +269,12 @@ fun ServersScreen(
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = AccentDanger)
                         ) {
-                            Text("حذف", color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.servers_dialog_delete_confirm), color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { deletingServer = null }) {
-                            Text("انصراف", color = MegaTextWhite)
+                            Text(stringResource(R.string.dialog_btn_cancel), color = MegaTextWhite)
                         }
                     },
                     containerColor = MegaDarkSurface,
@@ -288,7 +289,6 @@ fun ServersScreen(
                 modifier = Modifier.align(Alignment.TopCenter)
             )
         }
-    }
 }
 
 @Composable
@@ -415,7 +415,7 @@ fun ServerItemCard(
                             color = MegaGreenLightBg
                         ) {
                             Text(
-                                text = "سرور رسمی",
+                                text = stringResource(R.string.servers_official_tag),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MegaGreenDark,
@@ -459,7 +459,7 @@ fun ServerItemCard(
                 }
 
                 Text(
-                    text = "${server.cachedPlayers} / ${server.cachedMaxPlayers} بازیکن",
+                    text = stringResource(R.string.servers_player_count, server.cachedPlayers, server.cachedMaxPlayers),
                     fontSize = 11.sp,
                     color = MegaTextMuted
                 )
@@ -484,7 +484,7 @@ fun ServerItemCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "اتصال و ورود به سرور",
+                        text = stringResource(R.string.servers_join_connect),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.Black
@@ -532,7 +532,7 @@ fun ServerInputDialog(
                         rawIpPortInput = it
                         errorMessage = null
                     },
-                    label = { Text("آدرس سرور (مثلا: play.server.ir:7777)", color = MegaTextMuted) },
+                    label = { Text(stringResource(R.string.servers_dialog_ip_hint), color = MegaTextMuted) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -550,7 +550,7 @@ fun ServerInputDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("عنوان دلخواه (اختیاری)", color = MegaTextMuted) },
+                    label = { Text(stringResource(R.string.servers_dialog_name_hint), color = MegaTextMuted) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = MegaTextWhite,
@@ -567,7 +567,7 @@ fun ServerInputDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("رمز سرور (در صورت وجود)", color = MegaTextMuted) },
+                    label = { Text(stringResource(R.string.servers_dialog_pass_hint), color = MegaTextMuted) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
@@ -593,11 +593,13 @@ fun ServerInputDialog(
             }
         },
         confirmButton = {
+            val ipRequiredErr = stringResource(R.string.servers_err_ip_required)
+            val ipInvalidErr = stringResource(R.string.servers_err_ip_invalid)
             Button(
                 onClick = {
                     val cleanInput = rawIpPortInput.trim()
                     if (cleanInput.isBlank()) {
-                        errorMessage = "وارد کردن آدرس سرور الزامی است."
+                        errorMessage = ipRequiredErr
                         return@Button
                     }
 
@@ -613,7 +615,7 @@ fun ServerInputDialog(
                     }
 
                     if (parsedIp.isBlank()) {
-                        errorMessage = "آدرس IP نامعتبر است."
+                        errorMessage = ipInvalidErr
                         return@Button
                     }
 
@@ -623,12 +625,12 @@ fun ServerInputDialog(
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MegaGreenPrimary)
             ) {
-                Text("ثبت سرور", color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.servers_dialog_save), color = Color.Black, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("انصراف", color = MegaTextWhite)
+                Text(stringResource(R.string.dialog_btn_cancel), color = MegaTextWhite)
             }
         },
         containerColor = MegaDarkSurface,

@@ -20,6 +20,8 @@ fun GameControlsContent(
     isSatelliteMap: MutableState<Boolean> = remember { mutableStateOf(false) },
     is3DMap: MutableState<Boolean> = remember { mutableStateOf(true) },
     miniMapScale: MutableState<Float> = remember { mutableStateOf(8.5f) },
+    miniMapPosX: MutableState<Float> = remember { mutableStateOf(0f) },
+    miniMapPosY: MutableState<Float> = remember { mutableStateOf(0f) },
     playerHeading: MutableState<Float> = remember { mutableStateOf(0f) },
     isDialogVisible: MutableState<Boolean>,
     isLoadingVisible: MutableState<Boolean>,
@@ -206,6 +208,7 @@ fun GameControlsContent(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopStart)
+                    .offset(x = miniMapPosX.value.dp, y = miniMapPosY.value.dp)
                     .padding(start = 14.dp, top = 14.dp)
             ) {
                 GlassmorphismMiniMap(
@@ -336,6 +339,8 @@ fun GameControlsContent(
                 chatPosX = chatPosX,
                 chatPosY = chatPosY,
                 chatScale = chatScale,
+                miniMapPosX = miniMapPosX,
+                miniMapPosY = miniMapPosY,
                 isChatBackground = isChatBackground,
                 chatFontWeight = chatFontWeight,
                 sampMenuPosX = sampMenuPosX,

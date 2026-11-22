@@ -28,12 +28,12 @@ void CPools::Initialise()
     FLog("CPools::Initialise");
 
     CPools::ms_pPtrNodeSingleLinkPool   = new CPool<CPtrNodeSingleLink>(100000, "PtrNode Single");
-    CPools::ms_pPtrNodeDoubleLinkPool   = new CPool<CPtrNodeDoubleLink>(60000, "PtrNode Double");
+    CPools::ms_pPtrNodeDoubleLinkPool   = new CPool<CPtrNodeDoubleLink>(100000, "PtrNode Double");
     CPools::ms_pPedPool                 = new CPool<CPedGTA, CCopPed>(240, "Peds");
     CPools::ms_pVehiclePool             = new CPool<CVehicleGTA, CHeli>(1000, "Vehicles");
     CPools::ms_pObjectPool              = new CPool<CObjectGta, CCutsceneObject>(3000, "Objects");
     CPools::ms_pTaskPool                = new CPool<CTask, CTaskSimpleSlideToCoord>(6000, "Task");
-    CPools::ms_pEntryInfoNodePool       = new CPool<CEntryInfoNode>(20000, "EntryInfoNodePool");
+    CPools::ms_pEntryInfoNodePool       = new CPool<CEntryInfoNode>(100000, "EntryInfoNodePool");
     CPools::ms_pDummyPool               = new CPool<CDummy>(40000, "Dummies");
     CPools::ms_pBuildingPool            = new CPool<CBuilding>(21000, "Buildings");
 

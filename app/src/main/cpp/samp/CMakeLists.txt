@@ -44,7 +44,7 @@ add_library(samp SHARED ${SOURCES})
 target_link_libraries(samp log EGL GLESv3 opus shadowhook::shadowhook ${CMAKE_CURRENT_SOURCE_DIR}/vendor/bass/libs/${ANDROID_ABI}/libbass.so)
 
 # Set compilation flags
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -g -pthread -Wall -O3 -flto -fvisibility=hidden -fexceptions")
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -w -g -pthread -Wall -O3 -flto -fvisibility=hidden -fexceptions")
-set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -flto -Wl,--exclude-libs,ALL")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -pthread -Wall -O3 -flto -fomit-frame-pointer -fdata-sections -ffunction-sections -fvisibility=hidden -fexceptions")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -w -pthread -Wall -O3 -flto -fomit-frame-pointer -fdata-sections -ffunction-sections -fvisibility=hidden -fexceptions")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -flto -Wl,--gc-sections -Wl,--exclude-libs,ALL")
 

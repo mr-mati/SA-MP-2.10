@@ -23,79 +23,77 @@ CPlayerTags::~CPlayerTags() {}
 
 void CPlayerTags::Render(ImGuiRenderer* renderer)
 {
-	CVector vecPos;
 	RwMatrix matLocal, matPlayer;
 	int dwHitEntity;
 	char szNickBuf[64];
 
-    static CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
+	static CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
 
-	if (pNetGame && pNetGame->m_pNetSet->bShowNameTags)
+	std::vector<CVector> renderedPositions;
+
+	if (pNetGame && pNetGame->m_pNetSet && pNetGame->m_pNetSet->bShowNameTags)
 	{
 		CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
-        matLocal = pGame->FindPlayerPed()->m_pPed->GetMatrix().ToRwMatrix();
+		CPlayerPed* pLocalPed = pGame->FindPlayerPed();
+		if (!pPlayerPool || !pLocalPed || !pLocalPed->m_pPed) return;
 
-		for (PLAYERID playerId = 0; playerId < MAX_PLAYERS; playerId++)
+		matLocal = pLocalPed->m_pPed->GetMatrix().ToRwMatrix();
+
+		const PLAYERID lastPlayerId = pPlayerPool->GetLastPlayerID();
+		for (PLAYERID playerId = 0; playerId <= lastPlayerId; playerId++)
 		{
-			if (pPlayerPool->GetSlotState(playerId) == true)
+			if (!pPlayerPool->GetSlotState(playerId)) continue;
+			if (pPlayerPool->GetLocalPlayerID() == playerId) continue;
+
+			CRemotePlayer* pRemotePlayer = pPlayerPool->GetAt(playerId);
+			if (!pRemotePlayer || !pRemotePlayer->IsActive() || !pRemotePlayer->m_bShowNameTag || pRemotePlayer->IsNPC())
+				continue;
+
+			int playerState = pRemotePlayer->GetState();
+			if (playerState != PLAYER_STATE_ONFOOT && playerState != PLAYER_STATE_DRIVER &&
+				playerState != PLAYER_STATE_PASSENGER && playerState != PLAYER_STATE_WASTED)
 			{
-				if (pPlayerPool->GetLocalPlayerID() == playerId)
-					continue;
+				continue;
+			}
 
-				CRemotePlayer* pRemotePlayer = pPlayerPool->GetAt(playerId);
+			if (playerState == PLAYER_STATE_SPAWNED || pRemotePlayer->GetLastRecvTick() == 0)
+				continue;
 
-				if (pRemotePlayer && pRemotePlayer->IsActive() && pRemotePlayer->m_bShowNameTag && !pRemotePlayer->IsNPC())
-				{
-					int playerState = pRemotePlayer->GetState();
-					if (playerState != PLAYER_STATE_ONFOOT && playerState != PLAYER_STATE_DRIVER &&
-						playerState != PLAYER_STATE_PASSENGER && playerState != PLAYER_STATE_WASTED)
-					{
-						continue;
-					}
+			CPlayerPed* pRemotePed = pRemotePlayer->GetPlayerPed();
+			if (!pRemotePed || !pRemotePed->m_pPed || !pRemotePed->m_pPed->m_pRwObject || !pRemotePed->m_pPed->IsAdded())
+				continue;
 
-					CPlayerPed* pRemotePed = pRemotePlayer->GetPlayerPed();
+			float fDistFromCam = pRemotePed->m_pPed->GetDistanceFromCamera();
+			if (fDistFromCam > pNetGame->m_pNetSet->fNameTagDrawDistance)
+				continue;
 
-					if (pRemotePed && pRemotePed->m_pPed && pRemotePed->m_pPed->m_pRwObject && pRemotePed->m_pPed->IsAdded())
-					{
-						if (pRemotePed->m_pPed->GetDistanceFromCamera() <= pNetGame->m_pNetSet->fNameTagDrawDistance)
-						{
-							vecPos.x = 0.0f;
-							vecPos.y = 0.0f;
-							vecPos.z = 0.0f;
-							pRemotePed->GetBonePosition(8, &vecPos);
-							if (vecPos.x == 0.0f && vecPos.y == 0.0f && vecPos.z == 0.0f) {
-								matPlayer = pRemotePed->m_pPed->GetMatrix().ToRwMatrix();
-								vecPos.x = matPlayer.pos.x;
-								vecPos.y = matPlayer.pos.y;
-								vecPos.z = matPlayer.pos.z + 0.8f;
-							}
-						}
+			matPlayer = pRemotePed->m_pPed->GetMatrix().ToRwMatrix();
 
-						if (fabs(vecPos.x) < 0.01f && fabs(vecPos.y) < 0.01f && fabs(vecPos.z) < 0.01f) {
-							continue;
-						}
+			// Ignore players at origin (0, 0, 0)
+			if (fabs(matPlayer.pos.x) < 0.01f && fabs(matPlayer.pos.y) < 0.01f && fabs(matPlayer.pos.z) < 0.01f)
+				continue;
 
-						CAMERA_AIM* pCam = GameGetInternalAim();
-						dwHitEntity = 0;
+			CVector vecPos;
+			vecPos.x = matPlayer.pos.x;
+			vecPos.y = matPlayer.pos.y;
+			vecPos.z = matPlayer.pos.z + 1.05f;
 
-						if (pNetGame->m_pNetSet->bNameTagLOS)
-						{
-							dwHitEntity = CWorld::GetIsLineOfSightClear(vecPos, TheCamera.GetPosition(), true, false, false, true, false, false, false);
-						}
+			dwHitEntity = 1;
+			if (pNetGame->m_pNetSet->bNameTagLOS)
+			{
+				dwHitEntity = CWorld::GetIsLineOfSightClear(vecPos, TheCamera.GetPosition(), true, false, false, true, false, false, false);
+			}
 
-						if (!pNetGame->m_pNetSet->bNameTagLOS || dwHitEntity && !pRemotePlayer->IsNPC())
-						{
-							sprintf(szNickBuf, "%s (%d)", pPlayerPool->GetPlayerName(playerId), playerId);
-							this->Draw(renderer,&vecPos, szNickBuf,
-								pRemotePlayer->GetPlayerColor(),
-								pRemotePed->m_pPed->GetDistanceFromCamera(),
-								pRemotePlayer->m_fReportedHealth,
-								pRemotePlayer->m_fReportedArmour,
-								pRemotePlayer->m_bIsAFK,
-								false);
-						}
-					}
-				}
+			if (!pNetGame->m_pNetSet->bNameTagLOS || dwHitEntity)
+			{
+				snprintf(szNickBuf, sizeof(szNickBuf), "%s (%d)", pPlayerPool->GetPlayerName(playerId), playerId);
+				this->Draw(renderer, &vecPos, szNickBuf,
+					pRemotePlayer->GetPlayerColor(),
+					fDistFromCam,
+					pRemotePlayer->m_fReportedHealth,
+					pRemotePlayer->m_fReportedArmour,
+					pRemotePlayer->m_bIsAFK,
+					false);
 			}
 		}
 	}
@@ -110,11 +108,11 @@ void CPlayerTags::Draw(ImGuiRenderer* renderer, CVector* vec, const char* szNick
 	vecTagPos.z = vec->z;
 	vecTagPos.z += 0.25f + (fDist * 0.0475f);
 
-	CVector vecOut;
-	// CSprite::CalcScreenCoors
-	((void (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x6E9DF8)))(&vecTagPos, &vecOut, 0, 0, 0, 0);
+	CVector vecOut{0.0f, 0.0f, 0.0f};
+	// CSprite::CalcScreenCoors returns bool: true if visible on screen, false if offscreen/behind camera
+	bool bVisible = ((bool (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x6E9DF8)))(&vecTagPos, &vecOut, 0, 0, 0, 0);
 
-	if (vecOut.z < 1.0f || vecOut.x < -200.0f || vecOut.x > 3000.0f || vecOut.y < -200.0f || vecOut.y > 3000.0f) return;
+	if (!bVisible || vecOut.z < 1.0f || vecOut.x < -200.0f || vecOut.x > 3000.0f || vecOut.y < -200.0f || vecOut.y > 3000.0f) return;
 
 	// name (id)
 	ImVec2 pos = ImVec2(vecOut.x, vecOut.y);

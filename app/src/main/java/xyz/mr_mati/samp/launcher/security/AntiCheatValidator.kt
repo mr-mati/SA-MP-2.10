@@ -63,7 +63,7 @@ object AntiCheatValidator {
         if (foundCheatFiles.isNotEmpty()) {
             Log.w(TAG, "Blocked due to unauthorized CLEO/Mods: $foundCheatFiles")
             return@withContext AntiCheatResult.Blocked(
-                reason = "فایل‌های غیرمجاز (چیت/CLEO) در پوشه دیتای بازی شناسایی شد.",
+                reason = context.getString(xyz.mr_mati.samp.R.string.anticheat_unauthorized_files),
                 corruptedFiles = foundCheatFiles
             )
         }

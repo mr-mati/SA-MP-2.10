@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SA-MP Persia</string>
+    <string name="action_settings">Pengaturan</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">SA-MP PERSIA</string>
+    <string name="splash_subtitle">PELUNCUR SELULER SAMP UMUM</string>
+    <string name="splash_loading">BEBAN DARI . . .</string>
+    <string name="splash_original_launcher">Gunakan Peluncur Publik</string>
+    <string name="select_language_title">Pilih Bahasa Pilihan</string>
+    <string name="select_language_subtitle">Silakan pilih bahasa Anda untuk melanjutkan</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">Halo,%1$s</string>
+    <string name="launcher_default_player">Pemain</string>
+    <string name="launcher_welcome_sub">Selamat datang di Peluncur Publik SA-MP Persia!</string>
+    <string name="launcher_edit_nickname">Sunting Nama</string>
+    <string name="launcher_perm_title">Obrolan Suara &amp; Izin Penyimpanan</string>
+    <string name="launcher_perm_desc">Izin diperlukan untuk obrolan suara dan pengelolaan data.</string>
+    <string name="launcher_perm_grant">Hibah</string>
+    <string name="launcher_enter_server">Bergabunglah dengan Server</string>
+    <string name="launcher_menu_downloads">Unduhan</string>
+    <string name="launcher_menu_downloads_sub">Unduh dan kelola data</string>
+    <string name="launcher_menu_guide">Panduan</string>
+    <string name="launcher_menu_guide_sub">Aturan dan info peluncur</string>
+    <string name="launcher_menu_about">Tentang</string>
+    <string name="launcher_menu_about_sub">Peluncur Persia</string>
+    <string name="launcher_menu_contact">Hubungi Kami</string>
+    <string name="launcher_menu_contact_sub">Saluran Dukungan Telegram</string>
+    <string name="launcher_server_info_title">Server Aktif di Layar Utama</string>
+    <string name="launcher_server_mode">Klien SA-MP Persia</string>
+    <string name="launcher_server_desc">Pengalaman Android SA-MP terbaik dengan grafis yang dioptimalkan, dukungan server penuh, dan Obrolan Suara khusus.</string>
+    <string name="launcher_server_address">Alamat:%1$s:%2$d</string>
+    <string name="launcher_close">Tutup</string>
+    <string name="launcher_guide_title">Panduan Pengguna untuk SA-MP Persia</string>
+    <string name="launcher_guide_content">1. Nama panggilan Anda harus dalam format Nama_Nama.
+2. Anda dapat menambah atau mengedit server di tab Server.
+3. Menyematkan server akan menampilkannya di layar beranda.
+4. Cheat pada server akan mengakibatkan banned.</string>
+    <string name="launcher_about_title">Tentang SA-MP Persia</string>
+    <string name="launcher_about_content">Peluncur Publik SA-MP Persia memungkinkan koneksi cepat dan mudah ke semua server Android SA-MP.</string>
+    <string name="launcher_subtitle">Klien SA-MP Publik untuk Android</string>
+    <string name="launcher_pinned_servers_title">Server Anda yang Disematkan</string>
+    <string name="launcher_view_all_servers">Lihat Semua Server</string>
+    <string name="launcher_no_pinned_title">Belum ada server yang dipasangi pin</string>
+    <string name="launcher_no_pinned_desc">Sematkan server dari tab Server untuk akses cepat di sini.</string>
+    <string name="launcher_go_to_servers">Pergi ke Server</string>
+    <string name="launcher_featured_servers">Server Unggulan</string>
+    <string name="launcher_join_game">Bergabunglah dengan Permainan</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">Peta San Andreas</string>
+    <string name="map_dialog_sub_3d">Tampilan 3D | Ketuk peta untuk mengatur titik arah</string>
+    <string name="map_dialog_sub_2d">Tampilan 2D | Ketuk peta untuk mengatur titik arah</string>
+    <string name="map_close">Tutup Peta</string>
+    <string name="map_your_location">Lokasi Saat Ini: X:%1$.0f| Y:%2$.0f</string>
+    <string name="map_route_distance_km">Rute Jalan |%1$.1fkm</string>
+    <string name="map_route_distance_m">Rute Jalan |%1$dm</string>
+    <string name="map_delete_route">Hapus Titik Arah</string>
+    <string name="map_toggle_3d">Alihkan Tampilan 3D / 2D</string>
+    <string name="map_toggle_satellite">Alihkan Gaya Peta (Satelit / Standar)</string>
+    <string name="map_zoom_in">Perbesar</string>
+    <string name="map_zoom_out">Perkecil</string>
+    <string name="map_center_player">Terkini ke Pemain</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Pengaturan Permainan</string>
+    <string name="settings_language">Bahasa Aplikasi</string>
+    <string name="settings_language_sub">Pilih bahasa untuk UI peluncur</string>
+    <string name="settings_back">Kembali</string>
+    <string name="settings_save">Simpan Pengaturan</string>
+    <string name="settings_account_title">Nama panggilan</string>
+    <string name="settings_account_hint">misalnya: John_Doe</string>
+    <string name="settings_graphics_title">Grafik &amp; Visual</string>
+    <string name="settings_fps_limit">Batas FPS</string>
+    <string name="settings_draw_distance">Jarak Tarik</string>
+    <string name="settings_shadows">Kualitas Bayangan</string>
+    <string name="settings_shadow_off">Mati</string>
+    <string name="settings_shadow_low">Rendah</string>
+    <string name="settings_shadow_medium">Sedang</string>
+    <string name="settings_shadow_high">Tinggi</string>
+    <string name="settings_fps_counter">Tampilan Penghitung FPS</string>
+    <string name="settings_pc_money">Gaya Uang PC</string>
+    <string name="settings_hud_title">Pengaturan HUD &amp; Obrolan</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">Umum</string>
+    <string name="tab_chat_map">Obrolan &amp; Peta</string>
+    <string name="tab_hud">HUD</string>
+    <string name="tab_vehicle">Kendaraan</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">Fitur Umum</string>
+    <string name="settings_voice_chat_title">Obrolan Suara</string>
+    <string name="settings_voice_chat_sub">Aktifkan sistem komunikasi suara dalam game</string>
+    <string name="settings_fast_connect_title">Koneksi Cepat</string>
+    <string name="settings_fast_connect_sub">Kurangi waktu tunggu saat menyambung kembali</string>
+    <string name="settings_fps_counter_title">Tampilan Penghitung FPS</string>
+    <string name="settings_fps_counter_sub">Tampilan frame rate langsung di bagian atas layar</string>
+    <string name="settings_auto_reconnect_title">Sambungkan Kembali Otomatis</string>
+    <string name="settings_auto_reconnect_sub">Sambungkan kembali secara otomatis jika koneksi terputus</string>
+    <string name="settings_widescreen_title">Perbaikan Layar Lebar</string>
+    <string name="settings_widescreen_sub">Optimalkan rasio aspek untuk tampilan modern</string>
+    <string name="settings_streamer_title">Mode Pita</string>
+    <string name="settings_streamer_sub">Sembunyikan IP server dan info sensitif saat merekam</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">Pengaturan Obrolan, Font &amp; MiniMap</string>
+    <string name="settings_chat_bg_title">Latar Belakang Obrolan Kaca</string>
+    <string name="settings_chat_bg_sub">Menampilkan latar belakang transparan di belakang teks obrolan</string>
+    <string name="settings_chat_font_weight_title">Berat Font Obrolan</string>
+    <string name="settings_chat_weight_normal_label">Biasa</string>
+    <string name="settings_chat_weight_medium_label">Sedang</string>
+    <string name="settings_chat_weight_bold_label">Berani</string>
+    <string name="settings_chat_pos_x_title">Posisi Horisontal Obrolan:%1$d</string>
+    <string name="settings_chat_pos_y_title">Posisi Vertikal Obrolan:%1$d</string>
+    <string name="settings_chat_scale_title">Ukuran Obrolan:%1$.2fx</string>
+    <string name="settings_minimap_title">MiniMap &amp; Pengaturan Peta</string>
+    <string name="settings_minimap_pos_x">Posisi Horizontal MiniMap:%1$d</string>
+    <string name="settings_minimap_pos_y">Posisi Vertikal MiniMap:%1$d</string>
+    <string name="settings_minimap_scale">Ukuran Peta Mini:%1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">Pratinjau Langsung &amp; Pengaturan HUD</string>
+    <string name="settings_hud_canvas_label">Pratinjau Elemen Dalam Game Langsung:</string>
+    <string name="settings_hud_custom_title">Aktifkan HUD Khusus</string>
+    <string name="settings_hud_custom_sub">Tampilkan Kesehatan, Armor, Uang, dan Senjata dengan gaya modern</string>
+    <string name="settings_hud_hp">Bilah HP</string>
+    <string name="settings_hud_shield">Bilah Armor</string>
+    <string name="settings_hud_money">Uang</string>
+    <string name="settings_hud_weapon">Senjata</string>
+    <string name="settings_hud_pos_x">Posisi Horisontal HUD:%1$d</string>
+    <string name="settings_hud_pos_y">Posisi Vertikal HUD:%1$d</string>
+    <string name="settings_hud_scale">Skala HUD:%1$.2fx</string>
+    <string name="settings_voice_scale">Skala Tombol Suara:%1$.2fx</string>
+    <string name="settings_reset_hud_positions">Atur Ulang Posisi</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">Pengaturan &amp; Kontrol Kendaraan</string>
+    <string name="settings_vehicle_preview_near">Pratinjau saat berada di dekat kendaraan:</string>
+    <string name="settings_vehicle_preview_inside">Pratinjau saat berada di dalam kendaraan:</string>
+    <string name="settings_vehicle_panel_title">Aktifkan Panel Kontrol Kendaraan</string>
+    <string name="settings_vehicle_panel_sub">Tampilkan tombol Engine, Lampu dan Kunci saat berkendara</string>
+    <string name="settings_vehicle_engine_title">Tombol Start Mesin</string>
+    <string name="settings_vehicle_light_title">Tombol Lampu</string>
+    <string name="settings_vehicle_lock_title">Tombol Kunci Pintu</string>
+    <string name="settings_vehicle_passenger_scale">Ukuran Tombol Penumpang:%1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">Posisi Horizontal Penumpang:%1$d</string>
+    <string name="settings_vehicle_passenger_pos_y">Posisi Vertikal Penumpang:%1$d</string>
+    <string name="settings_vehicle_panel_pos_x">Posisi Horizontal Panel Kendaraan:%1$d</string>
+    <string name="settings_vehicle_panel_pos_y">Posisi Vertikal Panel Kendaraan:%1$d</string>
+    <string name="settings_vehicle_panel_scale">Ukuran Panel Kendaraan:%1$.2fx</string>
+    <string name="settings_btn_passenger">G - Penumpang</string>
+    <string name="settings_btn_engine">Mesin</string>
+    <string name="settings_btn_light">Lampu</string>
+    <string name="settings_btn_lock">Kunci</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">Manajemen Server</string>
+    <string name="servers_subtitle">Tambahkan dan kelola server favorit Anda</string>
+    <string name="servers_add_button">Tambahkan Server</string>
+    <string name="servers_search_placeholder">Cari nama server atau alamat IP...</string>
+    <string name="servers_dialog_add_title">Tambahkan Server Baru</string>
+    <string name="servers_dialog_edit_title">Sunting Server</string>
+    <string name="servers_dialog_name">Nama Server</string>
+    <string name="servers_dialog_ip">Alamat IP Server</string>
+    <string name="servers_dialog_port">Pelabuhan</string>
+    <string name="servers_dialog_pass">Kata Sandi (Opsional)</string>
+    <string name="servers_dialog_save">Simpan Server</string>
+    <string name="servers_dialog_delete_title">Hapus Server</string>
+    <string name="servers_dialog_delete_desc">Apakah Anda yakin ingin menghapus%1$sdari daftar Anda?</string>
+    <string name="servers_dialog_delete_confirm">Ya, Hapus</string>
+    <string name="servers_dialog_ip_hint">Alamat Server (misalnya play.server.com:7777)</string>
+    <string name="servers_dialog_name_hint">Judul Khusus (Opsional)</string>
+    <string name="servers_dialog_pass_hint">Kata Sandi Server (Opsional)</string>
+    <string name="servers_err_ip_required">Alamat server diperlukan.</string>
+    <string name="servers_err_ip_invalid">Alamat IP tidak valid.</string>
+    <string name="launcher_edit_nickname_title">Edit Nama Panggilan</string>
+    <string name="launcher_edit_nickname_hint">Nama panggilan Anda harus dalam format Nama_Nama (misalnya John_Doe)</string>
+    <string name="launcher_edit_nickname_sub">Ketuk untuk mengedit nama panggilan Anda</string>
+    <string name="launcher_menu_servers_sub">Tambahkan &amp; kelola server</string>
+    <string name="launcher_menu_settings_sub">Opsi grafik &amp; obrolan</string>
+    <string name="launcher_change_server">Ganti Server</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">Unduhan Data Permainan</string>
+    <string name="download_status_installed">Data sudah terpasang dan siap diputar</string>
+    <string name="download_status_temp_zip">File data yang diunduh ada (siap diekstraksi)</string>
+    <string name="download_status_missing">Data tidak ditemukan (diperlukan pengunduhan)</string>
+    <string name="download_btn_start">Mulai Unduhan Baru</string>
+    <string name="download_btn_resume">Lanjutkan Unduhan</string>
+    <string name="download_btn_extract">Ekstrak kembali Data yang Ada</string>
+    <string name="download_btn_pause">Jeda Unduhan</string>
+    <string name="download_btn_cancel">Batalkan</string>
+    <string name="download_btn_delete">Hapus Data Permainan</string>
+    <string name="download_preparing">Mempersiapkan...</string>
+    <string name="download_extracting">Mengekstraksi...</string>
+    <string name="download_downloading">Mengunduh...</string>
+    <string name="download_paused">Unduhan Dijeda</string>
+    <string name="download_speed">Kecepatan:%1$s</string>
+    <string name="download_check_updates">Periksa Pembaruan Server</string>
+    <string name="download_data_presence_ok">Data game diverifikasi di perangkat.</string>
+    <string name="download_data_presence_missing">Pengunduhan data lengkap diperlukan untuk bermain.</string>
+    <string name="download_install_path">Jalur Instal:%1$s</string>
+    <string name="download_delete_title">Hapus Data Permainan</string>
+    <string name="download_delete_desc">Apakah Anda yakin ingin menghapus semua data game? Anda perlu mengunduh ulang untuk memainkannya.</string>
+    <string name="download_delete_confirm">Ya, Hapus</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">Data Game Hilang atau Tidak Lengkap!</string>
+    <string name="dialog_missing_data_desc">Data game harus diunduh untuk bermain.
+Apakah Anda ingin membuka Unduhan sekarang?</string>
+    <string name="dialog_btn_download">Unduh Data</string>
+    <string name="dialog_btn_cancel">Batalkan</string>
+    <string name="dialog_btn_confirm">Konfirmasikan</string>
+    <string name="dialog_btn_ok">Oke</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">Dukungan &amp; Kontak</string>
+    <string name="support_sub">Hubungi kami untuk dukungan, laporan bug, dan pembaruan server:</string>
+    <string name="support_discord">Server Perselisihan</string>
+    <string name="support_telegram">Saluran Dukungan Telegram</string>
+    <string name="support_website">Situs Resmi</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">Unduhan Data Permainan</string>
+    <string name="notification_channel_desc">Kemajuan pengunduhan dan ekstraksi untuk SA-MP Persia</string>
+    <string name="notification_title_extracting">Mengekstrak Data Game SA-MP Persia</string>
+    <string name="notification_title_paused">Pengunduhan Data Game (Dijeda)</string>
+    <string name="notification_title_downloading">Mengunduh Data Game SA-MP Persia</string>
+    <string name="notification_action_resume">Lanjutkan</string>
+    <string name="notification_action_pause">Jeda</string>
+    <string name="notification_action_cancel">Batalkan</string>
+
+    <string name="settings_save_btn">Simpan Pengaturan &amp; Sinkronisasi dengan Game</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Rumah</string>
+    <string name="nav_servers">Server</string>
+    <string name="nav_downloads">Unduhan</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">Hubungkan &amp; Gabung Server</string>
+    <string name="servers_no_search_results">Tidak ada server yang menemukan pencarian yang cocok.</string>
+    <string name="servers_empty_list">Tidak ada server dalam daftar.
+Ketuk \'Tambahkan Server\' untuk menambahkan server baru.</string>
+    <string name="servers_official_tag">Server Resmi</string>
+    <string name="servers_player_count">Pemain%1$d/%2$d</string>
+    <string name="launcher_server_active">Server Aktif</string>
+    <string name="launcher_server_offline">Luring</string>
+    <string name="launcher_online_players">Pemain Daring:</string>
+    <string name="download_management_title">Data &amp; Unduhan Game</string>
+    <string name="download_status_card_title">Status Data Permainan</string>
+    <string name="download_tag_installed">Dipasang</string>
+    <string name="download_tag_temp_zip">Siap untuk Diekstrak</string>
+    <string name="download_tag_downloading">Mengunduh</string>
+    <string name="download_tag_missing">Tidak Ditemukan</string>
+    <string name="download_path_label">Jalur yang Diperiksa:</string>
+    <string name="scoreboard_online_players">Pemain Daring:%1$d</string>
+    <string name="scoreboard_search_hint">Cari pemain...</string>
+    <string name="scoreboard_col_name">Nama Pemain</string>
+    <string name="scoreboard_col_score">Skor</string>
+    <string name="scoreboard_col_ping">Ping</string>
+    <string name="chat_input_hint">Ketuk untuk mengetik...</string>
+    <string name="chat_send">Kirim</string>
+    <string name="dialog_password_hint">Masukkan kata sandi...</string>
+    <string name="dialog_text_hint">Masukkan teks...</string>
+    <string name="settings_perf_section">Pengaturan Performa &amp; FPS</string>
+    <string name="settings_fps_sub">Pilih batas 30 atau 60 FPS untuk mencegah panas berlebih dan penurunan bingkai.</string>
+    <string name="fps_30_cool">30 FPS (Keren)</string>
+    <string name="fps_60_normal">60FPS (Biasa)</string>
+    <string name="fps_90_max">90 FPS (Maks)</string>
+    <string name="draw_dist_low">Rendah (Halus)</string>
+    <string name="draw_dist_med">Sedang</string>
+    <string name="draw_dist_high">Tinggi</string>
+    <string name="booster_cleaning">Mengoptimalkan dan mengosongkan RAM...</string>
+    <string name="booster_done">Optimasi selesai!</string>
+    <string name="booster_ram_info">Dibebaskan:%1$dMB | RAM Gratis:%2$dMB</string>
+    <string name="server_sync_downloading">Mengunduh Pembaruan Server</string>
+    <string name="server_sync_checking">Memeriksa dan mengambil mod server...</string>
+    <string name="server_sync_fetching">Mengunduh...</string>
+    <string name="server_sync_file_progress">File%1$ddari%2$d</string>
+    <string name="update_app_forced_title">Pembaruan Aplikasi Wajib</string>
+    <string name="update_app_available_title">Versi Aplikasi Baru Tersedia</string>
+    <string name="update_app_download_btn">Unduh Pembaruan</string>
+    <string name="update_app_later_btn">Nanti / Main Game</string>
+    <string name="update_app_support_btn">Dukungan Klien</string>
+    <string name="update_app_no_link">Tautan unduhan belum tersedia di server.</string>
+    <string name="update_data_forced_title">Update Data Game Wajib</string>
+    <string name="update_data_available_title">Pembaruan Data Game Tersedia</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">Memeriksa server...</string>
+    <string name="download_status_new_version">Versi baru tersedia!</string>
+    <string name="download_status_latest_version">Anda menggunakan versi terbaru (%1$s)</string>
+    <string name="download_status_conn_error">Kesalahan koneksi dengan server</string>
+    <string name="download_status_check_error">Kesalahan saat memeriksa pembaruan</string>
+    <string name="download_status_unchecked">Tidak diperiksa</string>
+    <string name="download_status_unknown">Tidak diketahui</string>
+    <string name="download_status_ready">Siap untuk diunduh</string>
+    <string name="download_status_already_installed">Data sudah terpasang. Untuk mendownload kembali, hapus dulu data yang ada.</string>
+    <string name="download_status_insufficient_storage">Ruang penyimpanan tidak mencukupi! (%1$dMB gratis, setidaknya diperlukan 1500 MB)</string>
+    <string name="download_status_resuming">Melanjutkan pengunduhan data game...</string>
+    <string name="download_status_starting">Memulai pengunduhan data game...</string>
+    <string name="download_status_progress">Mengunduh data... (%1$d%%)</string>
+    <string name="download_status_unpacking">Mengekstrak data game (Membongkar)...</string>
+    <string name="download_status_err_403">Akses ditolak (Status 403 Dilarang). Unduhan diblokir server.</string>
+    <string name="download_status_err_404">File data tidak ditemukan di server (404 Tidak Ditemukan).</string>
+    <string name="download_status_err_server">Kesalahan server sementara (Kode%1$d). Silakan coba lagi nanti.</string>
+    <string name="download_status_err_generic">Terjadi kesalahan saat mengunduh data! Silakan periksa koneksi internet Anda.</string>
+    <string name="download_status_reextracting">Mengekstraksi ulang data yang ada...</string>
+    <string name="download_status_unpacking_file">Membangun Kembali/Mengekstraksi:%1$s(%2$d%%)</string>
+    <string name="download_status_success">Ekstraksi berhasil diselesaikan! Data game siap dimainkan.</string>
+    <string name="toast_download_required">Untuk bergabung ke server, data game harus diunduh terlebih dahulu.</string>
+    <string name="toast_support_tg">Dukungan: t.me/%1$s</string>
+    <string name="toast_checking_server_update">Memeriksa pembaruan server...</string>
+    <string name="toast_game_launch_error">Kesalahan peluncuran game:%1$s</string>
+    <string name="toast_server_added">Server%1$sberhasil ditambahkan.</string>
+    <string name="settings_quality_medium">Sedang</string>
+    <string name="settings_fps_counter_label">Tampilan Penghitung FPS</string>
+    <string name="settings_pc_money_label">Gaya Uang PC</string>
+    <string name="settings_chat_section_label">Pengaturan Obrolan</string>
+    <string name="settings_chat_bg_label">Latar Belakang Obrolan Kaca</string>
+    <string name="settings_chat_font_weight_label">Berat Font Obrolan</string>
+    <string name="settings_chat_weight_normal">Biasa</string>
+    <string name="settings_chat_weight_medium">Sedang</string>
+    <string name="settings_chat_weight_bold">Berani</string>
+    <string name="settings_chat_pos_x_label">Posisi Obrolan Horizontal (X)</string>
+    <string name="settings_chat_pos_y_label">Posisi Vertikal Obrolan (Y)</string>
+    <string name="settings_chat_scale_label">Ukuran Obrolan (Skala)</string>
+    <string name="settings_minimap_section_label">MiniMap &amp; Pengaturan Peta</string>
+    <string name="settings_minimap_pos_x_label">Posisi Horizontal MiniMap (X)</string>
+    <string name="settings_minimap_pos_y_label">Posisi Vertikal MiniMap (Y)</string>
+    <string name="settings_minimap_scale_label">Ukuran MiniMap (Skala)</string>
+    <string name="settings_macro_binder_title">Pengikat Perintah Makro</string>
+    <string name="settings_macro_binder_sub">Simpan perintah yang sering digunakan dengan judul pendek untuk ditampilkan pada tombol obrolan kaca.</string>
+    <string name="settings_macro_title_hint">Judul (misalnya Medkit)</string>
+    <string name="settings_macro_cmd_hint">Perintah (misalnya /usemedkit)</string>
+    <string name="settings_macro_add_btn">+ Tambahkan Makro</string>
+    <string name="settings_hud_controls_title">Pengaturan HUD &amp; Kontrol Kustom</string>
+    <string name="settings_custom_hud_pro">HUD Profesional Kustom</string>
+    <string name="settings_enable_custom_hud">Aktifkan HUD Khusus</string>
+    <string name="settings_hud_pos_x_label">Posisi Horisontal HUD (X)</string>
+    <string name="settings_hud_pos_y_label">Posisi Vertikal HUD (Y)</string>
+    <string name="settings_hud_scale_label">Skala Keseluruhan HUD</string>
+    <string name="settings_minimap_settings_title">Pengaturan Peta Mini</string>
+    <string name="settings_minimap_zoom_format">Zoom Peta Mini:%1$.1fx</string>
+    <string name="settings_hp_gauge_title">Pengaturan Pengukur Kesehatan (HP).</string>
+    <string name="settings_show_hp_gauge">Tampilkan Pengukur Kesehatan</string>
+    <string name="settings_hp_pos_x">Posisi X Pengukur Kesehatan</string>
+    <string name="settings_hp_pos_y">Posisi Y Pengukur Kesehatan</string>
+    <string name="settings_hp_scale">Ukuran Pengukur Kesehatan</string>
+    <string name="settings_shield_gauge_title">Pengaturan Pengukur Perisai</string>
+    <string name="settings_show_shield_gauge">Tampilkan Pengukur Perisai</string>
+    <string name="settings_shield_pos_x">Posisi X Pengukur Perisai</string>
+    <string name="settings_shield_pos_y">Posisi Y Pengukur Perisai</string>
+    <string name="settings_shield_scale">Ukuran Pengukur Perisai</string>
+    <string name="settings_breath_gauge_title">Pengaturan Pengukur Oksigen/Nafas</string>
+    <string name="anticheat_unauthorized_files">File tidak sah (Cheats/CLEO) terdeteksi di folder data game.</string>
+    <string name="migration_progress">Memigrasikan data lama dari /storage/emulated/0/GTA ke lokasi baru...</string>
+    <string name="modsync_running">Sinkronisasi sedang berjalan.</string>
+    <string name="modsync_manifest_fetching">Mengambil manifes server...</string>
+    <string name="modsync_manifest_err">Kesalahan saat mengambil manifes server (Kode%1$d)</string>
+    <string name="modsync_no_new_mods">Tidak ada mod baru yang ditemukan untuk server.</string>
+    <string name="modsync_cleaning_inactive">Membersihkan mod yang tidak aktif...</string>
+    <string name="modsync_all_up_to_date">Semua mod terbaru.</string>
+    <string name="modsync_complete_success">Pembaruan server berhasil diselesaikan.</string>
+    <string name="modsync_success_count">Sinkronisasi mod selesai (file%1$ddiunduh)</string>
+    <string name="modsync_err_generic">Kesalahan sinkronisasi mod:%1$s</string>
+    <string name="modsync_downloading_file">Mengunduh:%1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">Tunjukkan Pengukur Oksigen/Nafas</string>
+    <string name="settings_breath_pos_x">Posisi Oksigen X</string>
+    <string name="settings_breath_pos_y">Posisi Oksigen Y</string>
+    <string name="settings_breath_scale">Ukuran Pengukur Oksigen</string>
+    <string name="settings_money_title">Pengaturan Tampilan Uang</string>
+    <string name="settings_show_money">Tunjukkan Kartu Uang</string>
+    <string name="settings_money_pos_x">Posisi Uang X</string>
+    <string name="settings_money_pos_y">Posisi Uang Y</string>
+    <string name="settings_money_scale">Ukuran Kartu Uang</string>
+    <string name="settings_weapon_title">Pengaturan Tampilan Senjata</string>
+    <string name="settings_show_weapon">Tunjukkan Kartu Senjata</string>
+    <string name="settings_weapon_pos_x">Posisi Senjata X</string>
+    <string name="settings_weapon_pos_y">Posisi Senjata Y</string>
+    <string name="settings_weapon_scale">Ukuran Kartu Senjata</string>
+    <string name="settings_reset_hud_btn">Atur Ulang Posisi HUD</string>
+    <string name="settings_voice_chat_title_sec">Obrolan Suara</string>
+    <string name="settings_voice_chat_btn_show">Tampilkan Tombol Obrolan Suara</string>
+    <string name="settings_voice_pos_x">Tombol Suara Posisi Horizontal (X)</string>
+    <string name="settings_voice_pos_y">Posisi Vertikal Tombol Suara (Y)</string>
+    <string name="settings_voice_scale_label">Ukuran Tombol Suara (Skala)</string>
+    <string name="settings_samp_menu_title">Menu Utama SAMP</string>
+    <string name="settings_samp_menu_pos_x">Menu Posisi Horizontal (X)</string>
+    <string name="settings_samp_menu_pos_y">Menu Posisi Vertikal (Y)</string>
+    <string name="settings_samp_menu_scale">Ukuran Menu (Skala)</string>
+    <string name="settings_passenger_title">Tombol Masuk Penumpang (PASSENGER)</string>
+    <string name="settings_passenger_pos_x">Posisi Tombol Penumpang Horizontal (X)</string>
+    <string name="settings_passenger_pos_y">Posisi Vertikal Tombol Penumpang (Y)</string>
+    <string name="settings_passenger_scale_label">Ukuran Tombol Penumpang (Skala)</string>
+    <string name="settings_vehicle_panel_section">Pengaturan Panel Kontrol Kendaraan</string>
+    <string name="settings_vehicle_panel_show">Tampilkan Panel Tindakan Kendaraan</string>
+    <string name="settings_engine_btn_show">Tombol Pengalih Mesin</string>
+    <string name="settings_engine_cmd_label">Perintah Mesin:</string>
+    <string name="settings_lights_btn_show">Tombol Pengalih Lampu</string>
+    <string name="settings_lights_cmd_label">Perintah Lampu:</string>
+    <string name="settings_lock_btn_show">Tombol Kunci Pintu</string>
+    <string name="settings_lock_cmd_label">Perintah Kunci:</string>
+    <string name="settings_vehicle_panel_pos_size">Posisi &amp; Ukuran Panel Kendaraan</string>
+    <string name="settings_vehicle_panel_pos_x_label">Posisi Horizontal Panel Kendaraan (X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">Posisi Vertikal Panel Kendaraan (Y)</string>
+    <string name="settings_vehicle_panel_scale_label">Ukuran Panel Kendaraan (Skala)</string>
+    <string name="settings_save_exit_btn">Simpan &amp; Keluar</string>
+    <string name="download_status_extract_error">Kesalahan saat mengekstrak file!</string>
+    <string name="download_status_cleaning">Membersihkan data permainan...</string>
+    <string name="download_status_deleted_success">Data game berhasil dihapus. Anda sekarang dapat mengunduh lagi.</string>
+    <string name="download_status_cancelled">Pengunduhan dibatalkan.</string>
+</resources>

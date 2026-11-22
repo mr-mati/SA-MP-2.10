@@ -2,6 +2,7 @@ package xyz.mr_mati.samp.launcher.util
 
 import android.content.Context
 import android.util.Log
+import xyz.mr_mati.samp.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
@@ -58,7 +59,7 @@ object ModSyncManager {
     ): SyncResult = withContext(Dispatchers.IO) {
         if (!syncMutex.tryLock()) {
             Log.w(TAG, "syncMods is already running in another coroutine. Skipping duplicate call.")
-            return@withContext SyncResult(true, 0, 0, "همگام‌سازی در حال اجراست.")
+            return@withContext SyncResult(true, 0, 0, context.getString(R.string.modsync_running))
         }
 
         try {
@@ -69,7 +70,7 @@ object ModSyncManager {
             }
 
             Log.i(TAG, "Fetching manifest from $MANIFEST_URL...")
-            onProgress?.invoke(ModSyncProgress(statusText = "در حال دریافت مانیفست سرور..."))
+            onProgress?.invoke(ModSyncProgress(statusText = context.getString(R.string.modsync_manifest_fetching)))
 
             val url = URL(MANIFEST_URL)
             val connection = url.openConnection() as HttpURLConnection
@@ -82,7 +83,7 @@ object ModSyncManager {
 
             if (connection.responseCode != 200) {
                 Log.e(TAG, "Manifest API error HTTP ${connection.responseCode}")
-                return@withContext SyncResult(false, 0, 0, "خطا در دریافت مانیفست سرور (کد ${connection.responseCode})")
+                return@withContext SyncResult(false, 0, 0, context.getString(R.string.modsync_manifest_err, connection.responseCode))
             }
 
             val reader = BufferedReader(InputStreamReader(connection.inputStream))
@@ -94,7 +95,7 @@ object ModSyncManager {
             reader.close()
 
             val json = JSONObject(sb.toString())
-            val assetsArray = json.optJSONArray("assets") ?: return@withContext SyncResult(true, 0, 0, "مود جدیدی در سرور یافت نشد.")
+            val assetsArray = json.optJSONArray("assets") ?: return@withContext SyncResult(true, 0, 0, context.getString(R.string.modsync_no_new_mods))
 
             val serverAssets = mutableListOf<ModAsset>()
             for (i in 0 until assetsArray.length()) {
@@ -114,7 +115,7 @@ object ModSyncManager {
             // ----------------------------------------------------------------
             // Step 1: Garbage Collection & Deletion of Obsolete Local Files
             // ----------------------------------------------------------------
-            onProgress?.invoke(ModSyncProgress(statusText = "در حال پاکسازی مودهای غیرفعال..."))
+            onProgress?.invoke(ModSyncProgress(statusText = context.getString(R.string.modsync_cleaning_inactive)))
             var deletedCount = 0
             val localFiles = customModsDir.listFiles() ?: arrayOf()
 
@@ -157,8 +158,8 @@ object ModSyncManager {
             }
 
             if (assetsToDownload.isEmpty()) {
-                onProgress?.invoke(ModSyncProgress(statusText = "تمامی مودها بروز هستند.", progressPercent = 100))
-                return@withContext SyncResult(true, 0, deletedCount, "تمامی مودها بروز هستند.")
+                onProgress?.invoke(ModSyncProgress(statusText = context.getString(R.string.modsync_all_up_to_date), progressPercent = 100))
+                return@withContext SyncResult(true, 0, deletedCount, context.getString(R.string.modsync_all_up_to_date))
             }
 
             var downloadedCount = 0
@@ -169,6 +170,7 @@ object ModSyncManager {
                 Log.i(TAG, "Downloading mod ${asset.filename} (${index + 1}/$totalToDownload)...")
 
                 val downloadSuccess = downloadFileWithProgress(
+                    context = context,
                     fileUrl = asset.url,
                     destFile = localFile,
                     fileIndex = index,
@@ -186,12 +188,12 @@ object ModSyncManager {
                 }
             }
 
-            onProgress?.invoke(ModSyncProgress(statusText = "بروزرسانی سرور با موفقیت کامل شد.", progressPercent = 100))
-            SyncResult(true, downloadedCount, deletedCount, "بروزرسانی مودها با موفقیت انجام شد ($downloadedCount دانلود شد، $deletedCount حذف گردید).")
+            onProgress?.invoke(ModSyncProgress(statusText = context.getString(R.string.modsync_complete_success), progressPercent = 100))
+            SyncResult(true, downloadedCount, deletedCount, context.getString(R.string.modsync_success_count, downloadedCount))
 
         } catch (e: Exception) {
             Log.e(TAG, "Error syncing mods: ${e.message}", e)
-            SyncResult(false, 0, 0, "خطا در همگام‌سازی مودها: ${e.message}")
+            SyncResult(false, 0, 0, context.getString(R.string.modsync_err_generic, e.message ?: ""))
         } finally {
             try {
                 syncMutex.unlock()
@@ -202,6 +204,7 @@ object ModSyncManager {
     }
 
     private fun downloadFileWithProgress(
+        context: Context,
         fileUrl: String,
         destFile: File,
         fileIndex: Int,
@@ -253,7 +256,7 @@ object ModSyncManager {
 
                             onProgress?.invoke(
                                 ModSyncProgress(
-                                    statusText = "در حال دریافت: $fileName",
+                                    statusText = context.getString(R.string.modsync_downloading_file, fileName),
                                     currentFileName = fileName,
                                     currentFileIndex = fileIndex + 1,
                                     totalFiles = totalFiles,

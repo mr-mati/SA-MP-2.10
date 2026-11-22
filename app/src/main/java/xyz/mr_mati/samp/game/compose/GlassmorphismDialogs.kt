@@ -33,6 +33,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -233,7 +235,7 @@ fun GlassmorphismDialog(
                                 ) {
                                     if (inputValue.isEmpty()) {
                                         Text(
-                                            text = if (dialogStyle == 3) "رمز عبور را وارد کنید..." else "متن را وارد کنید...",
+                                            text = if (dialogStyle == 3) stringResource(R.string.dialog_password_hint) else stringResource(R.string.dialog_text_hint),
                                             color = Color(0xFF64748B),
                                             fontSize = 13.sp,
                                             textAlign = TextAlign.Right,

@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -80,7 +82,7 @@ fun ServerUpdateSyncDialog(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = "درحال دانلود بروزرسانی سرور",
+                        text = stringResource(R.string.server_sync_downloading),
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -89,7 +91,7 @@ fun ServerUpdateSyncDialog(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = if (progress.statusText.isNotEmpty()) progress.statusText else "در حال بررسی و دریافت مودهای سرور...",
+                        text = if (progress.statusText.isNotEmpty()) progress.statusText else stringResource(R.string.server_sync_checking),
                         color = Color(0xFF94A3B8),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Normal
@@ -120,7 +122,7 @@ fun ServerUpdateSyncDialog(
                         val sizeText = if (progress.totalBytes > 0) {
                             String.format(Locale.US, "%.1f / %.1f MB", currentMb, totalMb)
                         } else {
-                            "در حال دریافت..."
+                            stringResource(R.string.server_sync_fetching)
                         }
 
                         Text(
@@ -150,7 +152,7 @@ fun ServerUpdateSyncDialog(
                     if (progress.totalFiles > 0 && progress.currentFileIndex > 0) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "فایل ${progress.currentFileIndex} از ${progress.totalFiles}",
+                            text = stringResource(R.string.server_sync_file_progress, progress.currentFileIndex, progress.totalFiles),
                             color = Color(0xFF64748B),
                             fontSize = 11.sp
                         )

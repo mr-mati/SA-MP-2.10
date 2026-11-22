@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -94,7 +96,7 @@ fun GlassmorphismScoreboard(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "بازیکنان آنلاین: ${players.size}",
+                            text = stringResource(R.string.scoreboard_online_players, players.size),
                             color = GlassTextMuted,
                             fontSize = 13.sp
                         )
@@ -121,7 +123,7 @@ fun GlassmorphismScoreboard(
                         ) {
                             if (searchQuery.isEmpty()) {
                                 Text(
-                                    text = "جستجوی بازیکن...",
+                                    text = stringResource(R.string.scoreboard_search_hint),
                                     color = GlassTextMuted,
                                     fontSize = 13.sp
                                 )
@@ -166,14 +168,14 @@ fun GlassmorphismScoreboard(
                         modifier = Modifier.width(50.dp)
                     )
                     Text(
-                        text = "نام بازیکن (Player Name)",
+                        text = stringResource(R.string.scoreboard_col_name),
                         color = Color(0xFF15803D),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        text = "امتیاز (Score)",
+                        text = stringResource(R.string.scoreboard_col_score),
                         color = Color(0xFF15803D),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
@@ -181,7 +183,7 @@ fun GlassmorphismScoreboard(
                         modifier = Modifier.width(90.dp)
                     )
                     Text(
-                        text = "پینگ (Ping)",
+                        text = stringResource(R.string.scoreboard_col_ping),
                         color = Color(0xFF15803D),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,

@@ -36,7 +36,7 @@ object DataMigrationManager {
                 return@withContext false
             }
 
-            onProgress?.invoke("در حال انتقال دیتای قدیمی از /storage/emulated/0/GTA به مسیر جدید...")
+            onProgress?.invoke(context.getString(xyz.mr_mati.samp.R.string.migration_progress))
             Log.i(TAG, "Starting data migration from $LEGACY_GTA_PATH to ${targetDir.absolutePath}...")
 
             val success = legacyDir.copyRecursively(targetDir, overwrite = true) { file, exception ->

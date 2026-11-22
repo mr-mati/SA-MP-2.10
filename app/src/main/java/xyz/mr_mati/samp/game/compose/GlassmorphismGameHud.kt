@@ -22,6 +22,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -133,69 +135,78 @@ fun GameOverlayControls(
     vehiclePanelPosX: Float = 0f,
     vehiclePanelPosY: Float = 0f,
     vehiclePanelScale: Float = 1f,
+    showSampMenu: Boolean = true,
+    isPreview: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var isActionBarExpanded by remember { mutableStateOf(false) }
+
+    val bottomPadding = if (isPreview) 18.dp else 150.dp
+    val passengerStartPadding = if (isPreview) 60.dp else 220.dp
+    val vehiclePanelStartPadding = if (isPreview) 40.dp else 200.dp
+    val voiceEndPadding = if (isPreview) 8.dp else 20.dp
 
     Box(
         modifier = modifier.fillMaxSize()
     ) {
         // Bottom Center SAMP Action Bar
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .offset(x = sampMenuPosX.dp, y = sampMenuPosY.dp)
-                .scale(sampMenuScale)
-                .padding(bottom = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            AnimatedVisibility(
-                visible = isActionBarExpanded,
-                enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
-                exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom)
+        if (showSampMenu) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(x = sampMenuPosX.dp, y = sampMenuPosY.dp)
+                    .scale(sampMenuScale)
+                    .padding(bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                GlassCard(
-                    modifier = Modifier
-                        .padding(bottom = 8.dp)
-                        .wrapContentSize(),
-                    shape = RoundedCornerShape(24.dp),
-                    backgroundColor = Color(0x600F172A),
-                    borderColor = Color(0x40FFFFFF)
+                AnimatedVisibility(
+                    visible = isActionBarExpanded,
+                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
+                    exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    GlassCard(
+                        modifier = Modifier
+                            .padding(bottom = 8.dp)
+                            .wrapContentSize(),
+                        shape = RoundedCornerShape(24.dp),
+                        backgroundColor = Color(0x600F172A),
+                        borderColor = Color(0x40FFFFFF)
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            GlassHudButton(text = "TAB", onClick = { onKeyPress(0) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "ESC", onClick = { onKeyPress(1) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "ALT", onClick = { onKeyPress(2) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "H", onClick = { onKeyPress(3) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "F", onClick = { onKeyPress(4) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "CAM", imageVector = AppIcons.Camera, onClick = { onKeyPress(10) }, modifier = Modifier.size(width = 68.dp, height = 42.dp))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            GlassHudButton(text = "Y", onClick = { onKeyPress(5) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "N", onClick = { onKeyPress(6) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "G", onClick = { onKeyPress(7) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "2", onClick = { onKeyPress(8) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
-                            GlassHudButton(text = "SET", imageVector = AppIcons.Settings, onClick = { onKeyPress(9) }, modifier = Modifier.size(width = 68.dp, height = 42.dp))
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                GlassHudButton(text = "TAB", onClick = { onKeyPress(0) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "ESC", onClick = { onKeyPress(1) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "ALT", onClick = { onKeyPress(2) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "H", onClick = { onKeyPress(3) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "F", onClick = { onKeyPress(4) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "CAM", imageVector = AppIcons.Camera, onClick = { onKeyPress(10) }, modifier = Modifier.size(width = 68.dp, height = 42.dp))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                GlassHudButton(text = "Y", onClick = { onKeyPress(5) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "N", onClick = { onKeyPress(6) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "G", onClick = { onKeyPress(7) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "2", onClick = { onKeyPress(8) }, modifier = Modifier.size(width = 58.dp, height = 42.dp))
+                                GlassHudButton(text = "SET", imageVector = AppIcons.Settings, onClick = { onKeyPress(9) }, modifier = Modifier.size(width = 68.dp, height = 42.dp))
+                            }
                         }
                     }
                 }
-            }
 
-            GlassHudButton(
-                text = if (isActionBarExpanded) "CLOSE MENU" else "SAMP MENU",
-                imageVector = if (isActionBarExpanded) AppIcons.Close else AppIcons.Menu,
-                onClick = { 
-                    isActionBarExpanded = !isActionBarExpanded 
-                    if (isActionBarExpanded) onKeyPress(-1) 
-                },
-                modifier = Modifier.size(width = 160.dp, height = 46.dp),
-                backgroundColor = Color(0x770F172A)
-            )
+                GlassHudButton(
+                    text = if (isActionBarExpanded) "CLOSE MENU" else "SAMP MENU",
+                    imageVector = if (isActionBarExpanded) AppIcons.Close else AppIcons.Menu,
+                    onClick = { 
+                        isActionBarExpanded = !isActionBarExpanded 
+                        if (isActionBarExpanded) onKeyPress(-1) 
+                    },
+                    modifier = Modifier.size(width = 160.dp, height = 46.dp),
+                    backgroundColor = Color(0x770F172A)
+                )
+            }
         }
 
         // Voice Chat Button
@@ -205,7 +216,7 @@ fun GameOverlayControls(
                     .align(Alignment.CenterEnd)
                     .offset(x = voicePosX.dp, y = voicePosY.dp)
                     .scale(voiceScale)
-                    .padding(end = 20.dp)
+                    .padding(end = voiceEndPadding)
             ) {
                 GlassHudButton(
                     text = if (isVoiceActive) "REC..." else "VOICE",
@@ -224,10 +235,10 @@ fun GameOverlayControls(
                     .align(Alignment.BottomCenter)
                     .offset(x = passengerPosX.dp, y = passengerPosY.dp)
                     .scale(passengerScale)
-                    .padding(bottom = 150.dp, start = 220.dp)
+                    .padding(bottom = bottomPadding, start = passengerStartPadding)
             ) {
                 GlassHudButton(
-                    text = "سرنشین",
+                    text = stringResource(R.string.settings_btn_passenger),
                     imageVector = AppIcons.Car,
                     onClick = onPassengerClick,
                     modifier = Modifier.size(width = 110.dp, height = 48.dp),
@@ -244,7 +255,7 @@ fun GameOverlayControls(
                     .align(Alignment.BottomCenter)
                     .offset(x = vehiclePanelPosX.dp, y = vehiclePanelPosY.dp)
                     .scale(vehiclePanelScale)
-                    .padding(bottom = 150.dp, start = 200.dp)
+                    .padding(bottom = bottomPadding, start = vehiclePanelStartPadding)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -253,7 +264,7 @@ fun GameOverlayControls(
                     if (isEngineBtnVisible) {
                         // Engine Button
                         GlassHudButton(
-                            text = "موتور",
+                            text = stringResource(R.string.settings_btn_engine),
                             imageVector = AppIcons.Engine,
                             onClick = onEngineClick,
                             modifier = Modifier.size(width = 90.dp, height = 48.dp),
@@ -265,7 +276,7 @@ fun GameOverlayControls(
                     if (isLightBtnVisible) {
                         // Lights Button
                         GlassHudButton(
-                            text = "چراغ",
+                            text = stringResource(R.string.settings_btn_light),
                             imageVector = AppIcons.Light,
                             onClick = onLightClick,
                             modifier = Modifier.size(width = 85.dp, height = 48.dp),
@@ -277,7 +288,7 @@ fun GameOverlayControls(
                     if (isLockBtnVisible) {
                         // Key/Lock Button
                         GlassHudButton(
-                            text = "قفل",
+                            text = stringResource(R.string.settings_btn_lock),
                             imageVector = AppIcons.Key,
                             onClick = onKeyClick,
                             modifier = Modifier.size(width = 85.dp, height = 48.dp),

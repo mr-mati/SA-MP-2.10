@@ -198,7 +198,7 @@ object DownloadRepository {
     }
 
     fun checkForLauncherUpdates(context: Context) {
-        updateState { it.copy(checkUpdateStatus = "در حال بررسی سرور...") }
+        updateState { it.copy(checkUpdateStatus = context.getString(R.string.download_status_checking_server)) }
         repositoryScope.launch(Dispatchers.IO) {
             try {
                 val (client, _) = UpdateManager.checkForUpdates()
@@ -207,8 +207,8 @@ object DownloadRepository {
 
                 if (client != null) {
                     val isNewer = client.versionCode > currentVersionCode
-                    val latestVer = if (isNewer) (client.latestVersion ?: "نامشخص") else (pInfo.versionName ?: Config.CLIENT_VERSION_NAME)
-                    val statusStr = if (isNewer) "نسخه جدید موجود است!" else "شما از آخرین نسخه استفاده می‌کنید (${pInfo.versionName ?: Config.CLIENT_VERSION_NAME})"
+                    val latestVer = if (isNewer) (client.latestVersion ?: context.getString(R.string.download_status_unknown)) else (pInfo.versionName ?: Config.CLIENT_VERSION_NAME)
+                    val statusStr = if (isNewer) context.getString(R.string.download_status_new_version) else context.getString(R.string.download_status_latest_version, pInfo.versionName ?: Config.CLIENT_VERSION_NAME)
 
                     updateState {
                         it.copy(
@@ -218,11 +218,11 @@ object DownloadRepository {
                         )
                     }
                 } else {
-                    updateState { it.copy(checkUpdateStatus = "خطا در برقراری ارتباط با سرور") }
+                    updateState { it.copy(checkUpdateStatus = context.getString(R.string.download_status_conn_error)) }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                updateState { it.copy(checkUpdateStatus = "خطا در بررسی بروزرسانی") }
+                updateState { it.copy(checkUpdateStatus = context.getString(R.string.download_status_check_error)) }
             }
         }
     }
@@ -232,7 +232,7 @@ object DownloadRepository {
         if (state.isDownloading || state.isExtracting) return
 
         if (customUrl == null && state.isDataInstalled) {
-            updateState { it.copy(statusMessage = "دیتا از قبل نصب شده است. برای دانلود مجدد ابتدا دیتا را حذف کنید.") }
+            updateState { it.copy(statusMessage = context.getString(R.string.download_status_already_installed)) }
             return
         }
 
@@ -247,7 +247,7 @@ object DownloadRepository {
             val freeMb = targetDir.freeSpace / (1024 * 1024)
             updateState {
                 it.copy(
-                    statusMessage = String.format(Locale.US, "فضای کافی موجود نیست! (%d MB موجود است، حداقل 1500 MB نیاز است)", freeMb)
+                    statusMessage = context.getString(R.string.download_status_insufficient_storage, freeMb)
                 )
             }
             return
@@ -263,7 +263,7 @@ object DownloadRepository {
                 it.copy(
                     isDownloading = true,
                     isPaused = false,
-                    statusMessage = "در حال ادامه دانلود دیتای بازی..."
+                    statusMessage = context.getString(R.string.download_status_resuming)
                 )
             }
             notifyServiceProgressThrottled(context, force = true)
@@ -279,7 +279,7 @@ object DownloadRepository {
                 downloadedMb = 0f,
                 totalMb = 0f,
                 speedText = "",
-                statusMessage = "در حال شروع دانلود دیتای بازی..."
+                statusMessage = context.getString(R.string.download_status_starting)
             )
         }
         notifyServiceProgressThrottled(context, force = true)
@@ -323,7 +323,7 @@ object DownloadRepository {
                         downloadedMb = currentMb,
                         totalMb = totalMb,
                         speedText = speedStr,
-                        statusMessage = String.format(Locale.US, "در حال دانلود دیتا... (%d%%)", percent)
+                        statusMessage = context.getString(R.string.download_status_progress, percent)
                     )
                 }
 
@@ -337,7 +337,7 @@ object DownloadRepository {
                             isPaused = false,
                             isExtracting = true,
                             progressPercent = 0,
-                            statusMessage = "در حال استخراج دیتای بازی (Unpacking)..."
+                            statusMessage = context.getString(R.string.download_status_unpacking)
                         )
                     }
                     notifyServiceProgressThrottled(context, force = true)
@@ -347,10 +347,10 @@ object DownloadRepository {
                 override fun onError(error: Error?) {
                     val code = error?.responseCode ?: -1
                     val errorMsg = when (code) {
-                        403 -> "خطای عدم دسترسی (Status Code 403 Forbidden). سرور اجازه دانلود نداد."
-                        404 -> "فایل دیتا در سرور یافت نشد (404 Not Found)."
-                        500, 502, 503 -> "خطای موقت سرور (کد $code). لطفا لحظاتی بعد تلاش کنید."
-                        else -> "خطا در دانلود دیتا! لطفا اتصال اینترنت را بررسی کنید."
+                        403 -> context.getString(R.string.download_status_err_403)
+                        404 -> context.getString(R.string.download_status_err_404)
+                        500, 502, 503 -> context.getString(R.string.download_status_err_server, code)
+                        else -> context.getString(R.string.download_status_err_generic)
                     }
                     updateState {
                         it.copy(
@@ -386,7 +386,7 @@ object DownloadRepository {
                 it.copy(
                     isDownloading = true,
                     isPaused = false,
-                    statusMessage = "در حال ادامه دانلود دیتای بازی..."
+                    statusMessage = context.getString(R.string.download_status_resuming)
                 )
             }
             notifyServiceProgressThrottled(context, force = true)
@@ -405,7 +405,7 @@ object DownloadRepository {
                     isPaused = false,
                     isExtracting = true,
                     progressPercent = 0,
-                    statusMessage = "در حال استخراج دیتای موجود..."
+                    statusMessage = context.getString(R.string.download_status_reextracting)
                 )
             }
             notifyServiceProgressThrottled(context, force = true)
@@ -462,7 +462,7 @@ object DownloadRepository {
                             updateState {
                                 it.copy(
                                     progressPercent = percent,
-                                    statusMessage = "در حال بازسازی/استخراج: $currentFileName ($percent%)"
+                                    statusMessage = context.getString(R.string.download_status_unpacking_file, currentFileName, percent)
                                 )
                             }
                             notifyServiceProgressThrottled(context)
@@ -484,7 +484,7 @@ object DownloadRepository {
                         isDataInstalled = true,
                         isTempZipPresent = false,
                         progressPercent = 100,
-                        statusMessage = "استخراج با موفقیت انجام شد! دیتا آماده بازی است."
+                        statusMessage = context.getString(R.string.download_status_success)
                     )
                 }
 
@@ -499,7 +499,7 @@ object DownloadRepository {
                 updateState {
                     it.copy(
                         isExtracting = false,
-                        statusMessage = "خطا در استخراج فایل‌ها!"
+                        statusMessage = context.getString(R.string.download_status_extract_error)
                     )
                 }
                 notifyServiceProgressThrottled(context, force = true)
@@ -530,7 +530,7 @@ object DownloadRepository {
         if (state.isDownloading || state.isExtracting) return
 
         repositoryScope.launch(Dispatchers.IO) {
-            updateState { it.copy(statusMessage = "در حال پاک‌سازی دیتای بازی...") }
+            updateState { it.copy(statusMessage = context.getString(R.string.download_status_cleaning)) }
 
             val candidatePaths = listOfNotNull(
                 context.getExternalFilesDir(null),
@@ -555,7 +555,7 @@ object DownloadRepository {
                     progressPercent = 0,
                     downloadedMb = 0f,
                     totalMb = 0f,
-                    statusMessage = "دیتای بازی با موفقیت حذف شد. اکنون می‌توانید دوباره اقدام به دانلود کنید."
+                    statusMessage = context.getString(R.string.download_status_deleted_success)
                 )
             }
             notifyServiceProgressThrottled(context, force = true)
@@ -580,7 +580,7 @@ object DownloadRepository {
                 progressPercent = 0,
                 downloadedMb = 0f,
                 totalMb = 0f,
-                statusMessage = "دانلود لغو گردید."
+                statusMessage = context.getString(R.string.download_status_cancelled)
             )
         }
         notifyServiceProgressThrottled(context, force = true)

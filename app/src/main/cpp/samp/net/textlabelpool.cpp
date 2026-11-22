@@ -72,8 +72,8 @@ void C3DTextLabelPool::ClearLabel(uint16_t wLabelId) {
 
 void C3DTextLabelPool::Render(ImGuiRenderer* renderer)
 {
-	CPlayerPed *pPlayerPed = pGame->FindPlayerPed();
-	if(!pPlayerPed) return;
+	CPlayerPed *pLocalPed = pGame->FindPlayerPed();
+	if (!pLocalPed || !pLocalPed->m_pPed) return;
 
     static CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
 
@@ -93,18 +93,19 @@ void C3DTextLabelPool::Render(ImGuiRenderer* renderer)
 
                 if (pPlayerPool && pPlayerPool->GetSlotState(pTextLabel->playerId)) {
                     CRemotePlayer *pPlayer = pPlayerPool->GetAt(pTextLabel->playerId);
-                    if (pPlayer && pPlayer->GetDistanceFromLocalPlayer() < pTextLabel->fDistance) {
+                    if (pPlayer && pPlayer->GetDistanceFromLocalPlayer() < pTextLabel->fDistance && pPlayer->GetDistanceFromLocalPlayer() < 30.0f) {
                         CPlayerPed *pPlayerPed = pPlayer->GetPlayerPed();
-                        if (pPlayerPed && pPlayerPed->m_pPed && pPlayerPed->m_pPed->IsAdded()) {
+                        if (pPlayerPed && pPlayerPed->m_pPed && pPlayerPed->m_pPed->m_pRwObject && pPlayerPed->m_pPed->IsAdded()) {
                             CVector matBone;
                             pPlayerPed->GetBonePosition(8, &matBone);
 
-                            // IF the bone wasn't found or returned 0, fallback to standard ped matrix position!
                             if (matBone.x == 0.0f && matBone.y == 0.0f && matBone.z == 0.0f) {
-                                matBone = pPlayerPed->m_pPed->GetMatrix().m_pos;
+                                RwMatrix matPlayer = pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
+                                matBone.x = matPlayer.pos.x;
+                                matBone.y = matPlayer.pos.y;
+                                matBone.z = matPlayer.pos.z;
                             }
 
-                            // Avoid drawing if still at 0,0,0
                             if (fabs(matBone.x) > 0.01f || fabs(matBone.y) > 0.01f || fabs(matBone.z) > 0.01f) {
                                 vecTextPos.x = matBone.x + pTextLabel->vecPos.x;
                                 vecTextPos.y = matBone.y + pTextLabel->vecPos.y;
@@ -121,24 +122,25 @@ void C3DTextLabelPool::Render(ImGuiRenderer* renderer)
                 CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
                 if (pVehiclePool && pVehiclePool->GetSlotState(pTextLabel->vehicleId)) {
                     CVehicle *pVehicle = pVehiclePool->GetAt(pTextLabel->vehicleId);
-                    if (pVehicle && pVehicle->m_pVehicle && pVehicle->m_pVehicle->IsAdded() &&
-                        pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed() < pTextLabel->fDistance) {
+                    if (pVehicle && pVehicle->m_pVehicle && pVehicle->m_pVehicle->m_pRwObject && pVehicle->m_pVehicle->IsAdded() &&
+                        pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed() < pTextLabel->fDistance &&
+                        pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed() < 30.0f) {
+
                         RwMatrix matVehicle = pVehicle->m_pVehicle->GetMatrix().ToRwMatrix();
 
                         vecTextPos.x = matVehicle.pos.x + pTextLabel->vecPos.x;
                         vecTextPos.y = matVehicle.pos.y + pTextLabel->vecPos.y;
                         vecTextPos.z = matVehicle.pos.z + pTextLabel->vecPos.z;
 
-                        this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
-                                   pTextLabel->dwColor);
+                        this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text, pTextLabel->dwColor);
                     }
                 }
             }
             else {
                 vecTextPos = pTextLabel->vecPos;
-                if (pPlayerPed->m_pPed->GetDistanceFromPoint(vecTextPos.x, vecTextPos.y, vecTextPos.z) <= pTextLabel->fDistance) {
-                    this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text,
-                               pTextLabel->dwColor);
+                float dist = pLocalPed->m_pPed->GetDistanceFromPoint(vecTextPos.x, vecTextPos.y, vecTextPos.z);
+                if (dist <= pTextLabel->fDistance && dist <= 30.0f) {
+                    this->Draw(renderer, pTextLabel, vecTextPos, pTextLabel->text, pTextLabel->dwColor);
                 }
             }
         }

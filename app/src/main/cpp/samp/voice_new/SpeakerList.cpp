@@ -121,7 +121,7 @@ void SpeakerList::Render()
                             
                             ImGui::PushFontOutline(0xFF000000, 2);
                             textPos.x = pUI->GetFontSize();
-                            sprintf(szText, "%s (ID: %d) ", playerName, playerId);
+                            snprintf(szText, sizeof(szText), "%s (ID: %d) ", playerName, playerId);
                             pUI->renderer()->drawText(textPos, 0xFFFFFFFF, szText, true, pUI->GetFontSize() / 2);
                             ImGui::PopFontOutline();
 
@@ -132,7 +132,7 @@ void SpeakerList::Render()
 
                                 ImGui::PushFontOutline(0xFF000000, 2);
                                 textPos.x = ImGui::CalcTextSize(szText).x;//1.6;
-                                sprintf(szText2, "[%s]", streamInfo.second.GetName().c_str());
+                                snprintf(szText2, sizeof(szText2), "[%s]", streamInfo.second.GetName().c_str());
                                 pUI->renderer()->drawText(textPos, streamInfo.second.GetColor(), szText2, true, pUI->GetFontSize() / 2);
                                 ImGui::PopFontOutline();
                             }

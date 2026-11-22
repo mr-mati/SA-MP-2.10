@@ -111,6 +111,8 @@ public:
 
 	void HandleVehicleEntryExit();
 
+	uint32_t GetLastRecvTick() const { return m_dwLastRecvTick; }
+
 public:
 	bool			m_bShowNameTag;
 	CVehicle*		m_pCurrentVehicle;

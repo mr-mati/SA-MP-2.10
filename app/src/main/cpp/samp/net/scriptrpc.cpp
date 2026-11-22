@@ -262,68 +262,75 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	bsData.Read(byteMaterialsCount);
 	if (byteMaterialsCount > 0)
 	{
-		char txdname[256];
-		char texturename[256];
-		uint8_t byteType;
-		uint8_t byteMaterialIndex;
-		uint16_t MaterialModel;
-		uint8_t byteLength;
-		uint32_t dwColor;
-
-		// Material Text
-		uint8_t byteMaterialSize;
-		uint8_t byteFontNameLength;
-		char szFontName[32];
-		uint8_t byteFontSize;
-		uint8_t byteFontBold;
-		uint32_t dwFontColor;
-		uint32_t dwBackgroundColor;
-		uint8_t byteAlign;
-		char szText[2048];
-
-		bsData.Read(byteType);
-
-		if (byteType == 1) // material
+		for (uint8_t m = 0; m < byteMaterialsCount; m++)
 		{
-			bsData.Read(byteMaterialIndex);
-			bsData.Read(MaterialModel);
-			bsData.Read(byteLength);
-			bsData.Read(txdname, byteLength);
-			txdname[byteLength] = '\0';
-			bsData.Read(byteLength);
-			bsData.Read(texturename, byteLength);
-			texturename[byteLength] = '\0';
-			bsData.Read(dwColor);
+			char txdname[256];
+			char texturename[256];
+			uint8_t byteType;
+			uint8_t byteMaterialIndex;
+			uint16_t MaterialModel;
+			uint8_t byteLength;
+			uint32_t dwColor;
 
-			if (strlen(txdname) < 32 && strlen(texturename) < 32)
+			// Material Text
+			uint8_t byteMaterialSize;
+			uint8_t byteFontNameLength;
+			char szFontName[32];
+			uint8_t byteFontSize;
+			uint8_t byteFontBold;
+			uint32_t dwFontColor;
+			uint32_t dwBackgroundColor;
+			uint8_t byteAlign;
+			char szText[2048];
+
+			bsData.Read(byteType);
+
+			if (byteType == 1) // material
 			{
-				if (MaterialModel == 0xFFFF || MaterialModel > 20000)
-					MaterialModel = 0xFFFF;
+				bsData.Read(byteMaterialIndex);
+				bsData.Read(MaterialModel);
+				bsData.Read(byteLength);
+				bsData.Read(txdname, byteLength);
+				txdname[byteLength] = '\0';
+				bsData.Read(byteLength);
+				bsData.Read(texturename, byteLength);
+				texturename[byteLength] = '\0';
+				bsData.Read(dwColor);
 
-				CObject* pObject = pObjectPool->GetAt(ObjectID);
-				if (pObject)
-					pObject->SetMaterial(MaterialModel, byteMaterialIndex, txdname, texturename, dwColor);
-			}
-		}
-		else if (byteType == 2) // material text
-		{
-			bsData.Read(byteMaterialIndex);
-			bsData.Read(byteMaterialSize);
-			bsData.Read(byteFontNameLength);
-			bsData.Read(szFontName, byteFontNameLength);
-			szFontName[byteFontNameLength] = '\0';
-			bsData.Read(byteFontSize);
-			bsData.Read(byteFontBold);
-			bsData.Read(dwFontColor);
-			bsData.Read(dwBackgroundColor);
-			bsData.Read(byteAlign);
-			stringCompressor->DecodeString(szText, 2048, &bsData);
-
-			if(strlen(szFontName) <= 32)
-			{
-				if(pObject)
+				if (strlen(txdname) < 32 && strlen(texturename) < 32)
 				{
-					pObject->SetMaterialText(byteMaterialIndex, szText, byteMaterialSize, szFontName, byteFontSize, byteFontBold, dwFontColor, dwBackgroundColor, byteAlign);
+					if (MaterialModel == 0xFFFF || MaterialModel > 20000)
+						MaterialModel = 0xFFFF;
+
+					CObject* pObject = pObjectPool->GetAt(ObjectID);
+					if (pObject)
+						pObject->SetMaterial(MaterialModel, byteMaterialIndex, txdname, texturename, dwColor);
+				}
+			}
+			else if (byteType == 2) // material text
+			{
+				bsData.Read(byteMaterialIndex);
+				bsData.Read(byteMaterialSize);
+				bsData.Read(byteFontNameLength);
+
+				if (byteFontNameLength > 31) byteFontNameLength = 31;
+
+				bsData.Read(szFontName, byteFontNameLength);
+				szFontName[byteFontNameLength] = '\0';
+				bsData.Read(byteFontSize);
+				bsData.Read(byteFontBold);
+				bsData.Read(dwFontColor);
+				bsData.Read(dwBackgroundColor);
+				bsData.Read(byteAlign);
+				stringCompressor->DecodeString(szText, 2048, &bsData);
+
+				if(strlen(szFontName) <= 32)
+				{
+					CObject* pObject = pObjectPool->GetAt(ObjectID);
+					if(pObject)
+					{
+						pObject->SetMaterialText(byteMaterialIndex, szText, byteMaterialSize, szFontName, byteFontSize, byteFontBold, dwFontColor, dwBackgroundColor, byteAlign);
+					}
 				}
 			}
 		}
@@ -402,6 +409,7 @@ void ScrSetObjectMaterial(RPCParameters* rpcParams)
 		bsData.Read(byteMaterialSize);
 		bsData.Read(byteLength);
 		bsData.Read(fontname, byteLength);
+        fontname[byteLength] = '\0';
 		bsData.Read(byteFontSize);
 		bsData.Read(byteBold);
 		bsData.Read(dwFontColor);
@@ -698,6 +706,7 @@ void ScrShowTextDraw(RPCParameters* rpcParams)
 
 	char szText[1024 + 1];
 
+    if (wTextLength > 1024) wTextLength = 1024;
 	bsData.Read(szText, wTextLength);
     szText[wTextLength] = 0;
 

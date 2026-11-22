@@ -23,11 +23,11 @@ data class DownloadUiState(
     val totalMb: Float = 0f,
     val speedText: String = "",
     val etaText: String = "",
-    val statusMessage: String = "آماده دانلود",
+    val statusMessage: String = "",
     val isUpdateAvailable: Boolean = false,
     val latestVersionName: String = Config.CLIENT_VERSION_NAME,
     val currentVersionName: String = Config.CLIENT_VERSION_NAME,
-    val checkUpdateStatus: String = "بررسی نشده"
+    val checkUpdateStatus: String = ""
 )
 
 class DownloadViewModel(private val context: Context) : ViewModel() {

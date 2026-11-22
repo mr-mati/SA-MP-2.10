@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import xyz.mr_mati.samp.launcher.ui.theme.MegaGreenPrimary
 import xyz.mr_mati.samp.launcher.ui.theme.MegaDarkSurface
 
@@ -28,7 +30,7 @@ fun UpdateDialog(
     isForced: Boolean,
     primaryButtonText: String,
     secondaryButtonText: String?,
-    supportButtonText: String? = "پشتیبانی کلاینت",
+    supportButtonText: String? = null,
     onPrimaryClick: () -> Unit,
     onSecondaryClick: () -> Unit,
     onSupportClick: (() -> Unit)? = null,

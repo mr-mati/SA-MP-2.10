@@ -1,5 +1,6 @@
 package xyz.mr_mati.samp.launcher.ui.supportScreen
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -15,83 +16,80 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import xyz.mr_mati.samp.R
 import xyz.mr_mati.samp.launcher.ui.theme.*
 
 @Composable
 fun SupportScreen() {
     val context = LocalContext.current
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MegaDarkBg)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MegaDarkBg)
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .padding(horizontal = 20.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-                Text(
-                    text = "پشتیبانی و ارتباط با سرور",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MegaTextWhite,
-                    textAlign = TextAlign.Right
-                )
+            Text(
+                text = stringResource(R.string.support_title),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MegaTextWhite,
+                textAlign = TextAlign.Right
+            )
 
-                Text(
-                    text = "جهت دریافت پشتیبانی، گزارش باگ، ثبت تیکت و اطلاع از اخبار سرور می‌توانید از راه‌های زیر استفاده کنید:",
-                    fontSize = 13.sp,
-                    color = MegaTextMuted,
-                    textAlign = TextAlign.Right
-                )
+            Text(
+                text = stringResource(R.string.support_sub),
+                fontSize = 13.sp,
+                color = MegaTextMuted,
+                textAlign = TextAlign.Right
+            )
 
-                SupportItemCard(
-                    icon = Icons.Default.Forum,
-                    title = "سرور دیسکورد (Discord)",
-                    subtitle = "گفتگو با اعضا، پشتیبانی آنلاین و دریافت نقش‌ها",
-                    onClick = {
-                        openUrl(context, "https://discord.gg/jvKM7HR3Dc")
-                    }
-                )
+            SupportItemCard(
+                icon = Icons.Default.Forum,
+                title = stringResource(R.string.support_discord),
+                subtitle = "https://discord.gg/jvKM7HR3Dc",
+                onClick = {
+                    openUrl(context, "https://discord.gg/jvKM7HR3Dc")
+                }
+            )
 
-                SupportItemCard(
-                    icon = Icons.Default.Send,
-                    title = "پشتیبانی تلگرام (Telegram)",
-                    subtitle = "ارتباط با آیدی پشتیبانی: t.me/mr_mati",
-                    onClick = {
-                        openUrl(context, "https://t.me/mr_mati")
-                    }
-                )
+            SupportItemCard(
+                icon = Icons.Default.Send,
+                title = stringResource(R.string.support_telegram),
+                subtitle = "t.me/mr_mati",
+                onClick = {
+                    openUrl(context, "https://t.me/mr_mati")
+                }
+            )
 
-                SupportItemCard(
-                    icon = Icons.Default.Language,
-                    title = "وبسایت رسمی سرور",
-                    subtitle = "خرید اکانت، جدول رده‌بندی و ثبت‌نام در قوانین",
-                    onClick = {
-                        openUrl(context, "https://samp-mobile.shop")
-                    }
-                )
-            }
+            SupportItemCard(
+                icon = Icons.Default.Language,
+                title = stringResource(R.string.support_website),
+                subtitle = "https://samp-mobile.shop",
+                onClick = {
+                    openUrl(context, "https://samp-mobile.shop")
+                }
+            )
         }
     }
 }
@@ -156,9 +154,10 @@ private fun SupportItemCard(
     }
 }
 
-private fun openUrl(context: android.content.Context, url: String) {
+private fun openUrl(context: Context, url: String) {
     try {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(intent)
     } catch (e: Exception) {
         e.printStackTrace()

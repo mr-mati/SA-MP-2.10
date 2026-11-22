@@ -23,6 +23,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import xyz.mr_mati.samp.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -87,7 +89,7 @@ fun GameBoosterDialog(
                 }
 
                 Text(
-                    text = if (isCleaning) "در حال بهینه‌سازی و آزادسازی رم..." else "بهینه‌سازی انجام شد!",
+                    text = if (isCleaning) stringResource(R.string.booster_cleaning) else stringResource(R.string.booster_done),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = MegaTextWhite
@@ -108,7 +110,7 @@ fun GameBoosterDialog(
                         color = MegaGreenLightBg
                     ) {
                         Text(
-                            text = "آزاد شد: $freedMb MB | رم آزاد: $availRamMb MB",
+                            text = stringResource(R.string.booster_ram_info, freedMb, availRamMb),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = MegaGreenDark,

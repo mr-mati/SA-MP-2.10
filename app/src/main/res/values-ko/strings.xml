@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">페르시아어 SA-MP</string>
+    <string name="action_settings">설정</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">페르시아 SA-MP</string>
+    <string name="splash_subtitle">공개 SAMP 모바일 런처</string>
+    <string name="splash_loading">로드합니다. . .</string>
+    <string name="splash_original_launcher">공개 실행기 사용</string>
+    <string name="select_language_title">선호하는 언어를 선택하세요</string>
+    <string name="select_language_subtitle">계속하려면 언어를 선택하세요.</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">안녕하세요,%1$s님</string>
+    <string name="launcher_default_player">플레이어</string>
+    <string name="launcher_welcome_sub">페르시아어 SA-MP 공개 실행기에 오신 것을 환영합니다!</string>
+    <string name="launcher_edit_nickname">이름 수정</string>
+    <string name="launcher_perm_title">음성 채팅 및 저장 권한</string>
+    <string name="launcher_perm_desc">음성채팅 및 데이터 관리를 위해 권한이 필요합니다.</string>
+    <string name="launcher_perm_grant">그랜트</string>
+    <string name="launcher_enter_server">서버에 가입</string>
+    <string name="launcher_menu_downloads">다운로드</string>
+    <string name="launcher_menu_downloads_sub">데이터 다운로드 및 관리</string>
+    <string name="launcher_menu_guide">가이드</string>
+    <string name="launcher_menu_guide_sub">런처 규칙 및 정보</string>
+    <string name="launcher_menu_about">소개</string>
+    <string name="launcher_menu_about_sub">페르시아 발사기</string>
+    <string name="launcher_menu_contact">문의하기</string>
+    <string name="launcher_menu_contact_sub">텔레그램 지원 채널</string>
+    <string name="launcher_server_info_title">홈 화면의 활성 서버</string>
+    <string name="launcher_server_mode">페르시아어 SA-MP 클라이언트</string>
+    <string name="launcher_server_desc">최적화된 그래픽, 전체 서버 지원 및 전용 음성 채팅을 갖춘 최고의 SA-MP Android 환경입니다.</string>
+    <string name="launcher_server_address">주소:%1$s:%2$d</string>
+    <string name="launcher_close">닫기</string>
+    <string name="launcher_guide_title">페르시아어 SA-MP 사용자 가이드</string>
+    <string name="launcher_guide_content">1. 닉네임은 Name_Name 형식이어야 합니다.
+2. 서버 탭에서 서버를 추가하거나 편집할 수 있습니다.
+3. 서버를 고정하면 홈 화면에 표시됩니다.
+4. 서버에서 부정 행위를 하면 차단됩니다.</string>
+    <string name="launcher_about_title">페르시아어 SA-MP 소개</string>
+    <string name="launcher_about_content">Persian SA-MP Public Launcher를 사용하면 모든 SA-MP Android 서버에 빠르고 쉽게 연결할 수 있습니다.</string>
+    <string name="launcher_subtitle">Android용 공개 SA-MP 클라이언트</string>
+    <string name="launcher_pinned_servers_title">고정된 서버</string>
+    <string name="launcher_view_all_servers">모든 서버 보기</string>
+    <string name="launcher_no_pinned_title">아직 고정된 서버가 없습니다.</string>
+    <string name="launcher_no_pinned_desc">여기에 빠르게 액세스하려면 서버 탭에서 서버를 고정하세요.</string>
+    <string name="launcher_go_to_servers">서버로 이동</string>
+    <string name="launcher_featured_servers">주요 서버</string>
+    <string name="launcher_join_game">게임 참여</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">산안드레아스 지도</string>
+    <string name="map_dialog_sub_3d">3D 보기 | 지도를 탭하여 경유지를 설정하세요.</string>
+    <string name="map_dialog_sub_2d">2D 보기 | 지도를 탭하여 경유지를 설정하세요.</string>
+    <string name="map_close">지도 닫기</string>
+    <string name="map_your_location">현재 위치: X:%1$.0f| Y:%2$.0f</string>
+    <string name="map_route_distance_km">도로노선 |%1$.1fkm</string>
+    <string name="map_route_distance_m">도로노선 |%1$dm</string>
+    <string name="map_delete_route">웨이포인트 제거</string>
+    <string name="map_toggle_3d">3D/2D 보기 전환</string>
+    <string name="map_toggle_satellite">지도 스타일 전환(위성/표준)</string>
+    <string name="map_zoom_in">확대</string>
+    <string name="map_zoom_out">축소</string>
+    <string name="map_center_player">플레이어로 최근 이동</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">게임 설정</string>
+    <string name="settings_language">앱 언어</string>
+    <string name="settings_language_sub">런처 UI 언어 선택</string>
+    <string name="settings_back">뒤로</string>
+    <string name="settings_save">설정 저장</string>
+    <string name="settings_account_title">닉네임</string>
+    <string name="settings_account_hint">예: John_Doe</string>
+    <string name="settings_graphics_title">그래픽 및 시각 자료</string>
+    <string name="settings_fps_limit">FPS 제한</string>
+    <string name="settings_draw_distance">그리기 거리</string>
+    <string name="settings_shadows">그림자 품질</string>
+    <string name="settings_shadow_off">끄기</string>
+    <string name="settings_shadow_low">낮음</string>
+    <string name="settings_shadow_medium">중간</string>
+    <string name="settings_shadow_high">높음</string>
+    <string name="settings_fps_counter">FPS 카운터 표시</string>
+    <string name="settings_pc_money">PC 머니 스타일</string>
+    <string name="settings_hud_title">HUD 및 채팅 설정</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">일반</string>
+    <string name="tab_chat_map">채팅 및 지도</string>
+    <string name="tab_hud">HUD</string>
+    <string name="tab_vehicle">차량</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">일반 기능</string>
+    <string name="settings_voice_chat_title">음성채팅</string>
+    <string name="settings_voice_chat_sub">게임 내 음성 통신 시스템 활성화</string>
+    <string name="settings_fast_connect_title">빠른 연결</string>
+    <string name="settings_fast_connect_sub">재접속 시 대기 시간 단축</string>
+    <string name="settings_fps_counter_title">FPS 카운터 표시</string>
+    <string name="settings_fps_counter_sub">화면 상단에 라이브 프레임 속도 표시</string>
+    <string name="settings_auto_reconnect_title">자동 재연결</string>
+    <string name="settings_auto_reconnect_sub">연결이 끊어지면 자동으로 다시 연결</string>
+    <string name="settings_widescreen_title">와이드스크린 수정</string>
+    <string name="settings_widescreen_sub">최신 디스플레이의 종횡비 최적화</string>
+    <string name="settings_streamer_title">스트리머 모드</string>
+    <string name="settings_streamer_sub">녹음하는 동안 서버 IP 및 민감한 정보 숨기기</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">채팅, 글꼴, 미니맵 설정</string>
+    <string name="settings_chat_bg_title">유리 채팅 배경</string>
+    <string name="settings_chat_bg_sub">채팅 텍스트 뒤에 반투명 배경 표시</string>
+    <string name="settings_chat_font_weight_title">채팅 글꼴 두께</string>
+    <string name="settings_chat_weight_normal_label">보통</string>
+    <string name="settings_chat_weight_medium_label">중간</string>
+    <string name="settings_chat_weight_bold_label">굵게</string>
+    <string name="settings_chat_pos_x_title">채팅 가로 위치:%1$d</string>
+    <string name="settings_chat_pos_y_title">채팅 수직 위치:%1$d</string>
+    <string name="settings_chat_scale_title">채팅 크기:%1$.2fx</string>
+    <string name="settings_minimap_title">미니맵 및 지도 설정</string>
+    <string name="settings_minimap_pos_x">미니맵 수평 위치:%1$d</string>
+    <string name="settings_minimap_pos_y">미니맵 수직 위치:%1$d</string>
+    <string name="settings_minimap_scale">미니맵 크기:%1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">실시간 미리보기 및 HUD 설정</string>
+    <string name="settings_hud_canvas_label">실시간 게임 내 요소 미리보기:</string>
+    <string name="settings_hud_custom_title">맞춤 HUD 활성화</string>
+    <string name="settings_hud_custom_sub">건강, 갑옷, 돈, 무기를 현대적인 스타일로 표시</string>
+    <string name="settings_hud_hp">HP바</string>
+    <string name="settings_hud_shield">아머바</string>
+    <string name="settings_hud_money">돈</string>
+    <string name="settings_hud_weapon">무기</string>
+    <string name="settings_hud_pos_x">HUD 수평 위치:%1$d</string>
+    <string name="settings_hud_pos_y">HUD 수직 위치:%1$d</string>
+    <string name="settings_hud_scale">HUD 스케일:%1$.2fx</string>
+    <string name="settings_voice_scale">음성 버튼 스케일:%1$.2fx</string>
+    <string name="settings_reset_hud_positions">위치 재설정</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">차량 설정 및 제어</string>
+    <string name="settings_vehicle_preview_near">차량 근처에서 미리보기:</string>
+    <string name="settings_vehicle_preview_inside">차량 내부에서 미리보기:</string>
+    <string name="settings_vehicle_panel_title">차량 제어판 활성화</string>
+    <string name="settings_vehicle_panel_sub">운전 중 디스플레이 엔진, 조명 및 잠금 버튼</string>
+    <string name="settings_vehicle_engine_title">엔진 시동 버튼</string>
+    <string name="settings_vehicle_light_title">조명 버튼</string>
+    <string name="settings_vehicle_lock_title">도어 잠금 버튼</string>
+    <string name="settings_vehicle_passenger_scale">승객 버튼 크기:%1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">승객 수평 위치:%1$d</string>
+    <string name="settings_vehicle_passenger_pos_y">승객 수직 위치:%1$d</string>
+    <string name="settings_vehicle_panel_pos_x">차량 패널 수평 위치:%1$d</string>
+    <string name="settings_vehicle_panel_pos_y">차량 패널 수직 위치:%1$d</string>
+    <string name="settings_vehicle_panel_scale">차량 패널 크기:%1$.2fx</string>
+    <string name="settings_btn_passenger">G - 승객</string>
+    <string name="settings_btn_engine">엔진</string>
+    <string name="settings_btn_light">조명</string>
+    <string name="settings_btn_lock">잠금</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">서버 관리</string>
+    <string name="servers_subtitle">즐겨찾는 서버 추가 및 관리</string>
+    <string name="servers_add_button">서버 추가</string>
+    <string name="servers_search_placeholder">서버 이름 또는 IP 주소 검색...</string>
+    <string name="servers_dialog_add_title">새 서버 추가</string>
+    <string name="servers_dialog_edit_title">서버 편집</string>
+    <string name="servers_dialog_name">서버 이름</string>
+    <string name="servers_dialog_ip">서버 IP 주소</string>
+    <string name="servers_dialog_port">항구</string>
+    <string name="servers_dialog_pass">비밀번호(선택사항)</string>
+    <string name="servers_dialog_save">서버 저장</string>
+    <string name="servers_dialog_delete_title">서버 삭제</string>
+    <string name="servers_dialog_delete_desc">목록에서%1$s를 삭제하시겠습니까?</string>
+    <string name="servers_dialog_delete_confirm">예, 삭제합니다</string>
+    <string name="servers_dialog_ip_hint">서버 주소(예: play.server.com:7777)</string>
+    <string name="servers_dialog_name_hint">맞춤 제목(선택사항)</string>
+    <string name="servers_dialog_pass_hint">서버 비밀번호(선택사항)</string>
+    <string name="servers_err_ip_required">서버 주소가 필요합니다.</string>
+    <string name="servers_err_ip_invalid">IP 주소가 잘못되었습니다.</string>
+    <string name="launcher_edit_nickname_title">닉네임 수정</string>
+    <string name="launcher_edit_nickname_hint">닉네임은 Name_Name 형식이어야 합니다(예: John_Doe).</string>
+    <string name="launcher_edit_nickname_sub">닉네임을 수정하려면 탭하세요.</string>
+    <string name="launcher_menu_servers_sub">서버 추가 및 관리</string>
+    <string name="launcher_menu_settings_sub">그래픽 및 채팅 옵션</string>
+    <string name="launcher_change_server">서버 변경</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">게임 데이터 다운로드</string>
+    <string name="download_status_installed">데이터가 설치되어 재생할 준비가 되었습니다.</string>
+    <string name="download_status_temp_zip">다운로드한 데이터 파일이 존재합니다(추출 준비 완료).</string>
+    <string name="download_status_missing">데이터를 찾을 수 없습니다(다운로드 필요)</string>
+    <string name="download_btn_start">새로 다운로드 시작</string>
+    <string name="download_btn_resume">다운로드 재개</string>
+    <string name="download_btn_extract">기존 데이터 재추출</string>
+    <string name="download_btn_pause">다운로드 일시중지</string>
+    <string name="download_btn_cancel">취소</string>
+    <string name="download_btn_delete">게임 데이터 삭제</string>
+    <string name="download_preparing">준비 중...</string>
+    <string name="download_extracting">추출 중...</string>
+    <string name="download_downloading">다운로드 중...</string>
+    <string name="download_paused">다운로드가 일시중지됨</string>
+    <string name="download_speed">속도:%1$s</string>
+    <string name="download_check_updates">서버 업데이트 확인</string>
+    <string name="download_data_presence_ok">기기에서 게임 데이터가 확인되었습니다.</string>
+    <string name="download_data_presence_missing">플레이하려면 전체 데이터 다운로드가 필요합니다.</string>
+    <string name="download_install_path">설치 경로:%1$s</string>
+    <string name="download_delete_title">게임 데이터 삭제</string>
+    <string name="download_delete_desc">모든 게임 데이터를 삭제하시겠습니까? 플레이하려면 다시 다운로드해야 합니다.</string>
+    <string name="download_delete_confirm">예, 삭제합니다</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">게임 데이터가 누락되었거나 불완전합니다!</string>
+    <string name="dialog_missing_data_desc">플레이하려면 게임 데이터를 다운로드해야 합니다.
+지금 다운로드를 열시겠습니까?</string>
+    <string name="dialog_btn_download">데이터 다운로드</string>
+    <string name="dialog_btn_cancel">취소</string>
+    <string name="dialog_btn_confirm">확인</string>
+    <string name="dialog_btn_ok">알았어</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">지원 및 연락처</string>
+    <string name="support_sub">지원, 버그 보고서, 서버 업데이트를 원하시면 저희에게 연락해주세요:</string>
+    <string name="support_discord">디스코드 서버</string>
+    <string name="support_telegram">텔레그램 지원 채널</string>
+    <string name="support_website">공식 홈페이지</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">게임 데이터 다운로드</string>
+    <string name="notification_channel_desc">Persian SA-MP 다운로드 및 추출 진행 상황</string>
+    <string name="notification_title_extracting">페르시아어 SA-MP 게임 데이터 추출</string>
+    <string name="notification_title_paused">게임 데이터 다운로드(일시중지됨)</string>
+    <string name="notification_title_downloading">페르시아어 SA-MP 게임 데이터 다운로드</string>
+    <string name="notification_action_resume">이력서</string>
+    <string name="notification_action_pause">일시중지</string>
+    <string name="notification_action_cancel">취소</string>
+
+    <string name="settings_save_btn">설정 저장 및 게임과 동기화</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">홈</string>
+    <string name="nav_servers">서버</string>
+    <string name="nav_downloads">다운로드</string>
+    <string name="nav_settings">설정</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">서버 연결 및 가입</string>
+    <string name="servers_no_search_results">검색과 일치하는 서버를 찾을 수 없습니다.</string>
+    <string name="servers_empty_list">목록에 서버가 없습니다.
+새 서버를 추가하려면 \'서버 추가\'를 탭하세요.</string>
+    <string name="servers_official_tag">공식 서버</string>
+    <string name="servers_player_count">%1$d/%2$d플레이어</string>
+    <string name="launcher_server_active">활성 서버</string>
+    <string name="launcher_server_offline">오프라인</string>
+    <string name="launcher_online_players">온라인 플레이어:</string>
+    <string name="download_management_title">게임 데이터 및 다운로드</string>
+    <string name="download_status_card_title">게임 데이터 상태</string>
+    <string name="download_tag_installed">설치됨</string>
+    <string name="download_tag_temp_zip">추출 준비 완료</string>
+    <string name="download_tag_downloading">다운로드 중</string>
+    <string name="download_tag_missing">찾을 수 없음</string>
+    <string name="download_path_label">확인된 경로:</string>
+    <string name="scoreboard_online_players">온라인 플레이어:%1$d</string>
+    <string name="scoreboard_search_hint">플레이어 검색...</string>
+    <string name="scoreboard_col_name">플레이어 이름</string>
+    <string name="scoreboard_col_score">점수</string>
+    <string name="scoreboard_col_ping">핑</string>
+    <string name="chat_input_hint">탭하여 입력하세요...</string>
+    <string name="chat_send">보내기</string>
+    <string name="dialog_password_hint">비밀번호를 입력하세요...</string>
+    <string name="dialog_text_hint">텍스트를 입력하세요...</string>
+    <string name="settings_perf_section">성능 및 FPS 설정</string>
+    <string name="settings_fps_sub">과열 및 프레임 저하를 방지하려면 30 또는 60FPS 제한을 선택하세요.</string>
+    <string name="fps_30_cool">30FPS(쿨)</string>
+    <string name="fps_60_normal">60FPS(일반)</string>
+    <string name="fps_90_max">90FPS(최대)</string>
+    <string name="draw_dist_low">낮음(부드러움)</string>
+    <string name="draw_dist_med">중간</string>
+    <string name="draw_dist_high">높음</string>
+    <string name="booster_cleaning">RAM 최적화 및 확보 중...</string>
+    <string name="booster_done">최적화 완료!</string>
+    <string name="booster_ram_info">해제됨:%1$dMB | 여유 RAM:%2$dMB</string>
+    <string name="server_sync_downloading">서버 업데이트 다운로드 중</string>
+    <string name="server_sync_checking">서버 모드 확인 및 가져오는 중...</string>
+    <string name="server_sync_fetching">다운로드 중...</string>
+    <string name="server_sync_file_progress">%2$d의 파일%1$d</string>
+    <string name="update_app_forced_title">필수 앱 업데이트</string>
+    <string name="update_app_available_title">새로운 앱 버전 출시</string>
+    <string name="update_app_download_btn">업데이트 다운로드</string>
+    <string name="update_app_later_btn">나중에 / 게임하기</string>
+    <string name="update_app_support_btn">클라이언트 지원</string>
+    <string name="update_app_no_link">다운로드 링크는 아직 서버에서 사용할 수 없습니다.</string>
+    <string name="update_data_forced_title">필수 게임 데이터 업데이트</string>
+    <string name="update_data_available_title">게임 데이터 업데이트 가능</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">서버 확인 중...</string>
+    <string name="download_status_new_version">새 버전을 사용할 수 있습니다!</string>
+    <string name="download_status_latest_version">최신 버전(%1$s)을 사용하고 있습니다.</string>
+    <string name="download_status_conn_error">서버와의 연결 오류</string>
+    <string name="download_status_check_error">업데이트 확인 중 오류 발생</string>
+    <string name="download_status_unchecked">체크하지 않음</string>
+    <string name="download_status_unknown">알 수 없음</string>
+    <string name="download_status_ready">다운로드 준비 완료</string>
+    <string name="download_status_already_installed">데이터가 이미 설치되어 있습니다. 다시 다운로드하려면 먼저 기존 데이터를 삭제하세요.</string>
+    <string name="download_status_insufficient_storage">수납공간이 부족해요! (%1$dMB 무료, 최소 1500MB 필요)</string>
+    <string name="download_status_resuming">게임 데이터 다운로드를 재개하는 중...</string>
+    <string name="download_status_starting">게임 데이터 다운로드 시작 중...</string>
+    <string name="download_status_progress">데이터 다운로드 중...(%1$d%%)</string>
+    <string name="download_status_unpacking">게임 데이터 추출 중(압축 풀기)...</string>
+    <string name="download_status_err_403">액세스가 거부되었습니다(상태 403 금지). 서버가 다운로드를 차단했습니다.</string>
+    <string name="download_status_err_404">서버에서 데이터 파일을 찾을 수 없습니다(404 Not Found).</string>
+    <string name="download_status_err_server">일시적인 서버 오류(코드%1$d). 나중에 다시 시도해 주세요.</string>
+    <string name="download_status_err_generic">데이터 다운로드 중 오류가 발생했습니다. 인터넷 연결을 확인하세요.</string>
+    <string name="download_status_reextracting">기존 데이터를 다시 추출하는 중...</string>
+    <string name="download_status_unpacking_file">재구축/추출 중:%1$s(%2$d%%)</string>
+    <string name="download_status_success">추출이 성공적으로 완료되었습니다! 게임 데이터를 플레이할 준비가 되었습니다.</string>
+    <string name="toast_download_required">서버에 가입하려면 먼저 게임 데이터를 다운로드해야 합니다.</string>
+    <string name="toast_support_tg">지원: t.me/%1$s</string>
+    <string name="toast_checking_server_update">서버 업데이트 확인 중...</string>
+    <string name="toast_game_launch_error">게임 실행 오류:%1$s</string>
+    <string name="toast_server_added">서버%1$s가 성공적으로 추가되었습니다.</string>
+    <string name="settings_quality_medium">중간</string>
+    <string name="settings_fps_counter_label">FPS 카운터 표시</string>
+    <string name="settings_pc_money_label">PC 머니 스타일</string>
+    <string name="settings_chat_section_label">채팅 설정</string>
+    <string name="settings_chat_bg_label">유리 채팅 배경</string>
+    <string name="settings_chat_font_weight_label">채팅 글꼴 두께</string>
+    <string name="settings_chat_weight_normal">보통</string>
+    <string name="settings_chat_weight_medium">중간</string>
+    <string name="settings_chat_weight_bold">굵게</string>
+    <string name="settings_chat_pos_x_label">채팅 가로 위치(X)</string>
+    <string name="settings_chat_pos_y_label">채팅 세로 위치(Y)</string>
+    <string name="settings_chat_scale_label">채팅 규모(규모)</string>
+    <string name="settings_minimap_section_label">미니맵 및 지도 설정</string>
+    <string name="settings_minimap_pos_x_label">미니맵 가로 위치(X)</string>
+    <string name="settings_minimap_pos_y_label">미니맵 세로 위치(Y)</string>
+    <string name="settings_minimap_scale_label">미니맵 크기(축척)</string>
+    <string name="settings_macro_binder_title">매크로 명령 바인더</string>
+    <string name="settings_macro_binder_sub">자주 사용하는 명령을 짧은 제목으로 저장하여 유리 채팅 버튼에 표시합니다.</string>
+    <string name="settings_macro_title_hint">제목(예: Medkit)</string>
+    <string name="settings_macro_cmd_hint">명령(예: /usemedkit)</string>
+    <string name="settings_macro_add_btn">+ 매크로 추가</string>
+    <string name="settings_hud_controls_title">맞춤형 HUD 및 컨트롤 설정</string>
+    <string name="settings_custom_hud_pro">맞춤형 전문가용 HUD</string>
+    <string name="settings_enable_custom_hud">맞춤 HUD 활성화</string>
+    <string name="settings_hud_pos_x_label">HUD 수평 위치(X)</string>
+    <string name="settings_hud_pos_y_label">HUD 수직 위치(Y)</string>
+    <string name="settings_hud_scale_label">HUD 전체 규모</string>
+    <string name="settings_minimap_settings_title">미니맵 설정</string>
+    <string name="settings_minimap_zoom_format">미니맵 줌:%1$.1fx</string>
+    <string name="settings_hp_gauge_title">체력 게이지(HP) 설정</string>
+    <string name="settings_show_hp_gauge">건강 게이지 표시</string>
+    <string name="settings_hp_pos_x">체력 게이지 X 위치</string>
+    <string name="settings_hp_pos_y">체력 게이지 Y 위치</string>
+    <string name="settings_hp_scale">체력 게이지 크기</string>
+    <string name="settings_shield_gauge_title">실드 게이지 설정</string>
+    <string name="settings_show_shield_gauge">실드 게이지 표시</string>
+    <string name="settings_shield_pos_x">실드 게이지 X 위치</string>
+    <string name="settings_shield_pos_y">실드 게이지 Y 위치</string>
+    <string name="settings_shield_scale">실드 게이지 크기</string>
+    <string name="settings_breath_gauge_title">산소/호흡 게이지 설정</string>
+    <string name="anticheat_unauthorized_files">게임 데이터 폴더에서 승인되지 않은 파일(Cheats/CLEO)이 감지되었습니다.</string>
+    <string name="migration_progress">/storage/emulated/0/GTA에서 새 위치로 레거시 데이터를 마이그레이션하는 중...</string>
+    <string name="modsync_running">동기화가 실행 중입니다.</string>
+    <string name="modsync_manifest_fetching">서버 매니페스트를 가져오는 중...</string>
+    <string name="modsync_manifest_err">서버 매니페스트를 가져오는 중 오류가 발생했습니다(코드%1$d).</string>
+    <string name="modsync_no_new_mods">서버에 대한 새로운 모드가 없습니다.</string>
+    <string name="modsync_cleaning_inactive">비활성 모드를 청소하는 중...</string>
+    <string name="modsync_all_up_to_date">모든 모드가 최신 상태입니다.</string>
+    <string name="modsync_complete_success">서버 업데이트가 성공적으로 완료되었습니다.</string>
+    <string name="modsync_success_count">모드 동기화 완료(%1$d파일 다운로드)</string>
+    <string name="modsync_err_generic">모드 동기화 오류:%1$s</string>
+    <string name="modsync_downloading_file">다운로드 중:%1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">산소/호흡 게이지 표시</string>
+    <string name="settings_breath_pos_x">산소 X 위치</string>
+    <string name="settings_breath_pos_y">산소 Y 위치</string>
+    <string name="settings_breath_scale">산소 게이지 크기</string>
+    <string name="settings_money_title">화폐 표시 설정</string>
+    <string name="settings_show_money">머니카드 보여주기</string>
+    <string name="settings_money_pos_x">돈 X 포지션</string>
+    <string name="settings_money_pos_y">머니 Y 포지션</string>
+    <string name="settings_money_scale">머니 카드 크기</string>
+    <string name="settings_weapon_title">무기 표시 설정</string>
+    <string name="settings_show_weapon">무기 카드 표시</string>
+    <string name="settings_weapon_pos_x">무기 X 위치</string>
+    <string name="settings_weapon_pos_y">무기 Y 위치</string>
+    <string name="settings_weapon_scale">무기 카드 크기</string>
+    <string name="settings_reset_hud_btn">HUD 위치 재설정</string>
+    <string name="settings_voice_chat_title_sec">음성채팅</string>
+    <string name="settings_voice_chat_btn_show">음성 채팅 버튼 표시</string>
+    <string name="settings_voice_pos_x">음성 버튼 가로 위치(X)</string>
+    <string name="settings_voice_pos_y">음성 버튼 수직 위치(Y)</string>
+    <string name="settings_voice_scale_label">음성 버튼 크기(스케일)</string>
+    <string name="settings_samp_menu_title">SAMP 메인 메뉴</string>
+    <string name="settings_samp_menu_pos_x">메뉴 수평 위치(X)</string>
+    <string name="settings_samp_menu_pos_y">메뉴 수직 위치(Y)</string>
+    <string name="settings_samp_menu_scale">메뉴 크기(스케일)</string>
+    <string name="settings_passenger_title">승객 탑승 버튼 (PASSENGER)</string>
+    <string name="settings_passenger_pos_x">승객 버튼 수평 위치(X)</string>
+    <string name="settings_passenger_pos_y">승객 버튼 수직 위치(Y)</string>
+    <string name="settings_passenger_scale_label">승객 버튼 크기(스케일)</string>
+    <string name="settings_vehicle_panel_section">차량 제어판 설정</string>
+    <string name="settings_vehicle_panel_show">차량 작업 패널 표시</string>
+    <string name="settings_engine_btn_show">엔진 토글 버튼</string>
+    <string name="settings_engine_cmd_label">엔진 명령:</string>
+    <string name="settings_lights_btn_show">조명 토글 버튼</string>
+    <string name="settings_lights_cmd_label">조명 명령:</string>
+    <string name="settings_lock_btn_show">도어 잠금 버튼</string>
+    <string name="settings_lock_cmd_label">잠금 명령:</string>
+    <string name="settings_vehicle_panel_pos_size">차량 패널 위치 및 크기</string>
+    <string name="settings_vehicle_panel_pos_x_label">차량 패널 수평 위치(X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">차량 패널 수직 위치(Y)</string>
+    <string name="settings_vehicle_panel_scale_label">차량 패널 크기(규모)</string>
+    <string name="settings_save_exit_btn">저장 및 종료</string>
+    <string name="download_status_extract_error">파일을 추출하는 중에 오류가 발생했습니다!</string>
+    <string name="download_status_cleaning">게임 데이터 정리 중...</string>
+    <string name="download_status_deleted_success">게임 데이터가 성공적으로 삭제되었습니다. 이제 다시 다운로드할 수 있습니다.</string>
+    <string name="download_status_cancelled">다운로드가 취소되었습니다.</string>
+</resources>

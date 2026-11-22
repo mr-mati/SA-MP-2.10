@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,6 +83,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class MainActivity : AppCompatActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.applyLanguage(newBase))
+    }
 
     private lateinit var settingsViewModel: SettingsViewModel
     private lateinit var downloadViewModel: DownloadViewModel
@@ -135,7 +140,7 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             LauncherTheme {
-                var currentScreen by remember { mutableIntStateOf(0) } // 0=Home, 1=Servers, 2=Downloads, 3=Settings
+                var currentScreen by rememberSaveable { mutableIntStateOf(intent.getIntExtra("TARGET_SCREEN", 0)) } // 0=Home, 1=Servers, 2=Downloads, 3=Settings
                 var isOnlineState by remember { mutableStateOf(true) }
 
                 var clientUpdateInfo by remember { mutableStateOf<ClientUpdateInfo?>(null) }
@@ -235,19 +240,19 @@ class MainActivity : AppCompatActivity() {
 
                 clientUpdateInfo?.let { info ->
                     UpdateDialog(
-                        title = if (info.isForced) "بروزرسانی اجباری برنامه" else "نسخه جدید برنامه موجود است",
+                        title = if (info.isForced) getString(R.string.update_app_forced_title) else getString(R.string.update_app_available_title),
                         releaseNotes = info.releaseNotes,
                         isForced = info.isForced,
-                        primaryButtonText = "دانلود بروزرسانی",
-                        secondaryButtonText = if (info.isForced) null else "بعداً / شروع بازی",
-                        supportButtonText = "پشتیبانی کلاینت",
+                        primaryButtonText = getString(R.string.update_app_download_btn),
+                        secondaryButtonText = if (info.isForced) null else getString(R.string.update_app_later_btn),
+                        supportButtonText = getString(R.string.update_app_support_btn),
                         onPrimaryClick = {
                             if (!info.downloadUrl.isNullOrBlank()) {
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl))
                                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                 applicationContext.startActivity(intent)
                             } else {
-                                Toast.makeText(applicationContext, "لینک دانلود هنوز در سرور قرار داده نشده است.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(applicationContext, getString(R.string.update_app_no_link), Toast.LENGTH_LONG).show()
                             }
                         },
                         onSecondaryClick = {
@@ -274,19 +279,19 @@ class MainActivity : AppCompatActivity() {
 
                 dataUpdateInfo?.let { info ->
                     UpdateDialog(
-                        title = if (info.isForced) "بروزرسانی اجباری دیتای بازی" else "بروزرسانی دیتای بازی موجود است",
+                        title = if (info.isForced) getString(R.string.update_data_forced_title) else getString(R.string.update_data_available_title),
                         releaseNotes = info.releaseNotes,
                         isForced = info.isForced,
-                        primaryButtonText = "دانلود دیتای بازی",
-                        secondaryButtonText = if (info.isForced) null else "رد کردن و شروع بازی",
-                        supportButtonText = "پشتیبانی کلاینت",
+                        primaryButtonText = getString(R.string.dialog_btn_download),
+                        secondaryButtonText = if (info.isForced) null else getString(R.string.update_app_later_btn),
+                        supportButtonText = getString(R.string.update_app_support_btn),
                         onPrimaryClick = {
                             if (!info.downloadUrl.isNullOrBlank()) {
                                 dataUpdateInfo = null
                                 currentScreen = 2
                                 downloadViewModel.startDownloadGameData(info.downloadUrl, info.latestVersion)
                             } else {
-                                Toast.makeText(applicationContext, "لینک دانلود دیتای بازی در سرور قرار داده نشده است.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(applicationContext, getString(R.string.update_app_no_link), Toast.LENGTH_LONG).show()
                             }
                         },
                         onSecondaryClick = {
@@ -303,7 +308,18 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
 
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                val currentLang = settingsState.selectedLanguage
+                val isRtl = currentLang == "fa" || currentLang == "ar" || currentLang == "prs"
+                val layoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+                val localizedContext = remember(currentLang) {
+                    LanguageManager.applyLanguage(this@MainActivity, currentLang)
+                }
+
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides layoutDirection,
+                    androidx.compose.ui.platform.LocalContext provides localizedContext
+                ) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -447,7 +463,7 @@ class MainActivity : AppCompatActivity() {
                         startGame()
                     } else {
                         downloadViewModel.checkGameDataPresence()
-                        Toast.makeText(applicationContext, "برای ورود به سرور ابتدا باید دیتای بازی را دانلود کنید.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(applicationContext, getString(R.string.toast_download_required), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -535,7 +551,7 @@ class MainActivity : AppCompatActivity() {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(applicationContext, "پشتیبانی: t.me/$username", Toast.LENGTH_LONG).show()
+            Toast.makeText(applicationContext, getString(R.string.toast_support_tg, username), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -544,7 +560,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 withContext(Dispatchers.Main) {
                     isSyncingModsStateRef?.invoke(true)
-                    syncProgressStateRef?.invoke(ModSyncProgress(statusText = "در حال بررسی بروزرسانی سرور..."))
+                    syncProgressStateRef?.invoke(ModSyncProgress(statusText = getString(R.string.toast_checking_server_update)))
                 }
 
                 ModSyncManager.syncMods(applicationContext) { progress ->
@@ -594,7 +610,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 e.printStackTrace()
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@MainActivity, "خطا در اجرای بازی: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@MainActivity, getString(R.string.toast_game_launch_error, e.message ?: ""), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -638,7 +654,7 @@ class MainActivity : AppCompatActivity() {
                 val finalPass = password
                 lifecycleScope.launch {
                     serversViewModel.addServer(finalName, ip, finalPort, finalPass)
-                    Toast.makeText(applicationContext, "سرور $finalName با موفقیت اضافه گردید.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(applicationContext, getString(R.string.toast_server_added, finalName), Toast.LENGTH_LONG).show()
                 }
             }
         } catch (e: Exception) {
@@ -671,28 +687,28 @@ fun GlassmorphicBottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             BottomNavItem(
-                title = "خانه",
+                title = stringResource(R.string.nav_home),
                 icon = Icons.Default.Home,
                 isSelected = selectedIndex == 0,
                 onClick = { onTabSelected(0) }
             )
 
             BottomNavItem(
-                title = "سرورها",
+                title = stringResource(R.string.nav_servers),
                 icon = Icons.Default.Dns,
                 isSelected = selectedIndex == 1,
                 onClick = { onTabSelected(1) }
             )
 
             BottomNavItem(
-                title = "دانلودها",
+                title = stringResource(R.string.nav_downloads),
                 icon = Icons.Default.Download,
                 isSelected = selectedIndex == 2,
                 onClick = { onTabSelected(2) }
             )
 
             BottomNavItem(
-                title = "تنظیمات",
+                title = stringResource(R.string.nav_settings),
                 icon = Icons.Default.Settings,
                 isSelected = selectedIndex == 3,
                 onClick = { onTabSelected(3) }

@@ -32,7 +32,7 @@ CRemotePlayer::CRemotePlayer()
 	m_byteSpecialAction = SPECIAL_ACTION_NONE;
 	m_bIsNPC = false;
 	m_bAppliedAnimation = false;
-	m_dwLastRecvTick = GetTickCount();
+	m_dwLastRecvTick = 0;
 	m_dwLastInCarInterpolateTick = GetTickCount();
 	m_dwLastOnFootInterpolateTick = GetTickCount();
 	m_bWasAnimSettedFlag = false;
@@ -74,8 +74,10 @@ void CRemotePlayer::Process()
 			m_byteUpdateFromNetwork == UPDATE_TYPE_ONFOOT &&
 			!m_pPlayerPed->IsInVehicle())
 		{
-			UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
-			UpdateOnFootTargetPosition();
+			if (m_dwLastRecvTick > 0) {
+				UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
+				UpdateOnFootTargetPosition();
+			}
 
 			// UPDATE CURRENT WEAPON
 			uint8_t byteCurrentWeapon = m_ofSync.byteCurrentWeapon & 0x3F;

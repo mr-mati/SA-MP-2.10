@@ -52,14 +52,137 @@ public class SplashActivity extends AppCompatActivity {
         }
     };
 
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(xyz.mr_mati.samp.launcher.util.LanguageManager.applyLanguage(newBase, null));
+    }
+
     private synchronized void navigateToMain() {
         if (!mNavigated) {
             mNavigated = true;
             mTimeoutHandler.removeCallbacks(mTimeoutRunnable);
-            Intent intent = new Intent(SplashActivity.this, MainActivity.class);
-            startActivity(intent);
-            finish();
+
+            if (xyz.mr_mati.samp.launcher.util.LanguageManager.getSavedLanguage(this) == null) {
+                showLanguageSelectionDialog();
+            } else {
+                startMainActivity();
+            }
         }
+    }
+
+    private void startMainActivity() {
+        Intent intent = new Intent(SplashActivity.this, MainActivity.class);
+        startActivity(intent);
+        finish();
+    }
+
+    private void showLanguageSelectionDialog() {
+        final java.util.List<xyz.mr_mati.samp.launcher.util.LanguageOption> langList = xyz.mr_mati.samp.launcher.util.LanguageManager.SUPPORTED_LANGUAGES;
+        final String[] selectedCode = { langList.get(0).getCode() };
+
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+
+        // Main Container
+        android.widget.LinearLayout mainLayout = new android.widget.LinearLayout(this);
+        mainLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        mainLayout.setPadding(48, 48, 48, 48);
+
+        // Dark background with rounded corners and Mega Green border
+        android.graphics.drawable.GradientDrawable bgDrawable = new android.graphics.drawable.GradientDrawable();
+        bgDrawable.setColor(0xFF0F172A);
+        bgDrawable.setCornerRadius(32f);
+        bgDrawable.setStroke(3, 0xFF22C55E);
+        mainLayout.setBackground(bgDrawable);
+
+        // Title
+        android.widget.TextView titleTv = new android.widget.TextView(this);
+        titleTv.setText("Select Language / انتخاب زبان");
+        titleTv.setTextColor(0xFF22C55E);
+        titleTv.setTextSize(18);
+        titleTv.setTypeface(null, android.graphics.Typeface.BOLD);
+        titleTv.setGravity(android.view.Gravity.CENTER);
+        mainLayout.addView(titleTv);
+
+        // Subtitle
+        android.widget.TextView subTv = new android.widget.TextView(this);
+        subTv.setText("Choose your language / زبان مورد نظر را انتخاب کنید");
+        subTv.setTextColor(0xAA94A3B8);
+        subTv.setTextSize(12);
+        subTv.setGravity(android.view.Gravity.CENTER);
+        subTv.setPadding(0, 8, 0, 24);
+        mainLayout.addView(subTv);
+
+        // ScrollView for List
+        android.widget.ScrollView scrollView = new android.widget.ScrollView(this);
+        scrollView.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 600));
+
+        android.widget.RadioGroup radioGroup = new android.widget.RadioGroup(this);
+        radioGroup.setOrientation(android.widget.LinearLayout.VERTICAL);
+
+        for (int i = 0; i < langList.size(); i++) {
+            xyz.mr_mati.samp.launcher.util.LanguageOption opt = langList.get(i);
+            android.widget.RadioButton rb = new android.widget.RadioButton(this);
+            rb.setId(i);
+            rb.setText(opt.getFlagEmoji() + "  " + opt.getDisplayName() + " (" + opt.getEnglishName() + ")");
+            rb.setTextColor(0xFFF8FAFC);
+            rb.setTextSize(14);
+            rb.setPadding(24, 20, 24, 20);
+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                rb.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFF22C55E));
+            }
+
+            if (i == 0) rb.setChecked(true);
+
+            radioGroup.addView(rb);
+        }
+
+        radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId >= 0 && checkedId < langList.size()) {
+                selectedCode[0] = langList.get(checkedId).getCode();
+            }
+        });
+
+        scrollView.addView(radioGroup);
+        mainLayout.addView(scrollView);
+
+        // Confirm Button
+        android.widget.Button confirmBtn = new android.widget.Button(this);
+        confirmBtn.setText("Confirm / تایید");
+        confirmBtn.setTextColor(0xFF000000);
+        confirmBtn.setTextSize(15);
+        confirmBtn.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        android.graphics.drawable.GradientDrawable btnDrawable = new android.graphics.drawable.GradientDrawable();
+        btnDrawable.setColor(0xFF22C55E);
+        btnDrawable.setCornerRadius(24f);
+        confirmBtn.setBackground(btnDrawable);
+
+        android.widget.LinearLayout.LayoutParams btnParams = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 120);
+        btnParams.setMargins(0, 32, 0, 0);
+        confirmBtn.setLayoutParams(btnParams);
+
+        confirmBtn.setOnClickListener(v -> {
+            xyz.mr_mati.samp.launcher.util.LanguageManager.setLanguage(SplashActivity.this, selectedCode[0]);
+            dialog.dismiss();
+            startMainActivity();
+        });
+
+        mainLayout.addView(confirmBtn);
+
+        dialog.setContentView(mainLayout);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            dialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.88),
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
+        dialog.show();
     }
 
     private final ServiceConnection mConnection = new ServiceConnection() {

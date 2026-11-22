@@ -2675,6 +2675,11 @@ static void (*CPhysical_Add_orig)(CPhysical* thiz) = nullptr;
 static void CPhysical_Add_hook(CPhysical* thiz) {
     if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !thiz->m_matrix) return;
 
+    if (CPools::ms_pEntryInfoNodePool && CPools::ms_pEntryInfoNodePool->GetNoOfFreeSpaces() < 64) {
+        FLog("CPhysical_Add_hook::LOW_POOL | EntryInfoNodePool free=%d", CPools::ms_pEntryInfoNodePool->GetNoOfFreeSpaces());
+        return;
+    }
+
     const CVector& pos = thiz->GetPosition();
     if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z) ||
         std::abs(pos.x) > 10000.0f || std::abs(pos.y) > 10000.0f) {

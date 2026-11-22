@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Персидский СА-МП</string>
+    <string name="action_settings">Настройки</string>
+
+    <!-- Splash Screen & Language Choice -->
+    <string name="splash_title">ПЕРСИЙСКИЙ СА-МП</string>
+    <string name="splash_subtitle">ПУБЛИЧНЫЙ МОБИЛЬНЫЙ ЛАунчер SAMP</string>
+    <string name="splash_loading">ЗАГРУЗКА . . .</string>
+    <string name="splash_original_launcher">Используйте публичный лаунчер</string>
+    <string name="select_language_title">Выберите предпочитаемый язык</string>
+    <string name="select_language_subtitle">Пожалуйста, выберите язык, чтобы продолжить</string>
+
+    <!-- Main Launcher Screen -->
+    <string name="launcher_welcome_greeting">Привет,%1$s</string>
+    <string name="launcher_default_player">Игрок</string>
+    <string name="launcher_welcome_sub">Добро пожаловать в публичный лаунчер персидской SA-MP!</string>
+    <string name="launcher_edit_nickname">Изменить имя</string>
+    <string name="launcher_perm_title">Голосовой чат и разрешения на хранение</string>
+    <string name="launcher_perm_desc">Разрешения необходимы для голосового чата и управления данными.</string>
+    <string name="launcher_perm_grant">Грант</string>
+    <string name="launcher_enter_server">Присоединиться к серверу</string>
+    <string name="launcher_menu_downloads">Загрузки</string>
+    <string name="launcher_menu_downloads_sub">Загрузка и управление данными</string>
+    <string name="launcher_menu_guide">Руководство</string>
+    <string name="launcher_menu_guide_sub">Правила и информация лаунчера</string>
+    <string name="launcher_menu_about">О</string>
+    <string name="launcher_menu_about_sub">Персидская пусковая установка</string>
+    <string name="launcher_menu_contact">Свяжитесь с нами</string>
+    <string name="launcher_menu_contact_sub">Канал поддержки Telegram</string>
+    <string name="launcher_server_info_title">Активный сервер на главном экране</string>
+    <string name="launcher_server_mode">Персидский клиент SA-MP</string>
+    <string name="launcher_server_desc">Лучший интерфейс SA-MP для Android с оптимизированной графикой, полной поддержкой серверов и выделенным голосовым чатом.</string>
+    <string name="launcher_server_address">Адрес:%1$s:%2$d</string>
+    <string name="launcher_close">Закрыть</string>
+    <string name="launcher_guide_title">Руководство пользователя персидского SA-MP</string>
+    <string name="launcher_guide_content">1. Ваш никнейм должен быть в формате Имя_Имя.
+2. Вы можете добавлять или редактировать серверы на вкладке Серверы.
+3. При закреплении сервера он отображается на главном экране.
+4. Читерство на серверах приведет к бану.</string>
+    <string name="launcher_about_title">О персидском СА-МП</string>
+    <string name="launcher_about_content">Персидский общедоступный лаунчер SA-MP обеспечивает быстрое и простое подключение ко всем серверам SA-MP Android.</string>
+    <string name="launcher_subtitle">Публичный клиент SA-MP для Android</string>
+    <string name="launcher_pinned_servers_title">Ваши закрепленные серверы</string>
+    <string name="launcher_view_all_servers">Просмотреть все серверы</string>
+    <string name="launcher_no_pinned_title">Сервер еще не закреплен</string>
+    <string name="launcher_no_pinned_desc">Закрепите сервер на вкладке Серверы для быстрого доступа здесь.</string>
+    <string name="launcher_go_to_servers">Перейти к серверам</string>
+    <string name="launcher_featured_servers">Рекомендуемые серверы</string>
+    <string name="launcher_join_game">Присоединиться к игре</string>
+
+    <!-- Map & GPS Navigation Strings -->
+    <string name="map_dialog_title">Карта Сан-Андреас</string>
+    <string name="map_dialog_sub_3d">3D-просмотр | Нажмите на карту, чтобы установить путевую точку.</string>
+    <string name="map_dialog_sub_2d">2D-просмотр | Нажмите на карту, чтобы установить путевую точку.</string>
+    <string name="map_close">Закрыть карту</string>
+    <string name="map_your_location">Текущее местоположение: X:%1$.0f| Y:%2$.0f</string>
+    <string name="map_route_distance_km">Дорожный маршрут |%1$.1fкм</string>
+    <string name="map_route_distance_m">Дорожный маршрут |%1$dм</string>
+    <string name="map_delete_route">Удалить путевую точку</string>
+    <string name="map_toggle_3d">Переключить вид 3D/2D</string>
+    <string name="map_toggle_satellite">Переключить стиль карты (спутниковый/стандартный)</string>
+    <string name="map_zoom_in">Увеличить масштаб</string>
+    <string name="map_zoom_out">Уменьшить масштаб</string>
+    <string name="map_center_player">Перецентрировать на проигрывателе</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Настройки игры</string>
+    <string name="settings_language">Язык приложения</string>
+    <string name="settings_language_sub">Выберите язык пользовательского интерфейса лаунчера</string>
+    <string name="settings_back">Назад</string>
+    <string name="settings_save">Сохранить настройки</string>
+    <string name="settings_account_title">Псевдоним</string>
+    <string name="settings_account_hint">например: Джон_Доу</string>
+    <string name="settings_graphics_title">Графика и визуальные эффекты</string>
+    <string name="settings_fps_limit">Лимит ФПС</string>
+    <string name="settings_draw_distance">Расстояние рисования</string>
+    <string name="settings_shadows">Качество теней</string>
+    <string name="settings_shadow_off">Выкл.</string>
+    <string name="settings_shadow_low">Низкий</string>
+    <string name="settings_shadow_medium">Средний</string>
+    <string name="settings_shadow_high">Высокий</string>
+    <string name="settings_fps_counter">Дисплей счетчика FPS</string>
+    <string name="settings_pc_money">Стиль денег для ПК</string>
+    <string name="settings_hud_title">HUD и настройки чата</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_general">Общий</string>
+    <string name="tab_chat_map">Чат и карта</string>
+    <string name="tab_hud">HUD</string>
+    <string name="tab_vehicle">Транспортное средство</string>
+
+    <!-- General Settings -->
+    <string name="settings_general_title">Общие характеристики</string>
+    <string name="settings_voice_chat_title">Голосовой чат</string>
+    <string name="settings_voice_chat_sub">Включить внутриигровую систему голосовой связи</string>
+    <string name="settings_fast_connect_title">Быстрое подключение</string>
+    <string name="settings_fast_connect_sub">Сократите время ожидания при повторном подключении</string>
+    <string name="settings_fps_counter_title">Дисплей счетчика FPS</string>
+    <string name="settings_fps_counter_sub">Отображение частоты кадров в реальном времени в верхней части экрана</string>
+    <string name="settings_auto_reconnect_title">Автоматическое повторное подключение</string>
+    <string name="settings_auto_reconnect_sub">Автоматически переподключаться, если соединение обрывается</string>
+    <string name="settings_widescreen_title">Исправление широкоэкранного режима</string>
+    <string name="settings_widescreen_sub">Оптимизация соотношения сторон для современных дисплеев</string>
+    <string name="settings_streamer_title">Режим стримера</string>
+    <string name="settings_streamer_sub">Скрыть IP-адрес сервера и конфиденциальную информацию во время записи</string>
+
+    <!-- Chat & Map Settings -->
+    <string name="settings_chat_section_title">Настройки чата, шрифта и мини-карты</string>
+    <string name="settings_chat_bg_title">Стеклянный фон чата</string>
+    <string name="settings_chat_bg_sub">Отображать полупрозрачный фон позади текста чата</string>
+    <string name="settings_chat_font_weight_title">Вес шрифта чата</string>
+    <string name="settings_chat_weight_normal_label">Нормальный</string>
+    <string name="settings_chat_weight_medium_label">Средний</string>
+    <string name="settings_chat_weight_bold_label">Жирный</string>
+    <string name="settings_chat_pos_x_title">Горизонтальное положение чата:%1$d</string>
+    <string name="settings_chat_pos_y_title">Вертикальное положение чата:%1$d</string>
+    <string name="settings_chat_scale_title">Размер чата:%1$.2fx</string>
+    <string name="settings_minimap_title">Миникарта и настройки карты</string>
+    <string name="settings_minimap_pos_x">Горизонтальное положение MiniMap:%1$d</string>
+    <string name="settings_minimap_pos_y">Вертикальное положение MiniMap:%1$d</string>
+    <string name="settings_minimap_scale">Размер мини-карты:%1$.2fx</string>
+
+    <!-- HUD Settings -->
+    <string name="settings_hud_section_title">Предварительный просмотр в реальном времени и настройки HUD</string>
+    <string name="settings_hud_canvas_label">Предварительный просмотр внутриигровых элементов в реальном времени:</string>
+    <string name="settings_hud_custom_title">Включить пользовательский HUD</string>
+    <string name="settings_hud_custom_sub">Отображение здоровья, брони, денег и оружия в современном стиле.</string>
+    <string name="settings_hud_hp">полоска HP</string>
+    <string name="settings_hud_shield">Броня Бар</string>
+    <string name="settings_hud_money">Деньги</string>
+    <string name="settings_hud_weapon">Оружие</string>
+    <string name="settings_hud_pos_x">Горизонтальное положение HUD:%1$d</string>
+    <string name="settings_hud_pos_y">Вертикальное положение HUD:%1$d</string>
+    <string name="settings_hud_scale">Масштаб HUD:%1$.2fx</string>
+    <string name="settings_voice_scale">Масштаб голосовых кнопок:%1$.2fx</string>
+    <string name="settings_reset_hud_positions">Сбросить позиции</string>
+
+    <!-- Vehicle Settings -->
+    <string name="settings_vehicle_section_title">Настройки и элементы управления автомобилем</string>
+    <string name="settings_vehicle_preview_near">Предварительный просмотр, когда рядом с автомобилем:</string>
+    <string name="settings_vehicle_preview_inside">Предварительный просмотр внутри автомобиля:</string>
+    <string name="settings_vehicle_panel_title">Включить панель управления транспортным средством</string>
+    <string name="settings_vehicle_panel_sub">Отображение кнопок двигателя, света и блокировки во время вождения</string>
+    <string name="settings_vehicle_engine_title">Кнопка запуска двигателя</string>
+    <string name="settings_vehicle_light_title">Кнопка освещения</string>
+    <string name="settings_vehicle_lock_title">Кнопка дверного замка</string>
+    <string name="settings_vehicle_passenger_scale">Размер пассажирской кнопки:%1$.2fx</string>
+    <string name="settings_vehicle_passenger_pos_x">Горизонтальное положение пассажира:%1$d</string>
+    <string name="settings_vehicle_passenger_pos_y">Вертикальное положение пассажира:%1$d</string>
+    <string name="settings_vehicle_panel_pos_x">Горизонтальное положение панели автомобиля:%1$d</string>
+    <string name="settings_vehicle_panel_pos_y">Вертикальное положение панели автомобиля:%1$d</string>
+    <string name="settings_vehicle_panel_scale">Размер панели автомобиля:%1$.2fx</string>
+    <string name="settings_btn_passenger">Г – Пассажирский</string>
+    <string name="settings_btn_engine">Двигатель</string>
+    <string name="settings_btn_light">Свет</string>
+    <string name="settings_btn_lock">Блокировка</string>
+
+    <!-- Servers Screen -->
+    <string name="servers_title">Управление сервером</string>
+    <string name="servers_subtitle">Добавляйте и управляйте своими любимыми серверами</string>
+    <string name="servers_add_button">Добавить сервер</string>
+    <string name="servers_search_placeholder">Поиск имени или IP-адреса сервера...</string>
+    <string name="servers_dialog_add_title">Добавить новый сервер</string>
+    <string name="servers_dialog_edit_title">Редактировать сервер</string>
+    <string name="servers_dialog_name">Имя сервера</string>
+    <string name="servers_dialog_ip">IP-адрес сервера</string>
+    <string name="servers_dialog_port">Порт</string>
+    <string name="servers_dialog_pass">Пароль (необязательно)</string>
+    <string name="servers_dialog_save">Сохранить сервер</string>
+    <string name="servers_dialog_delete_title">Удалить сервер</string>
+    <string name="servers_dialog_delete_desc">Вы уверены, что хотите удалить%1$sиз своего списка?</string>
+    <string name="servers_dialog_delete_confirm">Да, удалить</string>
+    <string name="servers_dialog_ip_hint">Адрес сервера (например, play.server.com:7777)</string>
+    <string name="servers_dialog_name_hint">Пользовательский заголовок (необязательно)</string>
+    <string name="servers_dialog_pass_hint">Пароль сервера (необязательно)</string>
+    <string name="servers_err_ip_required">Требуется адрес сервера.</string>
+    <string name="servers_err_ip_invalid">Неверный IP-адрес.</string>
+    <string name="launcher_edit_nickname_title">Изменить псевдоним</string>
+    <string name="launcher_edit_nickname_hint">Ваш никнейм должен быть в формате Имя_Имя (например, John_Doe).</string>
+    <string name="launcher_edit_nickname_sub">Нажмите, чтобы изменить свой никнейм</string>
+    <string name="launcher_menu_servers_sub">Добавляйте серверы и управляйте ими</string>
+    <string name="launcher_menu_settings_sub">Графика и параметры чата</string>
+    <string name="launcher_change_server">Изменить сервер</string>
+
+    <!-- Downloads Screen -->
+    <string name="download_title">Загрузка игровых данных</string>
+    <string name="download_status_installed">Данные установлены и готовы к игре.</string>
+    <string name="download_status_temp_zip">Загруженный файл данных существует (готов к извлечению)</string>
+    <string name="download_status_missing">Данные не найдены (требуется загрузка)</string>
+    <string name="download_btn_start">Начать новую загрузку</string>
+    <string name="download_btn_resume">Возобновить загрузку</string>
+    <string name="download_btn_extract">Повторно извлечь существующие данные</string>
+    <string name="download_btn_pause">Пауза загрузки</string>
+    <string name="download_btn_cancel">Отмена</string>
+    <string name="download_btn_delete">Удалить игровые данные</string>
+    <string name="download_preparing">Подготовка...</string>
+    <string name="download_extracting">Извлечение...</string>
+    <string name="download_downloading">Загрузка...</string>
+    <string name="download_paused">Загрузка приостановлена</string>
+    <string name="download_speed">Скорость:%1$s</string>
+    <string name="download_check_updates">Проверьте обновления сервера</string>
+    <string name="download_data_presence_ok">Данные игры проверены на устройстве.</string>
+    <string name="download_data_presence_missing">Для игры требуется полная загрузка данных.</string>
+    <string name="download_install_path">Путь установки:%1$s</string>
+    <string name="download_delete_title">Удалить игровые данные</string>
+    <string name="download_delete_desc">Вы уверены, что хотите удалить все игровые данные? Вам нужно будет повторно загрузить его, чтобы играть.</string>
+    <string name="download_delete_confirm">Да, удалить</string>
+
+    <!-- Dialogs and Notifications -->
+    <string name="dialog_missing_data_title">Данные игры отсутствуют или неполны!</string>
+    <string name="dialog_missing_data_desc">Для игры необходимо загрузить игровые данные.
+Хотите открыть «Загрузки» сейчас?</string>
+    <string name="dialog_btn_download">Загрузить данные</string>
+    <string name="dialog_btn_cancel">Отмена</string>
+    <string name="dialog_btn_confirm">Подтвердить</string>
+    <string name="dialog_btn_ok">ОК</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">Поддержка и контакты</string>
+    <string name="support_sub">Свяжитесь с нами для получения поддержки, отчетов об ошибках и обновлений сервера:</string>
+    <string name="support_discord">Дискорд-сервер</string>
+    <string name="support_telegram">Канал поддержки Telegram</string>
+    <string name="support_website">Официальный сайт</string>
+
+    <!-- Service Notification Strings -->
+    <string name="notification_channel_name">Загрузка игровых данных</string>
+    <string name="notification_channel_desc">Прогресс загрузки и извлечения персидского SA-MP</string>
+    <string name="notification_title_extracting">Извлечение данных персидской игры SA-MP</string>
+    <string name="notification_title_paused">Загрузка игровых данных (приостановлено)</string>
+    <string name="notification_title_downloading">Загрузка данных персидской игры SA-MP</string>
+    <string name="notification_action_resume">Резюме</string>
+    <string name="notification_action_pause">Пауза</string>
+    <string name="notification_action_cancel">Отмена</string>
+
+    <string name="settings_save_btn">Сохранение настроек и синхронизация с игрой</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_servers">Серверы</string>
+    <string name="nav_downloads">Загрузки</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Extracted UI Strings -->
+    <string name="servers_join_connect">Подключиться и присоединиться к серверу</string>
+    <string name="servers_no_search_results">Серверы, соответствующие запросу, не найдены.</string>
+    <string name="servers_empty_list">В списке нет серверов.
+Нажмите «Добавить сервер», чтобы добавить новый сервер.</string>
+    <string name="servers_official_tag">Официальный сервер</string>
+    <string name="servers_player_count">Игроки%1$d/%2$d</string>
+    <string name="launcher_server_active">Активный сервер</string>
+    <string name="launcher_server_offline">Оффлайн</string>
+    <string name="launcher_online_players">Онлайн-игроки:</string>
+    <string name="download_management_title">Игровые данные и загрузки</string>
+    <string name="download_status_card_title">Статус игровых данных</string>
+    <string name="download_tag_installed">Установлено</string>
+    <string name="download_tag_temp_zip">Готов к извлечению</string>
+    <string name="download_tag_downloading">Загрузка</string>
+    <string name="download_tag_missing">Не найден</string>
+    <string name="download_path_label">Проверенный путь:</string>
+    <string name="scoreboard_online_players">Онлайн-игроки:%1$d</string>
+    <string name="scoreboard_search_hint">Найти игрока...</string>
+    <string name="scoreboard_col_name">Имя игрока</string>
+    <string name="scoreboard_col_score">Оценка</string>
+    <string name="scoreboard_col_ping">Пинг</string>
+    <string name="chat_input_hint">Нажмите, чтобы ввести...</string>
+    <string name="chat_send">Отправить</string>
+    <string name="dialog_password_hint">Введите пароль...</string>
+    <string name="dialog_text_hint">Введите текст...</string>
+    <string name="settings_perf_section">Настройки производительности и FPS</string>
+    <string name="settings_fps_sub">Выберите ограничение в 30 или 60 кадров в секунду, чтобы предотвратить перегрев и падение кадров.</string>
+    <string name="fps_30_cool">30 кадров в секунду (круто)</string>
+    <string name="fps_60_normal">60 кадров в секунду (нормально)</string>
+    <string name="fps_90_max">90 кадров в секунду (макс.)</string>
+    <string name="draw_dist_low">Низкий (гладкий)</string>
+    <string name="draw_dist_med">Средний</string>
+    <string name="draw_dist_high">Высокий</string>
+    <string name="booster_cleaning">Оптимизация и освобождение оперативной памяти...</string>
+    <string name="booster_done">Оптимизация завершена!</string>
+    <string name="booster_ram_info">Освобожден:%1$dМБ | Свободная оперативная память:%2$dМБ</string>
+    <string name="server_sync_downloading">Загрузка обновления сервера</string>
+    <string name="server_sync_checking">Проверка и загрузка модов сервера...</string>
+    <string name="server_sync_fetching">Загрузка...</string>
+    <string name="server_sync_file_progress">Файл%1$dиз%2$d</string>
+    <string name="update_app_forced_title">Обязательное обновление приложения</string>
+    <string name="update_app_available_title">Доступна новая версия приложения</string>
+    <string name="update_app_download_btn">Скачать обновление</string>
+    <string name="update_app_later_btn">Позже / Играть в игру</string>
+    <string name="update_app_support_btn">Поддержка клиентов</string>
+    <string name="update_app_no_link">Ссылка для скачивания пока недоступна на сервере.</string>
+    <string name="update_data_forced_title">Обязательное обновление игровых данных</string>
+    <string name="update_data_available_title">Доступно обновление игровых данных</string>
+
+    <!-- App-wide System & Setting Strings -->
+    <string name="download_status_checking_server">Проверка сервера...</string>
+    <string name="download_status_new_version">Доступна новая версия!</string>
+    <string name="download_status_latest_version">Вы используете последнюю версию (%1$s)</string>
+    <string name="download_status_conn_error">Ошибка соединения с сервером</string>
+    <string name="download_status_check_error">Ошибка проверки обновлений</string>
+    <string name="download_status_unchecked">Не проверено</string>
+    <string name="download_status_unknown">Неизвестно</string>
+    <string name="download_status_ready">Готово к загрузке</string>
+    <string name="download_status_already_installed">Данные уже установлены. Чтобы загрузить снова, сначала удалите существующие данные.</string>
+    <string name="download_status_insufficient_storage">Недостаточно места для хранения! (%1$dМБ бесплатно, требуется не менее 1500 МБ)</string>
+    <string name="download_status_resuming">Возобновление загрузки игровых данных...</string>
+    <string name="download_status_starting">Начинаю загрузку игровых данных...</string>
+    <string name="download_status_progress">Загрузка данных... (%1$d%%)</string>
+    <string name="download_status_unpacking">Извлечение игровых данных (Распаковка)...</string>
+    <string name="download_status_err_403">Доступ запрещен (статус 403 Запрещен). Сервер заблокировал загрузку.</string>
+    <string name="download_status_err_404">Файл данных не найден на сервере (404 Не найден).</string>
+    <string name="download_status_err_server">Временная ошибка сервера (код%1$d). Пожалуйста, повторите попытку позже.</string>
+    <string name="download_status_err_generic">Ошибка загрузки данных! Пожалуйста, проверьте подключение к Интернету.</string>
+    <string name="download_status_reextracting">Повторное извлечение существующих данных...</string>
+    <string name="download_status_unpacking_file">Восстановление/извлечение:%1$s(%2$d%%)</string>
+    <string name="download_status_success">Извлечение завершено успешно! Данные игры готовы к игре.</string>
+    <string name="toast_download_required">Чтобы присоединиться к серверу, сначала необходимо загрузить игровые данные.</string>
+    <string name="toast_support_tg">Поддержка: t.me/%1$s</string>
+    <string name="toast_checking_server_update">Проверяем обновление сервера...</string>
+    <string name="toast_game_launch_error">Ошибка запуска игры:%1$s.</string>
+    <string name="toast_server_added">Сервер%1$sуспешно добавлен.</string>
+    <string name="settings_quality_medium">Средний</string>
+    <string name="settings_fps_counter_label">Дисплей счетчика FPS</string>
+    <string name="settings_pc_money_label">Стиль денег для ПК</string>
+    <string name="settings_chat_section_label">Настройки чата</string>
+    <string name="settings_chat_bg_label">Стеклянный фон чата</string>
+    <string name="settings_chat_font_weight_label">Вес шрифта чата</string>
+    <string name="settings_chat_weight_normal">Нормальный</string>
+    <string name="settings_chat_weight_medium">Средний</string>
+    <string name="settings_chat_weight_bold">Жирный</string>
+    <string name="settings_chat_pos_x_label">Горизонтальное положение чата (X)</string>
+    <string name="settings_chat_pos_y_label">Вертикальное положение чата (Y)</string>
+    <string name="settings_chat_scale_label">Размер чата (масштаб)</string>
+    <string name="settings_minimap_section_label">Миникарта и настройки карты</string>
+    <string name="settings_minimap_pos_x_label">Горизонтальное положение мини-карты (X)</string>
+    <string name="settings_minimap_pos_y_label">Вертикальное положение мини-карты (Y)</string>
+    <string name="settings_minimap_scale_label">Размер мини-карты (масштаб)</string>
+    <string name="settings_macro_binder_title">Папка макрокоманд</string>
+    <string name="settings_macro_binder_sub">Сохраняйте часто используемые команды с короткими названиями для отображения на стеклянных кнопках чата.</string>
+    <string name="settings_macro_title_hint">Название (например, «Аптечка»)</string>
+    <string name="settings_macro_cmd_hint">Команда (например, /usemedkit)</string>
+    <string name="settings_macro_add_btn">+ Добавить макрос</string>
+    <string name="settings_hud_controls_title">Пользовательские настройки HUD и элементов управления</string>
+    <string name="settings_custom_hud_pro">Пользовательский профессиональный HUD</string>
+    <string name="settings_enable_custom_hud">Включить пользовательский HUD</string>
+    <string name="settings_hud_pos_x_label">Горизонтальное положение HUD (X)</string>
+    <string name="settings_hud_pos_y_label">Вертикальное положение HUD (Y)</string>
+    <string name="settings_hud_scale_label">Общая шкала HUD</string>
+    <string name="settings_minimap_settings_title">Настройки мини-карты</string>
+    <string name="settings_minimap_zoom_format">Масштаб мини-карты:%1$.1fx</string>
+    <string name="settings_hp_gauge_title">Настройки индикатора здоровья (HP)</string>
+    <string name="settings_show_hp_gauge">Показать шкалу здоровья</string>
+    <string name="settings_hp_pos_x">Позиция X шкалы здоровья</string>
+    <string name="settings_hp_pos_y">Индикатор здоровья, положение Y</string>
+    <string name="settings_hp_scale">Размер шкалы здоровья</string>
+    <string name="settings_shield_gauge_title">Настройки шкалы щита</string>
+    <string name="settings_show_shield_gauge">Показать шкалу щита</string>
+    <string name="settings_shield_pos_x">Позиция X щита шкалы</string>
+    <string name="settings_shield_pos_y">Позиция датчика экрана по оси Y</string>
+    <string name="settings_shield_scale">Размер датчика экрана</string>
+    <string name="settings_breath_gauge_title">Настройки датчика кислорода/дыхания</string>
+    <string name="anticheat_unauthorized_files">В папке данных игры обнаружены неавторизованные файлы (Cheats/CLEO).</string>
+    <string name="migration_progress">Перенос устаревших данных из /storage/emulated/0/GTA в новое место...</string>
+    <string name="modsync_running">Синхронизация идет.</string>
+    <string name="modsync_manifest_fetching">Получение манифеста сервера...</string>
+    <string name="modsync_manifest_err">Ошибка получения манифеста сервера (код%1$d).</string>
+    <string name="modsync_no_new_mods">Новых модов для сервера не найдено.</string>
+    <string name="modsync_cleaning_inactive">Очистка неактивных модов...</string>
+    <string name="modsync_all_up_to_date">Все моды актуальные.</string>
+    <string name="modsync_complete_success">Обновление сервера успешно завершено.</string>
+    <string name="modsync_success_count">Синхронизация модов завершена (файлы%1$dзагружены)</string>
+    <string name="modsync_err_generic">Ошибка синхронизации мода:%1$s</string>
+    <string name="modsync_downloading_file">Скачивание:%1$s</string>
+
+    <!-- HUD & Detailed Status Strings -->
+    <string name="settings_breath_show">Показать датчик кислорода/дыхания</string>
+    <string name="settings_breath_pos_x">Положение кислорода X</string>
+    <string name="settings_breath_pos_y">Положение кислорода Y</string>
+    <string name="settings_breath_scale">Размер датчика кислорода</string>
+    <string name="settings_money_title">Настройки отображения денег</string>
+    <string name="settings_show_money">Показать денежную карту</string>
+    <string name="settings_money_pos_x">Деньги X позиция</string>
+    <string name="settings_money_pos_y">Деньги Y Позиция</string>
+    <string name="settings_money_scale">Размер денежной карты</string>
+    <string name="settings_weapon_title">Настройки отображения оружия</string>
+    <string name="settings_show_weapon">Показать карту оружия</string>
+    <string name="settings_weapon_pos_x">Позиция оружия X</string>
+    <string name="settings_weapon_pos_y">Оружие по оси Y</string>
+    <string name="settings_weapon_scale">Размер карты оружия</string>
+    <string name="settings_reset_hud_btn">Сбросить позиции HUD</string>
+    <string name="settings_voice_chat_title_sec">Голосовой чат</string>
+    <string name="settings_voice_chat_btn_show">Показать кнопку голосового чата</string>
+    <string name="settings_voice_pos_x">Горизонтальное положение голосовой кнопки (X)</string>
+    <string name="settings_voice_pos_y">Вертикальное положение голосовой кнопки (Y)</string>
+    <string name="settings_voice_scale_label">Размер голосовой кнопки (масштаб)</string>
+    <string name="settings_samp_menu_title">Главное меню САМП</string>
+    <string name="settings_samp_menu_pos_x">Горизонтальное положение меню (X)</string>
+    <string name="settings_samp_menu_pos_y">Вертикальное положение меню (Y)</string>
+    <string name="settings_samp_menu_scale">Размер меню (масштаб)</string>
+    <string name="settings_passenger_title">Кнопка входа пассажира (ПАССАЖИР)</string>
+    <string name="settings_passenger_pos_x">Горизонтальное положение пассажирской кнопки (X)</string>
+    <string name="settings_passenger_pos_y">Вертикальное положение пассажирской кнопки (Y)</string>
+    <string name="settings_passenger_scale_label">Размер пассажирской кнопки (масштаб)</string>
+    <string name="settings_vehicle_panel_section">Настройки панели управления автомобилем</string>
+    <string name="settings_vehicle_panel_show">Показать панель действий с автомобилем</string>
+    <string name="settings_engine_btn_show">Кнопка переключения двигателя</string>
+    <string name="settings_engine_cmd_label">Команда двигателя:</string>
+    <string name="settings_lights_btn_show">Кнопка переключения освещения</string>
+    <string name="settings_lights_cmd_label">Команда освещения:</string>
+    <string name="settings_lock_btn_show">Кнопка дверного замка</string>
+    <string name="settings_lock_cmd_label">Команда блокировки:</string>
+    <string name="settings_vehicle_panel_pos_size">Положение и размер панели автомобиля</string>
+    <string name="settings_vehicle_panel_pos_x_label">Горизонтальное положение панели автомобиля (X)</string>
+    <string name="settings_vehicle_panel_pos_y_label">Вертикальное положение панели автомобиля (Y)</string>
+    <string name="settings_vehicle_panel_scale_label">Размер панели автомобиля (масштаб)</string>
+    <string name="settings_save_exit_btn">Сохранить и выйти</string>
+    <string name="download_status_extract_error">Ошибка извлечения файлов!</string>
+    <string name="download_status_cleaning">Очистка игровых данных...</string>
+    <string name="download_status_deleted_success">Данные игры успешно удалены. Теперь вы можете скачать снова.</string>
+    <string name="download_status_cancelled">Загрузка отменена.</string>
+</resources>

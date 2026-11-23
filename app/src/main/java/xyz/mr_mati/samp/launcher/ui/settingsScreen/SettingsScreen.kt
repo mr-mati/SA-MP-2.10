@@ -852,7 +852,9 @@ private fun ScreenPreviewBox(
             // Virtual Game Screen Box (800dp x 450dp) scaled down uniformly to fit preview container
             Box(
                 modifier = Modifier
-                    .requiredSize(800.dp, 450.dp)
+                    .fillMaxSize()
+                    .wrapContentSize(align = Alignment.TopStart, unbounded = true)
+                    .size(800.dp, 450.dp)
                     .graphicsLayer {
                         scaleX = scaleFactor
                         scaleY = scaleFactor
@@ -958,8 +960,8 @@ private fun ScreenPreviewBox(
                 // Controls & Vehicle Buttons (Voice, Passenger, Vehicle Panel)
                 GameOverlayControls(
                     isVoiceActive = false,
-                    isNearVehicle = (previewType == PreviewType.VEHICLE_NEAR),
-                    isInVehicle = (previewType == PreviewType.VEHICLE_INSIDE),
+                    isNearVehicle = (previewType == PreviewType.VEHICLE_NEAR || previewType == PreviewType.FULL),
+                    isInVehicle = (previewType == PreviewType.VEHICLE_INSIDE || previewType == PreviewType.FULL),
                     isVoiceButtonVisible = state.isVoiceButtonVisible,
                     isVehiclePanelVisible = state.isVehiclePanelVisible,
                     isEngineBtnVisible = state.isEngineBtnVisible,
@@ -968,8 +970,11 @@ private fun ScreenPreviewBox(
                     onVoicePressChanged = {},
                     onPassengerClick = {},
                     onKeyPress = {},
-                    showSampMenu = false,
-                    isPreview = false,
+                    sampMenuPosX = 0f,
+                    sampMenuPosY = 0f,
+                    sampMenuScale = 1f,
+                    showSampMenu = true,
+                    isPreview = true,
                     voicePosX = state.voicePosX,
                     voicePosY = state.voicePosY,
                     voiceScale = state.voiceScale,

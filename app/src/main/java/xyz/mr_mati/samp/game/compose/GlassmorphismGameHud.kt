@@ -197,7 +197,7 @@ fun GameOverlayControls(
                 }
 
                 GlassHudButton(
-                    text = if (isActionBarExpanded) "CLOSE MENU" else "SAMP MENU",
+                    text = stringResource(if (isActionBarExpanded) R.string.hud_close_menu else R.string.hud_samp_menu),
                     imageVector = if (isActionBarExpanded) AppIcons.Close else AppIcons.Menu,
                     onClick = { 
                         isActionBarExpanded = !isActionBarExpanded 
@@ -219,7 +219,7 @@ fun GameOverlayControls(
                     .padding(end = voiceEndPadding)
             ) {
                 GlassHudButton(
-                    text = if (isVoiceActive) "REC..." else "VOICE",
+                    text = stringResource(if (isVoiceActive) R.string.hud_voice_rec else R.string.hud_voice),
                     imageVector = if (isVoiceActive) AppIcons.Mic else AppIcons.MicOff,
                     isPressed = isVoiceActive,
                     onPressChanged = onVoicePressChanged,
@@ -229,7 +229,7 @@ fun GameOverlayControls(
         }
 
         // Passenger Enter Button (Displayed when near a vehicle and NOT inside)
-        if (isNearVehicle && !isInVehicle) {
+        if ((isNearVehicle && !isInVehicle) || isPreview) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -249,7 +249,7 @@ fun GameOverlayControls(
         }
 
         // Vehicle Quick Actions Panel (Engine, Light, Key buttons - Displayed when INSIDE vehicle!)
-        if (isInVehicle && isVehiclePanelVisible) {
+        if ((isInVehicle && isVehiclePanelVisible) || (isPreview && isVehiclePanelVisible)) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

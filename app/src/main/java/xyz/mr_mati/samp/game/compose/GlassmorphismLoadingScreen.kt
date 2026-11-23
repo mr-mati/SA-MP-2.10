@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -89,7 +90,7 @@ fun LoadingScreen(
         ) {
             // Main Title
             Text(
-                text = "PERSIAN SA-MP",
+                text = stringResource(R.string.splash_title),
                 color = Color.White,
                 fontSize = 36.sp,
                 fontWeight = FontWeight.Black,
@@ -101,7 +102,7 @@ fun LoadingScreen(
 
             // Subtitle
             Text(
-                text = "PERSIAN LAUNCHER CLIENT",
+                text = stringResource(R.string.splash_subtitle),
                 color = Color(0xFF00E676), // Vibrant Neon Green
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -113,7 +114,7 @@ fun LoadingScreen(
 
             // Loading Status Text
             Text(
-                text = subStatusText ?: if (statusText.isNotBlank()) statusText else "L O A D I N G . . .",
+                text = subStatusText ?: if (statusText.isNotBlank()) statusText else stringResource(R.string.splash_loading),
                 color = Color.White.copy(alpha = 0.9f),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,

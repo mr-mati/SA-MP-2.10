@@ -124,6 +124,14 @@
     <!-- HUD Settings -->
     <string name="settings_hud_section_title">پیش‌نمایش زنده و تنظیمات رابط کاربری</string>
     <string name="settings_hud_canvas_label">پیش‌نمایش موقعیت عناصر داخل بازی:</string>
+    <string name="settings_hud_canvas_preview">پیش‌نمایش زنده صفحه بازی (%1$d×%2$d dp)</string>
+    <string name="settings_chat_preview_connected">اتصال به سرور برقرار شد...</string>
+    <string name="settings_chat_preview_sample_msg">Mati_Mdy: پیش‌نمایش دقیق جایگاه چت در بازی</string>
+    <string name="hud_close_menu">بستن منو</string>
+    <string name="hud_samp_menu">منوی سمپ</string>
+    <string name="hud_voice_rec">در حال ضبط...</string>
+    <string name="hud_voice">صدا</string>
+    <string name="scoreboard_col_id">شناسه</string>
     <string name="settings_hud_custom_title">فعال‌سازی رابط کاربری اختصاصی</string>
     <string name="settings_hud_custom_sub">نمایش نوار تندرستی، زره، دارایی و سلاح با استایل مدرن</string>
     <string name="settings_hud_hp">نوار تندرستی</string>

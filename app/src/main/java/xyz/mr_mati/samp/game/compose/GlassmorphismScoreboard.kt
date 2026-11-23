@@ -161,7 +161,7 @@ fun GlassmorphismScoreboard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "ID",
+                        text = stringResource(R.string.scoreboard_col_id),
                         color = Color(0xFF15803D),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,

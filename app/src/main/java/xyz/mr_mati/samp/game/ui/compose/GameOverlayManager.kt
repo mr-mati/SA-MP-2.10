@@ -38,7 +38,7 @@ class GameOverlayManager(private val activity: Activity) {
     @JvmField val playersList = mutableStateOf(listOf<PlayerScoreItem>())
 
     @JvmField val loadingProgress = mutableStateOf(0f)
-    @JvmField val loadingStatus = mutableStateOf("Connecting to server...")
+    @JvmField val loadingStatus = mutableStateOf("")
 
     @JvmField val currentDialogId = mutableStateOf(0)
     @JvmField val dialogStyle = mutableStateOf(0)

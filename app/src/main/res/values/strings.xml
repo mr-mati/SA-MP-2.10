@@ -121,6 +121,14 @@
     <!-- HUD Settings -->
     <string name="settings_hud_section_title">Live Preview &amp; HUD Settings</string>
     <string name="settings_hud_canvas_label">Live In-Game Elements Preview:</string>
+    <string name="settings_hud_canvas_preview">Live Game Screen Preview (%1$d×%2$d dp)</string>
+    <string name="settings_chat_preview_connected">Connected to Server...</string>
+    <string name="settings_chat_preview_sample_msg">Mati_Mdy: Accurate in-game chat position preview</string>
+    <string name="hud_close_menu">CLOSE MENU</string>
+    <string name="hud_samp_menu">SAMP MENU</string>
+    <string name="hud_voice_rec">REC...</string>
+    <string name="hud_voice">VOICE</string>
+    <string name="scoreboard_col_id">ID</string>
     <string name="settings_hud_custom_title">Enable Custom HUD</string>
     <string name="settings_hud_custom_sub">Display Health, Armour, Money and Weapon with modern style</string>
     <string name="settings_hud_hp">HP Bar</string>

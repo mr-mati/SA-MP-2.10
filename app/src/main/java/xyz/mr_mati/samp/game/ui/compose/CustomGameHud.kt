@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -353,19 +355,26 @@ fun CustomGameHudOverlay(
     onWeaponClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(top = 10.dp, end = 16.dp)
-            .offset(x = hudPosX.dp, y = hudPosY.dp)
-            .scale(hudScale)
-    ) {
-        // Top Right Container
-        Column(
-            modifier = Modifier.align(Alignment.TopEnd),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier = modifier
+                .fillMaxSize() // Fill the entire screen to represent the game view accurately
         ) {
+            // Box for the entire HUD content that handles master scale and offset
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .offset(x = hudPosX.dp, y = hudPosY.dp)
+                    .scale(hudScale)
+            ) {
+                // Top Right Container
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 10.dp, end = 16.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
             // Row 1: Weapon Display Card + Money Display Card
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -456,6 +465,8 @@ fun CustomGameHudOverlay(
                     }
                 }
             }
+            }
         }
     }
+}
 }

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <dirent.h>
 #include "../main.h"
+#include "../SafePointer.h"
 #include "../vendor/armhook/patch.h"
 #include "game.h"
 #include "../net/netgame.h"
@@ -22,6 +23,7 @@
 #include "MatrixLink.h"
 #include "MatrixLinkList.h"
 #include "game/Collision/Collision.h"
+#include "game/Collision/ColModel.h"
 #include "TxdStore.h"
 #include "util/CUtil.h"
 #include "Coronas.h"
@@ -30,6 +32,7 @@
 #include "References.h"
 #include "VisibilityPlugins.h"
 #include "game/Animation/AnimManager.h"
+#include "Tasks/TaskManager.h"
 #include "FileLoader.h"
 #include "Renderer.h"
 #include "CrossHair.h"
@@ -282,60 +285,53 @@ int g_iLastRenderedObject;
 void CEntity_Render_hook(CEntityGTA* pEntity)
 {
     if (!pEntity || (uintptr_t)pEntity < 0x10000 || ((uintptr_t)pEntity & 3) != 0) return;
-    if (pEntity->m_pRwObject == nullptr) return;
+    if (!IsValidReadPtr(pEntity, sizeof(void*))) return;
 
-    if(iBuildingToRemoveCount > 0 && pEntity)
-    {
-        if(pNetGame && pNetGame->GetObjectPool() && !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity))
-        {
-            for (auto &entry : RemoveBuildingData)
-            {
-                if(pEntity->GetModelId() == entry.usModelIndex)
-                {
-                    float fDistance = GetDistance(entry.vecPos, pEntity->GetPosition());
-                    if(fDistance <= entry.fRange)
-                    {
-                        pEntity->m_bUsesCollision = 0;
-                        pEntity->m_bCollisionProcessed = 0;
-                        return;
-                    }
-                }
-            }
-        }
+    if (pEntity->m_pRwObject == nullptr) return;
+    uintptr_t rwObj = (uintptr_t)pEntity->m_pRwObject;
+    if (rwObj < 0x10000 || (rwObj & 3) != 0 || !IsValidReadPtr((void*)rwObj, 8)) return;
+
+    if (pEntity->m_matrix) {
+        uintptr_t mat = (uintptr_t)pEntity->m_matrix;
+        if (mat < 0x10000 || (mat & 3) != 0 || !IsValidReadPtr((void*)mat, 8)) return;
     }
+
     g_iLastRenderedObject = pEntity->GetModelId();
-    CEntity_Render(pEntity);
+    if (CEntity_Render && IsValidReadPtr((void*)CEntity_Render, 4)) {
+        SAFE_NATIVE_CALL(CEntity_Render(pEntity));
+    }
 }
 
 static bool (*CEntity_HasPreRenderEffects_orig)(CEntityGTA* thiz) = nullptr;
 static bool CEntity_HasPreRenderEffects_hook(CEntityGTA* thiz) {
-    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) {
+    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0 || !IsValidReadPtr(thiz, sizeof(void*))) {
         return false;
     }
-    uint16_t modelId = thiz->m_nModelIndex;
-    if (modelId >= CModelInfo::NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(modelId)) {
-        return false;
+    if (CEntity_HasPreRenderEffects_orig && IsValidReadPtr((void*)CEntity_HasPreRenderEffects_orig, 4)) {
+        return CEntity_HasPreRenderEffects_orig(thiz);
     }
-    return CEntity_HasPreRenderEffects_orig(thiz);
+    return false;
 }
 
 static void (*CEntity_SetModelIndexNoCreate_orig)(CEntityGTA* thiz, uint32_t modelIndex) = nullptr;
 static void CEntity_SetModelIndexNoCreate_hook(CEntityGTA* thiz, uint32_t modelIndex) {
-    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) {
+    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0 || !IsValidReadPtr(thiz, sizeof(void*))) {
         return;
     }
-    if (modelIndex >= CModelInfo::NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(modelIndex)) {
-        return;
+    if (CEntity_SetModelIndexNoCreate_orig && IsValidReadPtr((void*)CEntity_SetModelIndexNoCreate_orig, 4)) {
+        CEntity_SetModelIndexNoCreate_orig(thiz, modelIndex);
     }
-    CEntity_SetModelIndexNoCreate_orig(thiz, modelIndex);
 }
 
 static uintptr_t (*CAutomobile_SpawnFlyingComponent_orig)(uintptr_t thiz, int nodeIndex, uint32_t uiCollisionType) = nullptr;
 static uintptr_t CAutomobile_SpawnFlyingComponent_hook(uintptr_t thiz, int nodeIndex, uint32_t uiCollisionType) {
-    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) {
+    if (!thiz || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0 || !IsValidReadPtr((void*)thiz, 8)) {
         return 0;
     }
-    return CAutomobile_SpawnFlyingComponent_orig(thiz, nodeIndex, uiCollisionType);
+    if (CAutomobile_SpawnFlyingComponent_orig && IsValidReadPtr((void*)CAutomobile_SpawnFlyingComponent_orig, 4)) {
+        return CAutomobile_SpawnFlyingComponent_orig(thiz, nodeIndex, uiCollisionType);
+    }
+    return 0;
 }
 
 /* =============================================================================== */
@@ -345,37 +341,34 @@ static uintptr_t CAutomobile_SpawnFlyingComponent_hook(uintptr_t thiz, int nodeI
 void (*CObject_Render)(CObjectGta* thiz);
 void CObject_Render_hook(CObjectGta* thiz)
 {
-	if(thiz == nullptr || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0) return;
+	if(thiz == nullptr || (uintptr_t)thiz < 0x10000 || ((uintptr_t)thiz & 3) != 0 || !IsValidReadPtr(thiz, sizeof(void*))) return;
 	if(thiz->m_pRwObject == nullptr) return;
+	uintptr_t rwObj = (uintptr_t)thiz->m_pRwObject;
+	if(rwObj < 0x10000 || (rwObj & 3) != 0 || !IsValidReadPtr((void*)rwObj, 8)) return;
+
+	SavedMaterialState savedState{};
+	bool bMaterialsSaved = false;
 
 	if(pNetGame)
 	{
 		CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-		if(pObjectPool)
+		if(pObjectPool && IsValidReadPtr(pObjectPool, sizeof(void*)))
 		{
 			CObject *pObject = pObjectPool->FindObjectFromGtaPtr(thiz);
-			if(pObject && pObject->m_pEntity)
+			if(pObject && IsValidReadPtr(pObject, sizeof(void*)) && pObject->m_pEntity)
 			{
-				uintptr_t pRwObject = (uintptr_t)pObject->m_pEntity->m_pRwObject;
-				if(pRwObject && pRwObject >= 0x10000 && (pRwObject & 3) == 0)
+				CEntityGTA* pEntity = pObject->m_pEntity;
+				if (IsValidReadPtr(pEntity, sizeof(void*)))
 				{
-					uint8_t type = *(uint8_t*)pRwObject;
-					if(pObject->m_bHasMaterial || pObject->m_bHasMaterialText)
+					uintptr_t pRwObject = (uintptr_t)pEntity->m_pRwObject;
+					if(pRwObject && pRwObject >= 0x10000 && (pRwObject & 3) == 0 && IsValidReadPtr((void*)pRwObject, 8))
 					{
-						if(pObject->m_bHasMaterial)
+						uint8_t type = *(uint8_t*)pRwObject;
+						if(pObject->m_bHasMaterial || pObject->m_bHasMaterialText)
 						{
 							if(type == 1) { // Atomic
-								ObjectMaterialCallBack((RpAtomic*)pRwObject, pObject);
-							} else if(type == 2) { // Clump
-								RpClumpForAllAtomics((RpClump*)pRwObject, (RpAtomicCallBack)ObjectMaterialCallBack, pObject);
-							}
-						}
-						if(pObject->m_bHasMaterialText)
-						{
-							if(type == 1) { // Atomic
-								ObjectMaterialTextCallBack((RpAtomic*)pRwObject, pObject);
-							} else if(type == 2) { // Clump
-								RpClumpForAllAtomics((RpClump*)pRwObject, (RpAtomicCallBack)ObjectMaterialTextCallBack, pObject);
+								SaveAndApplyObjectMaterials((RpAtomic*)pRwObject, pObject, &savedState);
+								bMaterialsSaved = true;
 							}
 						}
 					}
@@ -384,7 +377,19 @@ void CObject_Render_hook(CObjectGta* thiz)
 		}
 	}
 
-	CObject_Render(thiz);
+	if (CObject_Render && IsValidReadPtr((void*)CObject_Render, 4)) {
+		SAFE_NATIVE_CALL(CObject_Render(thiz));
+	}
+
+	if (bMaterialsSaved && thiz->m_pRwObject) {
+		uintptr_t pRwObject = (uintptr_t)thiz->m_pRwObject;
+		if (pRwObject >= 0x10000 && (pRwObject & 3) == 0) {
+			uint8_t type = *(uint8_t*)pRwObject;
+			if (type == 1) {
+				RestoreObjectMaterials((RpAtomic*)pRwObject, &savedState);
+			}
+		}
+	}
 }
 
 /*((void (*)(void))(g_libGTASA + 0x5D1F48 + 1))();
@@ -922,11 +927,13 @@ void CRenderer_RenderEverythingBarRoads_hook() {
 			for (OBJECTID i = 0; i < MAX_OBJECTS; i++) {
 				CObject* pObject = pObjectPool->GetAt(i);
 				if (pObject && pObject->m_bForceRender && pObject->m_pEntity) {
-                    // CEntity::PreRender
-                    CHook::CallFunction<void>("_ZN7CEntity9PreRenderEv", pObject->m_pEntity);
+					if (IsValidReadPtr(pObject->m_pEntity, sizeof(void*))) {
+                        // CEntity::PreRender
+                        SAFE_NATIVE_CALL(CHook::CallFunction<void>("_ZN7CEntity9PreRenderEv", pObject->m_pEntity));
 
-                    // CRenderer::RenderOneNonRoad
-                    ((void (*)(CEntityGTA*))(g_libGTASA+ (VER_x32 ? 0x0041030C + 1:0x4F56E0)))(pObject->m_pEntity);
+                        // CRenderer::RenderOneNonRoad
+                        SAFE_NATIVE_CALL(((void (*)(CEntityGTA*))(g_libGTASA+ (VER_x32 ? 0x0041030C + 1:0x4F56E0)))(pObject->m_pEntity));
+					}
 				}
 			}
 		}
@@ -1205,17 +1212,22 @@ int rxOpenGLDefaultAllInOneRenderCB_hook(RwResEntry* resEntry, uintptr_t object,
 	if (resPtr < 0x10000 || (resPtr & 3) != 0)
 		return 0;
 
-	return rxOpenGLDefaultAllInOneRenderCB(resEntry, object, type, flags);
+	if (rxOpenGLDefaultAllInOneRenderCB && IsValidReadPtr((void*)rxOpenGLDefaultAllInOneRenderCB, 4))
+		return rxOpenGLDefaultAllInOneRenderCB(resEntry, object, type, flags);
+
+	return 0;
 }
 
-// 00677CB4
 int (*CCustomBuildingDNPipeline__CustomPipeRenderCB)(RwResEntry* resEntry, uintptr_t object, uint8_t type, uint32_t flags);
 int CCustomBuildingDNPipeline__CustomPipeRenderCB_hook(RwResEntry* resEntry, uintptr_t object, uint8_t type, uint32_t flags)
 {
-    if(!resEntry || !flags)
-        return 0;
+	if (!resEntry || !flags || !object)
+		return 0;
 
-	return CCustomBuildingDNPipeline__CustomPipeRenderCB(resEntry, object, type, flags);
+	if (CCustomBuildingDNPipeline__CustomPipeRenderCB)
+		return CCustomBuildingDNPipeline__CustomPipeRenderCB(resEntry, object, type, flags);
+
+	return 0;
 }
 
 int (*EmuShader_Select)(uintptr_t *result);
@@ -1463,7 +1475,7 @@ void NvUtilInit_hook()
 
     ReadSettingFile();
 
-    ApplyFPSPatch(120);
+    ApplyFPSPatch(60);
 }
 
 struct stFile
@@ -1523,37 +1535,50 @@ stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
 {
     strcpy(lastFile, r1);
 
+    char cleanRelPath[256];
+    strncpy(cleanRelPath, r1, sizeof(cleanRelPath) - 1);
+    cleanRelPath[sizeof(cleanRelPath) - 1] = '\0';
+    for (char* p = cleanRelPath; *p; ++p) {
+        if (*p == '\\') *p = '/';
+    }
+
     static char path[255]{};
     memset(path, 0, sizeof(path));
 
-    sprintf(path, "%s%s", g_pszStorage, r1);
+    sprintf(path, "%s%s", g_pszStorage, cleanRelPath);
 
     // ----------------------------
-    if(!strncmp(r1+12, "mainV1.scm", 10))
+    if(!strncasecmp(cleanRelPath, "SAMP/samp.ide", 13) || !strncasecmp(cleanRelPath, "SAMP/SAMP.ide", 13))
+    {
+        sprintf(path, "%sSAMP/SAMP.ide", g_pszStorage);
+        FLog("Loading SAMP.ide..");
+    }
+    // ----------------------------
+    if(strlen(cleanRelPath) >= 10 && !strcasecmp(cleanRelPath + strlen(cleanRelPath) - 10, "mainV1.scm"))
     {
         sprintf(path, "%sSAMP/main.scm", g_pszStorage);
         FLog("Loading %s", path);
     }
     // ----------------------------
-    if(!strncmp(r1+12, "SCRIPTV1.IMG", 12))
+    if(strlen(cleanRelPath) >= 12 && !strcasecmp(cleanRelPath + strlen(cleanRelPath) - 12, "SCRIPTV1.IMG"))
     {
         sprintf(path, "%sSAMP/script.img", g_pszStorage);
         FLog("Loading script.img..");
     }
     // ----------------------------
-    if(!strncmp(r1, "DATA/PEDS.IDE", 13))
+    if(!strcasecmp(cleanRelPath, "DATA/PEDS.IDE") || !strcasecmp(cleanRelPath, "SAMP/peds.ide"))
     {
         sprintf(path, "%sSAMP/peds.ide", g_pszStorage);
         FLog("Loading peds.ide..");
     }
     // ----------------------------
-    if(!strncmp(r1, "DATA/VEHICLES.IDE", 17))
+    if(!strcasecmp(cleanRelPath, "DATA/VEHICLES.IDE") || !strcasecmp(cleanRelPath, "SAMP/vehicles.ide"))
     {
         sprintf(path, "%sSAMP/vehicles.ide", g_pszStorage);
         FLog("Loading vehicles.ide..");
     }
 
-    if (!strncmp(r1, "DATA/GTA.DAT", 12))
+    if (!strcasecmp(cleanRelPath, "DATA/GTA.DAT") || !strcasecmp(cleanRelPath, "SAMP/gta.dat"))
     {
         sprintf(path, "%sSAMP/gta.dat", g_pszStorage);
         FLog("Loading gta.dat..");
@@ -1832,47 +1857,9 @@ int OS_FileRead_hook(OSFile a1, void *buffer, int numBytes)
 
 void (*RLEDecompress)(uint8_t* pDest, uint32_t uiDestSize, uint8_t const* pSrc, uint32_t uiSegSize, uint32_t uiEscape);
 void RLEDecompress_hook(uint8_t* pDest, uint32_t uiDestSize, const uint8_t* pSrc, uint32_t uiSegSize, uint32_t uiEscape) {
-    if (!pDest || !pSrc || uiDestSize == 0 || uiSegSize == 0) {
-        // Обработка некорректных входных данных или размеров
-        // Здесь можно сгенерировать исключение или вернуть код ошибки
-        return;
-    }
-
-    const uint8_t* pTempSrc = pSrc;
-    const uint8_t* const pEndOfDest = pDest + uiDestSize;
-
-    while (pDest < pEndOfDest) {
-        if (*pTempSrc == uiEscape) {
-            if (pTempSrc[1] == 0) {
-                FLog("rled error 1: invalid ucCurSeg");
-                break;
-            }
-
-            uint8_t ucCurSeg = pTempSrc[1];
-            while (ucCurSeg--) {
-                if (pDest + uiSegSize > pEndOfDest) {
-                    size_t remaining = pEndOfDest - pDest;
-                    if (remaining > 0) memcpy(pDest, pTempSrc + 2, remaining);
-                    pDest += remaining;
-                    FLog("rled error 2: buffer overflow prevented");
-                    break;
-                }
-                memcpy(pDest, pTempSrc + 2, uiSegSize);
-                pDest += uiSegSize;
-            }
-            pTempSrc += 2 + uiSegSize;
-        } else {
-            if (pDest + uiSegSize > pEndOfDest) {
-                size_t remaining = pEndOfDest - pDest;
-                if (remaining > 0) memcpy(pDest, pTempSrc, remaining);
-                pDest += remaining;
-                FLog("rled error 3: buffer overflow prevented");
-                break;
-            }
-            memcpy(pDest, pTempSrc, uiSegSize);
-            pDest += uiSegSize;
-            pTempSrc += uiSegSize;
-        }
+    if (!pDest || !pSrc || uiDestSize == 0 || uiSegSize == 0) return;
+    if (RLEDecompress && IsValidReadPtr((void*)RLEDecompress, 4)) {
+        RLEDecompress(pDest, uiDestSize, pSrc, uiSegSize, uiEscape);
     }
 }
 
@@ -2630,6 +2617,10 @@ static void CEntity_AttachToRwObject_hook(CEntityGTA* thiz, RwObject* obj, bool 
     if (!thiz || !obj || reinterpret_cast<uintptr_t>(thiz) < 0x10000) return;
     if (thiz->m_nModelIndex >= CModelInfo::NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(thiz->m_nModelIndex)) return;
     if (CEntity_AttachToRwObject_orig) CEntity_AttachToRwObject_orig(thiz, obj, updateMatrix);
+
+    if (thiz && !thiz->m_pStreamingLink) {
+        thiz->Add();
+    }
 }
 
 void InstallSpecialHooks()
@@ -2659,9 +2650,6 @@ void InstallSpecialHooks()
 
     CHook::InlineHook("_Z11OS_FileReadPvS_i", &OS_FileRead_hook, &OS_FileRead);
 
-	// CHook::InlineHook("_Z32_rxOpenGLDefaultAllInOneRenderCBP10RwResEntryPvhj", &rxOpenGLDefaultAllInOneRenderCB_hook, &rxOpenGLDefaultAllInOneRenderCB);
-	// CHook::InlineHook("_ZN25CCustomBuildingDNPipeline18CustomPipeRenderCBEP10RwResEntryPvhj", &CCustomBuildingDNPipeline__CustomPipeRenderCB_hook, &CCustomBuildingDNPipeline__CustomPipeRenderCB);
-
     CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x001E59F0 : 0x280E44), &RwStreamOpen_hook, &RwStreamOpen_orig);
     CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x001E5958 : 0x280D24), &RwStreamClose_hook, &RwStreamClose_orig);
     CHook::InlineHook(g_libGTASA + (VER_x32 ? 0x2D2FD0 : 0x395114), &ConvertBufferToObject_hook, &ConvertBufferToObject_orig);
@@ -2671,64 +2659,182 @@ void InstallSpecialHooks()
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>   // If using OpenGL ES 2.0 or 3.0
 
+static bool IsSafePhysical(CPhysical* thiz) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return false;
+    if (!thiz->m_matrix || !thiz->m_pRwObject) return false;
+    RwMatrix mat = thiz->m_matrix->ToRwMatrix();
+    if (!std::isfinite(mat.pos.x) || !std::isfinite(mat.pos.y) || !std::isfinite(mat.pos.z)) return false;
+    if (std::abs(mat.pos.x) >= 2990.0f || std::abs(mat.pos.y) >= 2990.0f || std::abs(mat.pos.z) >= 2990.0f) return false;
+    if (GetPtrNodeDoubleLinkPool() && GetPtrNodeDoubleLinkPool()->GetNoOfUsedSpaces() >= 99900) return false;
+    if (GetEntryInfoNodePool() && GetEntryInfoNodePool()->GetNoOfUsedSpaces() >= 99900) return false;
+    return true;
+}
+
+static bool IsValidColModel(CColModel* colModel) {
+    if (!colModel) return false;
+    if (reinterpret_cast<uintptr_t>(colModel) < 0x10000 || !IsValidReadPtr(colModel, sizeof(void*))) return false;
+    CCollisionData* cd = colModel->m_pColData;
+    if (!cd) return true;
+    if (reinterpret_cast<uintptr_t>(cd) < 0x10000 || !IsValidReadPtr(cd, sizeof(void*))) return false;
+    if (cd->m_nNumTriangles > 0 && (!cd->m_pTriangles || !cd->m_pTrianglePlanes)) return false;
+    if (cd->m_nNumSpheres > 0 && !cd->m_pSpheres) return false;
+    if (cd->m_nNumBoxes > 0 && !cd->m_pBoxes) return false;
+    return true;
+}
+
+static int32_t (*CCollision_ProcessColModels_orig)(const CMatrix& mat1, CColModel& colModel1, const CMatrix& mat2, CColModel& colModel2, void* pPoints1, void* pPoints2, float* fDepth, bool bUnk) = nullptr;
+static int32_t CCollision_ProcessColModels_hook(const CMatrix& mat1, CColModel& colModel1, const CMatrix& mat2, CColModel& colModel2, void* pPoints1, void* pPoints2, float* fDepth, bool bUnk) {
+    if (!IsValidColModel(&colModel1) || !IsValidColModel(&colModel2)) {
+        return 0;
+    }
+    if (CCollision_ProcessColModels_orig && IsValidReadPtr((void*)CCollision_ProcessColModels_orig, 4)) {
+        return CCollision_ProcessColModels_orig(mat1, colModel1, mat2, colModel2, pPoints1, pPoints2, fDepth, bUnk);
+    }
+    return 0;
+}
+
 static void (*CPhysical_Add_orig)(CPhysical* thiz) = nullptr;
 static void CPhysical_Add_hook(CPhysical* thiz) {
-    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !thiz->m_matrix) return;
+    if (!IsSafePhysical(thiz)) return;
 
-    if (CPools::ms_pEntryInfoNodePool && CPools::ms_pEntryInfoNodePool->GetNoOfFreeSpaces() < 64) {
-        FLog("CPhysical_Add_hook::LOW_POOL | EntryInfoNodePool free=%d", CPools::ms_pEntryInfoNodePool->GetNoOfFreeSpaces());
-        return;
+    if (CPhysical_Add_orig && IsValidReadPtr((void*)CPhysical_Add_orig, 4)) {
+        SAFE_NATIVE_CALL(CPhysical_Add_orig(thiz));
     }
-
-    const CVector& pos = thiz->GetPosition();
-    if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z) ||
-        std::abs(pos.x) > 10000.0f || std::abs(pos.y) > 10000.0f) {
-        FLog("CPhysical_Add_hook::SKIPPED | reason=bad_pos | model=%d | pos=(%.2f, %.2f, %.2f)", thiz->m_nModelIndex, pos.x, pos.y, pos.z);
-        return;
-    }
-
-    CBaseModelInfo* mi = CModelInfo::GetModelInfo(thiz->m_nModelIndex);
-    if (!mi || !mi->m_pColModel) {
-        FLog("CPhysical_Add_hook::SKIPPED | reason=null_colModel | model=%d", thiz->m_nModelIndex);
-        return;
-    }
-
-    if (CPhysical_Add_orig) CPhysical_Add_orig(thiz);
 }
 
 static void (*CPhysical_RemoveAndAdd_orig)(CPhysical* thiz) = nullptr;
 static void CPhysical_RemoveAndAdd_hook(CPhysical* thiz) {
-    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !thiz->m_matrix) return;
+    if (!IsSafePhysical(thiz)) return;
 
-    const CVector& pos = thiz->GetPosition();
-    if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z) ||
-        std::abs(pos.x) > 10000.0f || std::abs(pos.y) > 10000.0f) {
-        FLog("CPhysical_RemoveAndAdd_hook::SKIPPED | reason=bad_pos | model=%d | pos=(%.2f, %.2f, %.2f)", thiz->m_nModelIndex, pos.x, pos.y, pos.z);
-        return;
+    if (CPhysical_RemoveAndAdd_orig && IsValidReadPtr((void*)CPhysical_RemoveAndAdd_orig, 4)) {
+        SAFE_NATIVE_CALL(CPhysical_RemoveAndAdd_orig(thiz));
     }
+}
 
-    CBaseModelInfo* mi = CModelInfo::GetModelInfo(thiz->m_nModelIndex);
-    if (!mi || !mi->m_pColModel) {
-        FLog("CPhysical_RemoveAndAdd_hook::SKIPPED | reason=null_colModel | model=%d", thiz->m_nModelIndex);
-        return;
+static RwMatrix* (*RpHAnimHierarchyGetMatrixArray_orig)(void* hierarchy) = nullptr;
+static RwMatrix* RpHAnimHierarchyGetMatrixArray_hook(void* hierarchy) {
+    if (!hierarchy || reinterpret_cast<uintptr_t>(hierarchy) < 0x10000 || !IsValidReadPtr(hierarchy, sizeof(void*))) {
+        return nullptr;
     }
+    if (RpHAnimHierarchyGetMatrixArray_orig && IsValidReadPtr((void*)RpHAnimHierarchyGetMatrixArray_orig, 4)) {
+        return RpHAnimHierarchyGetMatrixArray_orig(hierarchy);
+    }
+    return nullptr;
+}
 
-    if (CPhysical_RemoveAndAdd_orig) CPhysical_RemoveAndAdd_orig(thiz);
+static void (*CPedModelInfo_CreateHitColModelSkinned_orig)(void* thiz, void* pClump) = nullptr;
+static void CPedModelInfo_CreateHitColModelSkinned_hook(void* thiz, void* pClump) {
+    if (!thiz || !pClump || reinterpret_cast<uintptr_t>(pClump) < 0x10000 || !IsValidReadPtr(pClump, sizeof(void*))) return;
+
+    if (CPedModelInfo_CreateHitColModelSkinned_orig && IsValidReadPtr((void*)CPedModelInfo_CreateHitColModelSkinned_orig, 4)) {
+        SAFE_NATIVE_CALL(CPedModelInfo_CreateHitColModelSkinned_orig(thiz, pClump));
+    }
 }
 
 static RwBool (*RwTextureDestroy_orig)(RwTexture* texture) = nullptr;
 static RwBool RwTextureDestroy_hook(RwTexture* texture) {
     uintptr_t addr = reinterpret_cast<uintptr_t>(texture);
-    if (addr < 0x10000 || (addr & 3) != 0 || (addr & 0xFFFFFFFFULL) == 0) {
+    if (addr < 0x10000 || (addr & 3) != 0 || !IsValidReadPtr(texture, 16)) {
         return 0;
     }
     return RwTextureDestroy_orig ? RwTextureDestroy_orig(texture) : 0;
 }
 
+static void (*CPedIntelligence_FlushImmediately_orig)(void* thiz, bool bSetPrimaryDefaultTask) = nullptr;
+static void CPedIntelligence_FlushImmediately_hook(void* thiz, bool bSetPrimaryDefaultTask) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return;
+
+    if (CPedIntelligence_FlushImmediately_orig && IsValidReadPtr((void*)CPedIntelligence_FlushImmediately_orig, 4)) {
+        SAFE_NATIVE_CALL(CPedIntelligence_FlushImmediately_orig(thiz, bSetPrimaryDefaultTask));
+    }
+}
+
+static void (*CTaskManager_SetTaskSecondary_orig)(CTaskManager* thiz, void* pTask, int taskSlot) = nullptr;
+static void CTaskManager_SetTaskSecondary_hook(CTaskManager* thiz, void* pTask, int taskSlot) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return;
+
+    if (pTask != nullptr && !IsValidReadPtr(pTask, sizeof(void*))) {
+        return;
+    }
+
+    if (CTaskManager_SetTaskSecondary_orig && IsValidReadPtr((void*)CTaskManager_SetTaskSecondary_orig, 4)) {
+        SAFE_NATIVE_CALL(CTaskManager_SetTaskSecondary_orig(thiz, pTask, taskSlot));
+    }
+}
+
+static void (*CTaskManager_SetTaskPrimary_orig)(CTaskManager* thiz, void* pTask, int taskSlot, bool bIsGroupTask) = nullptr;
+static void CTaskManager_SetTaskPrimary_hook(CTaskManager* thiz, void* pTask, int taskSlot, bool bIsGroupTask) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return;
+
+    if (pTask != nullptr && !IsValidReadPtr(pTask, sizeof(void*))) {
+        return;
+    }
+
+    if (CTaskManager_SetTaskPrimary_orig && IsValidReadPtr((void*)CTaskManager_SetTaskPrimary_orig, 4)) {
+        SAFE_NATIVE_CALL(CTaskManager_SetTaskPrimary_orig(thiz, pTask, taskSlot, bIsGroupTask));
+    }
+}
+
+static void (*CTaskManager_FlushImmediately_orig)(CTaskManager* thiz) = nullptr;
+static void CTaskManager_FlushImmediately_hook(CTaskManager* thiz) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return;
+
+    if (CTaskManager_FlushImmediately_orig && IsValidReadPtr((void*)CTaskManager_FlushImmediately_orig, 4)) {
+        SAFE_NATIVE_CALL(CTaskManager_FlushImmediately_orig(thiz));
+    }
+
+    for (int i = 0; i < 5; i++) {
+        thiz->m_aPrimaryTasks[i] = nullptr;
+    }
+    for (int i = 0; i < 6; i++) {
+        thiz->m_aSecondaryTasks[i] = nullptr;
+    }
+}
+
+static void (*CPedIntelligence_Process_orig)(void* thiz) = nullptr;
+static void CPedIntelligence_Process_hook(void* thiz) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return;
+
+    if (CPedIntelligence_Process_orig && IsValidReadPtr((void*)CPedIntelligence_Process_orig, 4)) {
+        SAFE_NATIVE_CALL(CPedIntelligence_Process_orig(thiz));
+    }
+}
+
+static void (*CEventHandler_HandleEvents_orig)(void* thiz) = nullptr;
+static void CEventHandler_HandleEvents_hook(void* thiz) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return;
+
+    if (CEventHandler_HandleEvents_orig && IsValidReadPtr((void*)CEventHandler_HandleEvents_orig, 4)) {
+        SAFE_NATIVE_CALL(CEventHandler_HandleEvents_orig(thiz));
+    }
+}
+
+static void (*IKChainManager_LookAt_orig)(void* thiz, char* a2, void* pPed, void* pEntity, int a5, int a6, void* pVec, float a8, int a9, int a10, uint8_t a11) = nullptr;
+static void IKChainManager_LookAt_hook(void* thiz, char* a2, void* pPed, void* pEntity, int a5, int a6, void* pVec, float a8, int a9, int a10, uint8_t a11) {
+    if (!thiz || reinterpret_cast<uintptr_t>(thiz) < 0x10000 || !pPed || reinterpret_cast<uintptr_t>(pPed) < 0x10000) return;
+    if (!IsValidReadPtr(thiz, sizeof(void*)) || !IsValidReadPtr(pPed, sizeof(void*))) return;
+
+    if (pEntity != nullptr && !IsValidReadPtr(pEntity, sizeof(void*))) return;
+
+    if (IKChainManager_LookAt_orig && IsValidReadPtr((void*)IKChainManager_LookAt_orig, 4)) {
+        SAFE_NATIVE_CALL(IKChainManager_LookAt_orig(thiz, a2, pPed, pEntity, a5, a6, pVec, a8, a9, a10, a11));
+    }
+}
+
 void InstallHooks()
 {
+    CHook::InlineHook("_ZN16CPedIntelligence7ProcessEv", (void*)&CPedIntelligence_Process_hook, (void**)&CPedIntelligence_Process_orig);
+    CHook::InlineHook("_ZN13CEventHandler12HandleEventsEv", (void*)&CEventHandler_HandleEvents_hook, (void**)&CEventHandler_HandleEvents_orig);
+    CHook::InlineHook("_ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih", (void*)&IKChainManager_LookAt_hook, (void**)&IKChainManager_LookAt_orig);
+    CHook::InlineHook("_ZN16CPedIntelligence16FlushImmediatelyEb", (void*)&CPedIntelligence_FlushImmediately_hook, (void**)&CPedIntelligence_FlushImmediately_orig);
+    CHook::InlineHook("_ZN12CTaskManager16SetTaskSecondaryEP5CTaski", (void*)&CTaskManager_SetTaskSecondary_hook, (void**)&CTaskManager_SetTaskSecondary_orig);
+    CHook::InlineHook("_ZN12CTaskManager7SetTaskEP5CTaskib", (void*)&CTaskManager_SetTaskPrimary_hook, (void**)&CTaskManager_SetTaskPrimary_orig);
+    CHook::InlineHook("_ZN12CTaskManager16FlushImmediatelyEv", &CTaskManager_FlushImmediately_hook, &CTaskManager_FlushImmediately_orig);
     CHook::InlineHook("_ZN9CPhysical3AddEv", &CPhysical_Add_hook, &CPhysical_Add_orig);
     CHook::InlineHook("_ZN9CPhysical12RemoveAndAddEv", &CPhysical_RemoveAndAdd_hook, &CPhysical_RemoveAndAdd_orig);
+    CHook::InlineHook("_ZN10CCollision16ProcessColModelsERK7CMatrixR9CColModelS2_S4_P9CColPointS6_Pfb", &CCollision_ProcessColModels_hook, &CCollision_ProcessColModels_orig);
+    CHook::InlineHook("_Z29RpHAnimHierarchyGetMatrixArrayP18RpHAnimHierarchy", &RpHAnimHierarchyGetMatrixArray_hook, &RpHAnimHierarchyGetMatrixArray_orig);
+    CHook::InlineHook("_ZN14CPedModelInfo27CreateHitColModelSkinnedEP7RpClump", &CPedModelInfo_CreateHitColModelSkinned_hook, &CPedModelInfo_CreateHitColModelSkinned_orig);
     CHook::InlineHook("_Z16RwTextureDestroyP9RwTexture", &RwTextureDestroy_hook, &RwTextureDestroy_orig);
 
     CHook::Redirect("_Z13Render2dStuffv", &Render2dStuff);

@@ -286,7 +286,7 @@ uint16_t CPad__GetAccelerate_hook(uintptr_t thiz)
 		// local player
 		uint16_t wAccelerate = CPad__GetAccelerate(thiz);
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_SPRINT] = wAccelerate;
-		if (wAccelerate == 0xFF)
+		if (wAccelerate > 0)
 		{
 			if (pPlayerPed)
 			{
@@ -325,7 +325,7 @@ uint16_t CPad__GetBrake_hook(uintptr_t thiz)
 		// local player
 		uint16_t wBrake = CPad__GetBrake(thiz);
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = wBrake;
-        if (wBrake == 0xFF)
+        if (wBrake > 0)
         {
             if (pPlayerPed)
             {
@@ -694,107 +694,38 @@ bool CPad__GetTurretLeft_hook(uintptr_t *thiz)
 }
 
 extern uint8_t byteInternalPlayer;
+static void (*pfnCAutomobile_ProcessControl)(CVehicleGTA*) = nullptr;
+static void (*pfnCBoat_ProcessControl)(CVehicleGTA*) = nullptr;
+static void (*pfnCBike_ProcessControl)(CVehicleGTA*) = nullptr;
+static void (*pfnCPlane_ProcessControl)(CVehicleGTA*) = nullptr;
+static void (*pfnCHeli_ProcessControl)(CVehicleGTA*) = nullptr;
+static void (*pfnCBmx_ProcessControl)(CVehicleGTA*) = nullptr;
+static void (*pfnCMonsterTruck_ProcessControl)(CVehicleGTA*) = nullptr;
+static void (*pfnCQuadBike_ProcessControl)(CVehicleGTA*) = nullptr;
+static void (*pfnCTrain_ProcessControl)(CVehicleGTA*) = nullptr;
+
 void AllVehicles__ProcessControl_hook(uintptr_t thiz)
 {
     auto* pVehicle = (CVehicleGTA*)thiz;
+    if (!pVehicle) return;
+
     uintptr_t this_vtable = *(uintptr_t*)pVehicle;
     this_vtable -= g_libGTASA;
 
-    uintptr_t call_addr = 0;
+    void (*pfnProcCtrl)(CVehicleGTA*) = nullptr;
 
     switch(this_vtable)
     {
-#if VER_x32
-        // CAutomobile
-		case 0x0066D678:
-		call_addr = 0x00553E44;
-		break;
-
-		// CBoat
-		case 0x0066DA20:
-		call_addr = 0x0056BEC0;
-		break;
-
-		// CBike
-		case 0x0066D7F0:
-		call_addr = 0x00561A90;
-		break;
-
-		// CPlane
-		case 0x0066DD84:
-		call_addr = 0x00575CF8;
-		break;
-
-		// CHeli
-		case 0x0066DB34:
-		call_addr = 0x005712A8;
-		break;
-
-		// CBmx
-		case 0x0066D908:
-		call_addr = 0x00568B84;
-		break;
-
-		// CMonsterTruck
-		case 0x0066DC5C:
-		call_addr = 0x00574864;
-		break;
-
-		// CQuadBike
-		case 0x0066DEAC:
-		call_addr = 0x0057A2F0;
-		break;
-
-		// CTrain
-		case 0x0066E0FC:
-		call_addr = 0x0057D0A0;
-		break;
-#else
-        // CAutomobile
-        case 0x83BB50:
-            call_addr = 0x67459C;
-            break;
-
-            // CBoat
-        case 0x83C2A0:
-            call_addr = 0x68DCE8;
-            break;
-
-            // CBike
-        case 0x83BE40:
-            call_addr = 0x682BC8;
-            break;
-
-            // CPlane
-        case 0x83C968:
-            call_addr = 0x6993B8;
-            break;
-
-            // CHeli
-        case 0x83C4C8:
-            call_addr = 0x693978;
-            break;
-
-            // CBmx
-        case 0x83C070:
-            call_addr = 0x693978;
-            break;
-
-            // CMonsterTruck
-        case 0x83C718:
-            call_addr = 0x698090;
-            break;
-
-            // CQuadBike
-        case 0x83CBB8:
-            call_addr = 0x69DB44;
-            break;
-
-            // CTrain
-        case 0x83D058:
-            call_addr = 0x6A0A20;
-            break;
-#endif
+        case (VER_x32 ? 0x0066D678 : 0x83BB50): pfnProcCtrl = pfnCAutomobile_ProcessControl; break;
+        case (VER_x32 ? 0x0066DA20 : 0x83C2A0): pfnProcCtrl = pfnCBoat_ProcessControl; break;
+        case (VER_x32 ? 0x0066D7F0 : 0x83BE40): pfnProcCtrl = pfnCBike_ProcessControl; break;
+        case (VER_x32 ? 0x0066DD84 : 0x83C968): pfnProcCtrl = pfnCPlane_ProcessControl; break;
+        case (VER_x32 ? 0x0066DB34 : 0x83C4C8): pfnProcCtrl = pfnCHeli_ProcessControl; break;
+        case (VER_x32 ? 0x0066D908 : 0x83C070): pfnProcCtrl = pfnCBmx_ProcessControl; break;
+        case (VER_x32 ? 0x0066DC5C : 0x83C718): pfnProcCtrl = pfnCMonsterTruck_ProcessControl; break;
+        case (VER_x32 ? 0x0066DEAC : 0x83CBB8): pfnProcCtrl = pfnCQuadBike_ProcessControl; break;
+        case (VER_x32 ? 0x0066E0FC : 0x83D058): pfnProcCtrl = pfnCTrain_ProcessControl; break;
+        default: pfnProcCtrl = pfnCAutomobile_ProcessControl; break;
     }
 
     if(pVehicle && pVehicle->pDriver)
@@ -804,12 +735,11 @@ void AllVehicles__ProcessControl_hook(uintptr_t thiz)
 
     if(pVehicle->pDriver && pVehicle->pDriver->m_nPedType == 0 &&
        pVehicle->pDriver != GamePool_FindPlayerPed() &&
-            CWorld::PlayerInFocus  == 0) // CWorld::PlayerInFocus
+            CWorld::PlayerInFocus  == 0)
     {
         CWorld::PlayerInFocus = 0;
 
         pVehicle->pDriver->m_nPedType = static_cast<ePedType>(4);
-        //CAEVehicleAudioEntity::Service
         (( void (*)(uintptr_t))(g_libGTASA + (VER_x32 ? 0x003ACE04 + 1: 0x489B78)))(reinterpret_cast<uintptr_t>(&pVehicle->m_VehicleAudioEntity));
         pVehicle->pDriver->m_nPedType = static_cast<ePedType>(0);
     }
@@ -818,7 +748,6 @@ void AllVehicles__ProcessControl_hook(uintptr_t thiz)
         (( void (*)(uintptr_t))(g_libGTASA + (VER_x32 ? 0x003ACE04 + 1 : 0x489B78)))(reinterpret_cast<uintptr_t>(&pVehicle->m_VehicleAudioEntity));
     }
 
-    // Tyre burst fix
     if (pVehicle->pDriver)
     {
         if (pVehicle->m_nVehicleFlags.bTyresDontBurst)
@@ -836,8 +765,14 @@ void AllVehicles__ProcessControl_hook(uintptr_t thiz)
         if (pVehicle->m_nVehicleFlags.bCanBeDamaged) pVehicle->m_nVehicleFlags.bCanBeDamaged = false;
     }
 
-    // VEHTYPE::ProcessControl()
-    (( void (*)(CVehicleGTA*))(g_libGTASA + call_addr + (VER_x32 ? 1 : 0)))(pVehicle);
+    if (pfnProcCtrl)
+    {
+        pfnProcCtrl(pVehicle);
+    }
+    else if (pfnCAutomobile_ProcessControl)
+    {
+        pfnCAutomobile_ProcessControl(pVehicle);
+    }
 }
 
 extern float * pfCameraExtZoom;
@@ -957,19 +892,17 @@ void HookCPad()
 {
 	memset(&LocalPlayerKeys, 0, sizeof(PAD_KEYS));
 
-    // CPedSamp::ProcessControl
     CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x6692A4 : 0x833150), &CPed__ProcessControl_hook, &CPed__ProcessControl);
 
-    // all vehicles ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66D6A4 : 0x83BBA8), &AllVehicles__ProcessControl_hook); // CAutomobile::ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DA4C : 0x83C2F8), &AllVehicles__ProcessControl_hook); // CBoat::ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66D81C : 0x83BE98), &AllVehicles__ProcessControl_hook); // CBike::ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DDB0 : 0x83C9C0), &AllVehicles__ProcessControl_hook); // CPlane::ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DB60 : 0x83C520), &AllVehicles__ProcessControl_hook); // CHeli::ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66D934 : 0x83C0C8), &AllVehicles__ProcessControl_hook); // CBmx::ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DC88 : 0x83C770), &AllVehicles__ProcessControl_hook); // CMonsterTruck::ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DED8 : 0x83CC10), &AllVehicles__ProcessControl_hook); // CQuadBike::ProcessControl
-    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66E128 : 0x83D0B0), &AllVehicles__ProcessControl_hook); // CTrain::ProcessControl
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66D6A4 : 0x83BBA8), &AllVehicles__ProcessControl_hook, &pfnCAutomobile_ProcessControl);
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DA4C : 0x83C2F8), &AllVehicles__ProcessControl_hook, &pfnCBoat_ProcessControl);
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66D81C : 0x83BE98), &AllVehicles__ProcessControl_hook, &pfnCBike_ProcessControl);
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DDB0 : 0x83C9C0), &AllVehicles__ProcessControl_hook, &pfnCPlane_ProcessControl);
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DB60 : 0x83C520), &AllVehicles__ProcessControl_hook, &pfnCHeli_ProcessControl);
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66D934 : 0x83C0C8), &AllVehicles__ProcessControl_hook, &pfnCBmx_ProcessControl);
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DC88 : 0x83C770), &AllVehicles__ProcessControl_hook, &pfnCMonsterTruck_ProcessControl);
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66DED8 : 0x83CC10), &AllVehicles__ProcessControl_hook, &pfnCQuadBike_ProcessControl);
+    CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66E128 : 0x83D0B0), &AllVehicles__ProcessControl_hook, &pfnCTrain_ProcessControl);
 
     CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66968C : 0x833928), &TaskUseGun);
     CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x66CF4C : 0x83ACF8), &CPad__TaskProcess);

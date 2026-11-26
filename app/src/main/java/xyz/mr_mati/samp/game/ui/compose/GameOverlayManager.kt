@@ -548,22 +548,30 @@ class GameOverlayManager(private val activity: Activity) {
         isInVehicle.value = inVeh
     }
 
+    private var lastPosUpdateTimestamp = 0L
+
     fun updatePlayerStats(health: Float, maxHealth: Float, armour: Float, breath: Float, money: Int, weaponId: Int, ammo: Int, inClip: Int, isHudVisible: Boolean, posX: Float, posY: Float) {
-        playerHealth.value = health
-        playerMaxHealth.value = if (maxHealth > 0f) maxHealth else 100f
-        playerArmour.value = armour
-        playerBreath.value = breath
-        playerMoney.value = money
-        playerWeaponId.value = weaponId
-        playerAmmo.value = ammo
-        playerInClip.value = inClip
-        isGameHudVisible.value = isHudVisible
-        playerX.value = posX
-        playerY.value = posY
-        try {
-            playerHeading.value = SAMP.getHeading()
-        } catch (e: Exception) {
-            // Ignore
+        if (playerHealth.value != health) playerHealth.value = health
+        val computedMaxHp = if (maxHealth > 0f) maxHealth else 100f
+        if (playerMaxHealth.value != computedMaxHp) playerMaxHealth.value = computedMaxHp
+        if (playerArmour.value != armour) playerArmour.value = armour
+        if (playerBreath.value != breath) playerBreath.value = breath
+        if (playerMoney.value != money) playerMoney.value = money
+        if (playerWeaponId.value != weaponId) playerWeaponId.value = weaponId
+        if (playerAmmo.value != ammo) playerAmmo.value = ammo
+        if (playerInClip.value != inClip) playerInClip.value = inClip
+        if (isGameHudVisible.value != isHudVisible) isGameHudVisible.value = isHudVisible
+
+        val now = System.currentTimeMillis()
+        if (now - lastPosUpdateTimestamp > 250) {
+            lastPosUpdateTimestamp = now
+            if (kotlin.math.abs(playerX.value - posX) > 0.2f) playerX.value = posX
+            if (kotlin.math.abs(playerY.value - posY) > 0.2f) playerY.value = posY
+            try {
+                val h = SAMP.getHeading()
+                if (kotlin.math.abs(playerHeading.value - h) > 1.0f) playerHeading.value = h
+            } catch (e: Exception) {
+            }
         }
     }
 

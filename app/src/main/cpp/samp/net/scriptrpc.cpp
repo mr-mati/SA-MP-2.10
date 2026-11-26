@@ -210,8 +210,8 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	CVector vecRot;
 	float fDrawDistance;
 	uint8_t byteNoCameraCol;
-	OBJECTID AttachedObjectID;
-	VEHICLEID AttachedVehicleID;
+	OBJECTID AttachedObjectID = INVALID_OBJECT_ID;
+	VEHICLEID AttachedVehicleID = INVALID_VEHICLE_ID;
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read(ObjectID);
 	bsData.Read(iModel);
@@ -223,14 +223,18 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	bsData.Read(vecRot.z);
 	bsData.Read(fDrawDistance);
 	bsData.Read(byteNoCameraCol);
-	bsData.Read(AttachedVehicleID);
-	bsData.Read(AttachedObjectID);
+	if (bsData.GetNumberOfUnreadBits() >= 16) {
+		bsData.Read(AttachedVehicleID);
+	}
+	if (bsData.GetNumberOfUnreadBits() >= 16) {
+		bsData.Read(AttachedObjectID);
+	}
 
-	CVector vecAttachOffset;
-	CVector vecAttachRot;
-	uint8_t bSyncRotation;
+	CVector vecAttachOffset = CVector(0.0f, 0.0f, 0.0f);
+	CVector vecAttachRot = CVector(0.0f, 0.0f, 0.0f);
+	uint8_t bSyncRotation = 1;
 
-	if (AttachedObjectID != INVALID_OBJECT_ID || AttachedVehicleID != INVALID_VEHICLE_ID)
+	if ((AttachedObjectID != INVALID_OBJECT_ID || AttachedVehicleID != INVALID_VEHICLE_ID) && bsData.GetNumberOfUnreadBits() >= 16 * 8)
 	{
 		bsData.Read(vecAttachOffset.x);
 		bsData.Read(vecAttachOffset.y);

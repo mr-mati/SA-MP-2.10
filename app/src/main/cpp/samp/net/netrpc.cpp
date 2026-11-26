@@ -722,7 +722,34 @@ void WorldVehicleAdd(RPCParameters* rpcParams)
 
 	memset(&VehicleInfo, 0, sizeof(NEW_VEHICLE));
 
-	bsData.Read((char*)& VehicleInfo, sizeof(NEW_VEHICLE));
+	bsData.Read(VehicleInfo.VehicleID);
+	if (VehicleInfo.VehicleID >= MAX_VEHICLES) return;
+	bsData.Read(VehicleInfo.iVehicleType);
+	bsData.Read(VehicleInfo.vecPos.x);
+	bsData.Read(VehicleInfo.vecPos.y);
+	bsData.Read(VehicleInfo.vecPos.z);
+	bsData.Read(VehicleInfo.fRotation);
+	bsData.Read(VehicleInfo.byteInteriorColor1);
+	bsData.Read(VehicleInfo.byteInreriorColor2);
+	bsData.Read(VehicleInfo.fHealth);
+	bsData.Read(VehicleInfo.byteInterior);
+	bsData.Read(VehicleInfo.dwDoorDamageStatus);
+	bsData.Read(VehicleInfo.dwPanelDamageStatus);
+	bsData.Read(VehicleInfo.byteLightDamageStatus);
+	bsData.Read(VehicleInfo.byteTireDamageStatus);
+	bsData.Read(VehicleInfo.byteAddSiren);
+	if (bsData.GetNumberOfUnreadBits() >= 14 * 8) {
+		bsData.Read((char*)VehicleInfo.byteModSlots, 14);
+	}
+	if (bsData.GetNumberOfUnreadBits() >= 8) {
+		bsData.Read(VehicleInfo.bytePaintJob);
+	}
+	if (bsData.GetNumberOfUnreadBits() >= 32) {
+		bsData.Read(VehicleInfo.iBodyColor1);
+	}
+	if (bsData.GetNumberOfUnreadBits() >= 32) {
+		bsData.Read(VehicleInfo.iBodyColor2);
+	}
 
 	Log::addParameter("VehicleInfo.byteAddSiren", VehicleInfo.byteAddSiren);
 	Log::addParameter("VehicleInfo.byteInterior", VehicleInfo.byteInterior);

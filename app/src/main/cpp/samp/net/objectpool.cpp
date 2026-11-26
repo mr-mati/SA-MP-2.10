@@ -43,7 +43,7 @@ bool CObjectPool::New(OBJECTID ObjectID, int iModel, CVector vecPos, CVector vec
 
 	m_pObjects[ObjectID] = pNewObject;
 	m_bObjectSlotState[ObjectID] = true;
-    FLog("CObjectPool::New: Created object %d, model %d", ObjectID, iModel);
+    // FLog("CObjectPool::New: Created object %d, model %d", ObjectID, iModel);
 	return true;
 }
 
@@ -52,12 +52,12 @@ bool CObjectPool::Delete(OBJECTID ObjectID)
 	if (ObjectID < MAX_OBJECTS && m_bObjectSlotState[ObjectID])
 	{
 		CObject* pObject = m_pObjects[ObjectID];
+		m_pObjects[ObjectID] = nullptr;
+		m_bObjectSlotState[ObjectID] = false;
 		if (pObject)
 		{
-            FLog("CObjectPool::Delete: Destroying object %d", ObjectID);
-			delete m_pObjects[ObjectID];
-			m_pObjects[ObjectID] = nullptr;
-			m_bObjectSlotState[ObjectID] = false;
+            // FLog("CObjectPool::Delete: Destroying object %d", ObjectID);
+			delete pObject;
 		}
 	}
 

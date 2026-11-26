@@ -417,9 +417,10 @@ void CRemotePlayer::UpdateOnFootTargetPosition()
 			m_pPlayerPed->m_pPed->SetMatrix((CMatrix&)matPlayer);
 
 			CVector vecCorrVel;
-			vecCorrVel.x = m_vecOnFootTargetSpeed.x + vecDiff.x * 0.20f;
-			vecCorrVel.y = m_vecOnFootTargetSpeed.y + vecDiff.y * 0.20f;
-			vecCorrVel.z = m_vecOnFootTargetSpeed.z + vecDiff.z * 0.20f;
+			float corrFactor = clampf(fDist * 0.02f, 0.01f, 0.04f);
+			vecCorrVel.x = m_vecOnFootTargetSpeed.x + vecDiff.x * corrFactor;
+			vecCorrVel.y = m_vecOnFootTargetSpeed.y + vecDiff.y * corrFactor;
+			vecCorrVel.z = m_vecOnFootTargetSpeed.z + vecDiff.z * corrFactor;
 			m_pPlayerPed->m_pPed->SetVelocity(vecCorrVel);
 		}
 		else
@@ -801,7 +802,9 @@ void CRemotePlayer::StoreBulletFullSyncData(BULLET_SYNC_DATA* btSync)
 			{
 				if (btSync->PlayerID == pPlayerPool->GetLocalPlayerID())
 				{
-					pEntity = reinterpret_cast<CEntityGTA *>(&pGame->FindPlayerPed()->m_pPed);
+					if (pGame && pGame->FindPlayerPed()) {
+						pEntity = reinterpret_cast<CEntityGTA *>(pGame->FindPlayerPed()->m_pPed);
+					}
 				}
 				else if (btSync->PlayerID == m_PlayerID)
 				{
@@ -811,7 +814,7 @@ void CRemotePlayer::StoreBulletFullSyncData(BULLET_SYNC_DATA* btSync)
 				{
 					CPlayerPed* pPlayerPed = pPlayerPool->GetAt(btSync->PlayerID)->GetPlayerPed();
 					if (pPlayerPed) {
-						pEntity = reinterpret_cast<CEntityGTA *>(&pPlayerPed->m_pPed);
+						pEntity = reinterpret_cast<CEntityGTA *>(pPlayerPed->m_pPed);
 					}
 				}
 			}
@@ -823,8 +826,10 @@ void CRemotePlayer::StoreBulletFullSyncData(BULLET_SYNC_DATA* btSync)
 			{
 				if (pVehiclePool->GetSlotState(btSync->PlayerID))
 				{
-					pEntity = reinterpret_cast<CEntityGTA *>(&pVehiclePool->GetAt(
-                            btSync->PlayerID)->m_pVehicle);
+					CVehicle* pVehicle = pVehiclePool->GetAt(btSync->PlayerID);
+					if (pVehicle) {
+						pEntity = reinterpret_cast<CEntityGTA *>(pVehicle->m_pVehicle);
+					}
 				}
 			}
 		}
@@ -929,9 +934,10 @@ void CRemotePlayer::UpdateInCarTargetPosition()
 			m_pCurrentVehicle->m_pVehicle->SetMatrix((CMatrix&)matEnt);
 
 			CVector vecCorrVel;
-			vecCorrVel.x = m_vecInCarTargetSpeed.x + vecDiff.x * 0.15f;
-			vecCorrVel.y = m_vecInCarTargetSpeed.y + vecDiff.y * 0.15f;
-			vecCorrVel.z = m_vecInCarTargetSpeed.z + vecDiff.z * 0.15f;
+			float corrFactor = clampf(fDist * 0.01f, 0.005f, 0.03f);
+			vecCorrVel.x = m_vecInCarTargetSpeed.x + vecDiff.x * corrFactor;
+			vecCorrVel.y = m_vecInCarTargetSpeed.y + vecDiff.y * corrFactor;
+			vecCorrVel.z = m_vecInCarTargetSpeed.z + vecDiff.z * corrFactor;
 			m_pCurrentVehicle->m_pVehicle->SetVelocity(vecCorrVel);
 		}
 		else
@@ -1139,39 +1145,26 @@ void CRemotePlayer::ProcessSurfing()
 	}
 	else if(SurfingOnObject())
 	{
-		m_ofSync.wSurfID -= MAX_VEHICLES; // derive proper object id
+		OBJECTID objId = m_ofSync.wSurfID - MAX_VEHICLES; // derive proper object id
 		CObjectPool *pObjectPool = pNetGame->GetObjectPool();
 		if(pObjectPool)
 		{
-			CObject *pObject = pObjectPool->GetAt((uint16_t)m_ofSync.wSurfID);
+			CObject *pObject = pObjectPool->GetAt((uint16_t)objId);
 			if(pObject)
 				pObjectSurfing = pObject;
 		}
 	}
 
-	if(pVehicleSurfing )
+	if(pVehicleSurfing && pVehicleSurfing->m_pVehicle)
 	{
 		RwMatrix matEntity, matPlayer;
-		CVector vecMoveSpeed, vecTurnSpeed;
 
         matEntity = pVehicleSurfing->m_pVehicle->GetMatrix().ToRwMatrix();
-
-		/* unused ? */
-		vecMoveSpeed = m_pCurrentVehicle->m_pVehicle->GetMoveSpeed();
-		vecTurnSpeed = m_pCurrentVehicle->m_pVehicle->GetTurnSpeed();
-		/* unused ? */
-
         matPlayer = m_pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
 
 		ProjectMatrix((CVector*)&matPlayer.pos, (CMatrix*)&matEntity, (CVector*)&m_ofSync.vecSurfOffsets);
 
-		/*matPlayer.pos.x = matEntity.pos.x + m_ofSync.vecSurfOffsets.x;
-		matPlayer.pos.y = matEntity.pos.y + m_ofSync.vecSurfOffsets.y;
-		matPlayer.pos.z = matEntity.pos.z + m_ofSync.vecSurfOffsets.z;*/
-
 		m_pPlayerPed->m_pPed->SetMatrix((CMatrix&)matPlayer);
-		//m_pPlayerPed->SetVelocity(vecMoveSpeed);
-		//m_pPlayerPed->SetTurnSpeedVector(vecTurnSpeed);
 	}
 	else if(pObjectSurfing)
 	{

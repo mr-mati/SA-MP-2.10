@@ -30,6 +30,8 @@ CVehiclePool::~CVehiclePool()
 // 0.3.7
 bool CVehiclePool::New(NEW_VEHICLE* new_veh)
 {
+    if (!new_veh || new_veh->VehicleID >= MAX_VEHICLES) return false;
+
     if (m_pVehicles[new_veh->VehicleID]) {
         //if (pUI) gui->chat()->addDebugMessage("Warning: vehicle %u was not deleted", new_veh->VehicleID);
         Delete(new_veh->VehicleID);
@@ -43,9 +45,12 @@ bool CVehiclePool::New(NEW_VEHICLE* new_veh)
             new_veh->fRotation,
             new_veh->byteAddSiren);
 
-    m_pVehicles[new_veh->VehicleID] = pNewVehicle;
+    if (!pNewVehicle || !pNewVehicle->m_pVehicle) {
+        if (pNewVehicle) delete pNewVehicle;
+        return false;
+    }
 
-    if (!m_pVehicles[new_veh->VehicleID]) return false;
+    m_pVehicles[new_veh->VehicleID] = pNewVehicle;
 
     if (new_veh->byteInteriorColor1 != 0xFF || new_veh->byteInreriorColor2 != 0xFF) {
         m_pVehicles[new_veh->VehicleID]->SetColor(new_veh->byteInteriorColor1, new_veh->byteInreriorColor2);
@@ -96,14 +101,17 @@ bool CVehiclePool::Delete(VEHICLEID VehicleID)
     if(!GetSlotState(VehicleID) || !m_pVehicles[VehicleID])
         return false;
 
+    CVehicle* pVehicle = m_pVehicles[VehicleID];
     m_bIsActive[VehicleID] = false;
     m_bIsMarker[VehicleID] = 0;
     m_bVehicleSlotState[VehicleID] = false;
-    delete m_pVehicles[VehicleID];
     m_pVehicles[VehicleID] = nullptr;
     m_pGTAVehicles[VehicleID] = nullptr;
 
-    //CountVehicles();
+    if (pVehicle)
+    {
+        delete pVehicle;
+    }
 
     return true;
 }
@@ -142,7 +150,7 @@ VEHICLEID CVehiclePool::FindNearestToLocalPlayerPed()
     VEHICLEID x = 0;
     while (x < MAX_VEHICLES)
     {
-        if (m_bVehicleSlotState[x] && m_bIsActive[x])
+        if (m_bVehicleSlotState[x] && m_bIsActive[x] && m_pVehicles[x] && m_pVehicles[x]->m_pVehicle)
         {
             fThisDistance = m_pVehicles[x]->m_pVehicle->GetDistanceFromLocalPlayerPed();
             if (fThisDistance < fLeastDistance)
@@ -185,6 +193,8 @@ void CVehiclePool::Process()
             else
             {
                 CVehicle* pVehicle = m_pVehicles[VehicleID];
+                if (!pVehicle) continue;
+
                 if (pVehicle->IsDriverLocalPlayer()) {
                     pVehicle->SetInvulnerable(false);
                 }
@@ -203,45 +213,39 @@ void CVehiclePool::Process()
                 }
                 else
                 {
-                    float fDistance = pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed();
-                    if (pVehicle->GetVehicleSubtype() != VEHICLE_SUBTYPE_BOAT &&
-                        fDistance < 200.0f &&
-                        pVehicle->HasSunk()) {
-                        NotifyVehicleDeath(VehicleID);
+                    if (pVehicle->m_pVehicle)
+                    {
+                        float fDistance = pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed();
+                        if (pVehicle->GetVehicleSubtype() != VEHICLE_SUBTYPE_BOAT &&
+                            fDistance < 200.0f &&
+                            pVehicle->HasSunk()) {
+                            NotifyVehicleDeath(VehicleID);
+                        }
+                    }
+
+                    if (pNetGame->m_pNetSet->bManualVehicleEngineAndLight) {
+                        pVehicle->ApplyEngineState(pVehicle->GetEngineState());
+                        pVehicle->ApplyLightState(pVehicle->GetLightState());
                     } else {
-                        /*if ((GetTickCount() - m_dwLastUndrivenProcessTick[VehicleID]) > 100 &&
-                            byteSentUndrivenSync < 3 &&
-                            pLocalPlayer && pLocalPlayer->ProcessUnoccupiedSync(VehicleID,
-                                                                                m_pVehicles[VehicleID])) {
-                            m_lastUndrivenId[VehicleID] = pNetGame->GetPlayerPool()->GetLocalPlayerID();
-                            m_dwLastUndrivenProcessTick[VehicleID] = GetTickCount();
-                            byteSentUndrivenSync++;
-                        }*/
-
-                        if (pNetGame->m_pNetSet->bManualVehicleEngineAndLight) {
+                        if (pVehicle->GetEngineState() == -1) {
+                            if (!pVehicle->IsDriverLocalPlayer())
+                                pVehicle->ApplyEngineState(0);
+                            else
+                                pVehicle->ApplyEngineState(1);
+                        } else if (pVehicle->GetEngineState() != -1) {
                             pVehicle->ApplyEngineState(pVehicle->GetEngineState());
-                            pVehicle->ApplyLightState(pVehicle->GetLightState());
-                        } else {
-                            if (pVehicle->GetEngineState() == -1) {
-                                if (!pVehicle->IsDriverLocalPlayer())
-                                    pVehicle->ApplyEngineState(0);
-                                else
-                                    pVehicle->ApplyEngineState(1);
-                            } else if (pVehicle->GetEngineState() != -1) {
-                                pVehicle->ApplyEngineState(pVehicle->GetEngineState());
-                            }
-
-                            pVehicle->ApplyLightState(pVehicle->GetLightState());
                         }
 
-                        if (pVehicle->m_pVehicle != m_pGTAVehicles[VehicleID])
-                            m_pGTAVehicles[VehicleID] = pVehicle->m_pVehicle;
-
-                        //ProcessColors();
-                        pVehicle->UpdateLastDrivenTime();
-                        pVehicle->UpdateColor();
-                        pVehicle->ProcessMarkers();
+                        pVehicle->ApplyLightState(pVehicle->GetLightState());
                     }
+
+                    if (pVehicle->m_pVehicle != m_pGTAVehicles[VehicleID])
+                        m_pGTAVehicles[VehicleID] = pVehicle->m_pVehicle;
+
+                    //ProcessColors();
+                    pVehicle->UpdateLastDrivenTime();
+                    pVehicle->UpdateColor();
+                    pVehicle->ProcessMarkers();
                 }
             }
         }

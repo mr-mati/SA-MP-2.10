@@ -1091,10 +1091,10 @@ void CLocalPlayer::ProcessSurfing() {
 							}
 							memset(&m_surfData, 0, sizeof(m_surfData));
 							m_surfData.bIsVehicle = false;
+							m_surfData.dwSurfVehID = objectId;
 							m_surfData.pSurfInst = (uintptr_t) pObject;
 							m_surfData.bIsActive = true;
 							return;
-							//}
 						}
 					}
 				}
@@ -1113,13 +1113,19 @@ void CLocalPlayer::UpdateSurfing() {
 	static RwMatrix surfPedMatrix;
 	static CVector surfInstMoveSpeed;
 	static CVector surfInstTurnSpeed;
-	if(m_pPlayerPed) {
+	if(m_pPlayerPed && m_pPlayerPed->m_pPed) {
 		if (LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP]) {
 			return;
 		}
 		if (m_surfData.bIsActive) {
 			if (m_surfData.bIsVehicle && m_surfData.pSurfInst) {
-				CVehicle *pVeh = (CVehicle *) m_surfData.pSurfInst;
+				CVehicle* pVeh = (pNetGame && pNetGame->GetVehiclePool()) ? pNetGame->GetVehiclePool()->GetAt(m_surfData.dwSurfVehID) : nullptr;
+				if (!pVeh || (uintptr_t)pVeh != m_surfData.pSurfInst || !pVeh->m_pVehicle || !pVeh->m_dwGTAId || !GamePool_Vehicle_GetAt(pVeh->m_dwGTAId) || !pVeh->m_pVehicle->m_matrix) {
+					m_surfData.bIsActive = false;
+					m_surfData.dwSurfVehID = INVALID_VEHICLE_ID;
+					m_surfData.pSurfInst = 0;
+					return;
+				}
                 surfInstMatrix = pVeh->m_pVehicle->GetMatrix().ToRwMatrix();
                 surfPedMatrix = m_pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
                 surfInstMoveSpeed = pVeh->m_pVehicle->GetMoveSpeed();
@@ -1146,9 +1152,14 @@ void CLocalPlayer::UpdateSurfing() {
 					m_pPlayerPed->m_pPed->SetTurnSpeed(
 							CVector{vecTurnSpeed.x, vecTurnSpeed.y, surfInstTurnSpeed.z});
 				}
-			} else {
-				CObject *pObject = (CObject *) m_surfData.pSurfInst;
-				if (pObject && pObject->m_byteMoving & 1) {
+			} else if (m_surfData.pSurfInst) {
+				CObject* pObject = (pNetGame && pNetGame->GetObjectPool()) ? pNetGame->GetObjectPool()->GetAt(m_surfData.dwSurfVehID) : nullptr;
+				if (!pObject || (uintptr_t)pObject != m_surfData.pSurfInst || !pObject->m_pEntity || !pObject->m_dwGTAId || !GamePool_Object_GetAt(pObject->m_dwGTAId) || !pObject->m_pEntity->m_matrix) {
+					m_surfData.bIsActive = false;
+					m_surfData.pSurfInst = 0;
+					return;
+				}
+				if (pObject->m_byteMoving & 1) {
                     surfInstMatrix = pObject->m_pEntity->GetMatrix().ToRwMatrix();
                     surfPedMatrix = m_pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
                     surfInstMoveSpeed = pObject->m_pEntity->GetMoveSpeed();
@@ -2033,7 +2044,7 @@ bool CLocalPlayer::ProcessUnoccupiedSync(VEHICLEID vehicleId, CVehicle *pVehicle
 
 			for(PLAYERID i = 0; i < MAX_PLAYERS; i++)
 			{
-				CPlayerPed* pPlayerPed;
+				CPlayerPed* pPlayerPed = nullptr;
 
 				if(i == pPlayerPool->GetLocalPlayerID())
 					pPlayerPed = m_pPlayerPed;
@@ -2043,7 +2054,7 @@ bool CLocalPlayer::ProcessUnoccupiedSync(VEHICLEID vehicleId, CVehicle *pVehicle
 					if(pTmpPlayer) pPlayerPed = pTmpPlayer->GetPlayerPed();
 				}
 
-				if(pVehicle && pPlayerPed && pPlayerPed->m_pPed->IsAdded())
+				if(pVehicle && pPlayerPed && pPlayerPed->m_pPed && pPlayerPed->m_pPed->IsAdded())
 				{
 					fDistance = pPlayerPed->GetDistanceFromVehicle(pVehicle);
 					if(i)

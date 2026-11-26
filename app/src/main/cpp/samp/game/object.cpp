@@ -6,6 +6,7 @@
 #include "Streaming.h"
 #include "game/Models/ModelInfo.h"
 #include "TxdStore.h"
+#include "World.h"
 
 #include <cmath>
 
@@ -83,14 +84,17 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 
     CBaseModelInfo* mi = CModelInfo::GetModelInfo(iModel);
     if (!mi) {
-        FLog("CObject::SKIPPED | reason=null_model_info | model=%d", iModel);
-        return;
+        if (iModel >= 0 && iModel < TOTAL_DFF_MODEL_IDS) {
+            mi = CModelInfo::AddAtomicModel(iModel);
+            if (mi) {
+                int sampTxd = CTxdStore::FindTxdSlot("samp");
+                if (sampTxd < 0) sampTxd = CTxdStore::FindTxdSlot("gta3");
+                mi->m_nTxdIndex = (sampTxd >= 0) ? static_cast<int16_t>(sampTxd) : 0;
+            }
+        }
     }
 
-    if (!CStreaming::TryLoadModel(iModel)) {
-        FLog("CObject::SKIPPED | reason=try_load_failed | model=%d", iModel);
-        return;
-    }
+    CStreaming::TryLoadModel(iModel);
 
     m_iModel = iModel;
 
@@ -109,6 +113,21 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
     }
 
     InstantRotate(vecRot.x, vecRot.y, vecRot.z);
+
+    if (m_pEntity) {
+        if (!m_pEntity->IsAdded()) {
+            CWorld::Add(m_pEntity);
+        }
+        CVector finalPos = m_pEntity->GetPosition();
+        FLog("OBJ_DIAG | model=%d | gtaId=%u | rw=%p | added=%d | pos=(%.1f,%.1f,%.1f)",
+            iModel,
+            m_dwGTAId,
+            m_pEntity->m_pRwObject,
+            m_pEntity->IsAdded() ? 1 : 0,
+            finalPos.x,
+            finalPos.y,
+            finalPos.z);
+    }
 }
 
 CObject::~CObject()
@@ -145,7 +164,11 @@ CObject::~CObject()
 
 void CObject::Process(float fElapsedTime)
 {
-    if (!m_pEntity || !m_pEntity->m_matrix) return;
+    if (!m_pEntity || !m_dwGTAId || GamePool_Object_GetAt(m_dwGTAId) != m_pEntity) {
+        m_pEntity = nullptr;
+        return;
+    }
+    if (!m_pEntity->m_matrix) return;
 
     if (m_AttachedVehicleID != INVALID_VEHICLE_ID)
     {
@@ -230,6 +253,9 @@ void CObject::Process(float fElapsedTime)
         matEnt.pos.y += ((m_matTarget.pos.y - matEnt.pos.y) * delta);
         matEnt.pos.z += ((m_matTarget.pos.z - matEnt.pos.z) * delta);
 
+        if (m_fDistanceToTargetPoint <= 0.0f) {
+            return;
+        }
         distance = remaining / m_fDistanceToTargetPoint;
         float slerpDelta = 1.0f - distance;
 
@@ -321,18 +347,23 @@ void CObject::InstantRotate(float x, float y, float z)
     if (!m_pEntity || !m_pEntity->m_matrix) return;
     if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return;
 
-    x = DegreesToRadians(x);
-    y = DegreesToRadians(y);
-    z = DegreesToRadians(z);
+    m_vecRotation.x = x;
+    m_vecRotation.y = y;
+    m_vecRotation.z = z;
+
+    float rx = DegreesToRadians(x);
+    float ry = DegreesToRadians(y);
+    float rz = DegreesToRadians(z);
+
+    CMatrix* mat = m_pEntity->m_matrix;
+    CVector pos = mat->GetPosition();
+
+    mat->SetRotate(rx, ry, rz);
+    mat->GetPosition() = pos;
 
     if (m_pEntity->m_pRwObject) {
-        m_pEntity->Remove();
-        m_pEntity->SetOrientation(x, y, z);
         m_pEntity->UpdateRW();
         m_pEntity->UpdateRwFrame();
-        m_pEntity->Add();
-    } else {
-        m_pEntity->SetOrientation(x, y, z);
     }
 }
 
@@ -435,10 +466,7 @@ void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* t
 
     m_dwMaterialColor[iMaterialIndex] = dwColor;
     m_iMaterialType[iMaterialIndex] = MATERIAL_TYPE_MATERIAL;
-
-    if (m_MaterialTexture[iMaterialIndex] != 0 || dwColor != 0) {
-        m_bHasMaterial = true;
-    }
+    m_bHasMaterial = true;
 }
 
 void CObject::SetMaterialText(int index, char* text, int materialSize, char* fontname, int fontSize, bool bold,
@@ -605,6 +633,10 @@ void CObject::AttachToVehicle(CVehicle* pVehicle)
 {
     if (!pVehicle || !pVehicle->m_pVehicle || !pVehicle->m_pVehicle->m_matrix || !m_pEntity || !m_pEntity->m_matrix || !GamePool_Object_GetAt(m_dwGTAId)) return;
 
+    m_AttachedVehicleID = pVehicle->m_dwGTAId;
+    m_pEntity->m_bUsesCollision = false;
+    m_pEntity->m_bCollisionProcessed = false;
+
     RwMatrix vehMat = pVehicle->m_pVehicle->GetMatrix().ToRwMatrix();
 
     CVector worldPos;
@@ -619,15 +651,15 @@ void CObject::AttachToVehicle(CVehicle* pVehicle)
 
     CVector axis{ 1.0f, 0.0f, 0.0f };
     if (std::isfinite(m_vecAttachedRot.x) && m_vecAttachedRot.x != 0.0f) {
-        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.x);
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.x, rwCOMBINEPOSTCONCAT);
     }
     axis.Set(0.0f, 1.0f, 0.0f);
     if (std::isfinite(m_vecAttachedRot.y) && m_vecAttachedRot.y != 0.0f) {
-        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.y);
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.y, rwCOMBINEPOSTCONCAT);
     }
     axis.Set(0.0f, 0.0f, 1.0f);
     if (std::isfinite(m_vecAttachedRot.z) && m_vecAttachedRot.z != 0.0f) {
-        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.z);
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.z, rwCOMBINEPOSTCONCAT);
     }
 
     objMat.pos = worldPos;
@@ -651,6 +683,9 @@ void CObject::AttachToObject(CObject* pObject)
 {
     if (!pObject || !pObject->m_pEntity || !pObject->m_pEntity->m_matrix || !m_pEntity || !m_pEntity->m_matrix || !GamePool_Object_GetAt(m_dwGTAId)) return;
 
+    m_pEntity->m_bUsesCollision = false;
+    m_pEntity->m_bCollisionProcessed = false;
+
     RwMatrix parentMat = pObject->m_pEntity->GetMatrix().ToRwMatrix();
 
     CVector worldPos;
@@ -665,15 +700,15 @@ void CObject::AttachToObject(CObject* pObject)
 
     CVector axis{ 1.0f, 0.0f, 0.0f };
     if (std::isfinite(m_vecAttachedRot.x) && m_vecAttachedRot.x != 0.0f) {
-        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.x);
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.x, rwCOMBINEPOSTCONCAT);
     }
     axis.Set(0.0f, 1.0f, 0.0f);
     if (std::isfinite(m_vecAttachedRot.y) && m_vecAttachedRot.y != 0.0f) {
-        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.y);
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.y, rwCOMBINEPOSTCONCAT);
     }
     axis.Set(0.0f, 0.0f, 1.0f);
     if (std::isfinite(m_vecAttachedRot.z) && m_vecAttachedRot.z != 0.0f) {
-        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.z);
+        RwMatrixRotate(&objMat, &axis, m_vecAttachedRot.z, rwCOMBINEPOSTCONCAT);
     }
 
     objMat.pos = worldPos;

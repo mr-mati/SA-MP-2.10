@@ -8,6 +8,7 @@
 #include "Streaming.h"
 #include "World.h"
 #include "game/Models/ModelInfo.h"
+#include "../SafePointer.h"
 
 extern CGame* pGame;
 extern CNetGame* pNetGame;
@@ -195,7 +196,9 @@ void CPlayerPed::RemoveFromVehicleAndPutAt(float fX, float fY, float fZ)
 {
     if(!m_pPed || !m_pPed->pVehicle) return;
 
-    m_pPed->m_pIntelligence->m_TaskMgr.FlushImmediately();
+    if (IsValidReadPtr(m_pPed->m_pIntelligence, sizeof(void*))) {
+        SAFE_NATIVE_CALL(m_pPed->m_pIntelligence->m_TaskMgr.FlushImmediately());
+    }
 
     CVector p = CVector(fX, fY, fZ);
     m_pPed->SetPosn(p);
@@ -2423,6 +2426,9 @@ void CPlayerPed::ProcessAttach()
         if (!pObject || !pObject->m_pEntity)
             continue;
 
+        pObject->m_pEntity->m_bUsesCollision = false;
+        pObject->m_pEntity->m_bCollisionProcessed = false;
+
         if (!pObject->m_dwGTAId || GamePool_Object_GetAt(pObject->m_dwGTAId) != pObject->m_pEntity)
             continue;
 
@@ -2462,17 +2468,17 @@ void CPlayerPed::ProcessAttach()
             CVector axis{ 1.0f, 0.0f, 0.0f };
             if (std::isfinite(attach.vecRotation.x) && attach.vecRotation.x != 0.0f)
             {
-                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.x);
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.x, rwCOMBINEPOSTCONCAT);
             }
             axis.Set(0.0f, 1.0f, 0.0f);
             if (std::isfinite(attach.vecRotation.y) && attach.vecRotation.y != 0.0f)
             {
-                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.y);
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.y, rwCOMBINEPOSTCONCAT);
             }
             axis.Set(0.0f, 0.0f, 1.0f);
             if (std::isfinite(attach.vecRotation.z) && attach.vecRotation.z != 0.0f)
             {
-                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.z);
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.z, rwCOMBINEPOSTCONCAT);
             }
 
             if (std::isfinite(attach.vecScale.x) && std::isfinite(attach.vecScale.y) && std::isfinite(attach.vecScale.z))

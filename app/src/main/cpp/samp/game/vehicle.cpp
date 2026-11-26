@@ -3,6 +3,7 @@
 #include "../net/netgame.h"
 #include "vehicle.h"
 #include "Streaming.h"
+#include "World.h"
 
 extern CGame* pGame;
 extern CNetGame* pNetGame;
@@ -24,12 +25,7 @@ CVehicle::CVehicle(int iType, float fX, float fY, float fZ, float fRotation, boo
 		(iType != TRAIN_FREIGHT) &&
 		(iType != TRAIN_TRAM)) {
 
-        if (!CStreaming::TryLoadModel(iType)) {
-            FLog("CVehicle: Model %d failed to load", iType);
-            m_pVehicle = nullptr;
-            m_dwGTAId = 0;
-            return;
-        }
+        CStreaming::TryLoadModel(iType);
 
 		ScriptCommand(&create_car, iType, fX, fY, fZ, &m_dwGTAId);
 		ScriptCommand(&set_car_z_angle, m_dwGTAId, fRotation);
@@ -55,10 +51,21 @@ CVehicle::CVehicle(int iType, float fX, float fY, float fZ, float fRotation, boo
 
 			m_pVehicle->SetMatrix((CMatrix&)matEnt);
 			m_bPreloaded = bPreloaded;
+
+			if (!m_pVehicle->IsAdded()) {
+				CWorld::Add(m_pVehicle);
+			}
 		}
 
-		//Remove();
-		//pGame->RemoveModel(iType, false);
+        FLog("VEH_DIAG | model=%d | gtaId=%u | ptr=%p | rw=%p | added=%d | pos=(%.1f,%.1f,%.1f)",
+            iType,
+            m_dwGTAId,
+            m_pVehicle,
+            m_pVehicle ? m_pVehicle->m_pRwObject : nullptr,
+            (m_pVehicle && m_pVehicle->IsAdded()) ? 1 : 0,
+            fX,
+            fY,
+            fZ);
 	}
 	else if ((iType == TRAIN_PASSENGER_LOCO) ||
 		(iType == TRAIN_FREIGHT_LOCO) ||
@@ -123,8 +130,8 @@ CVehicle::CVehicle(int iType, float fX, float fY, float fZ, float fRotation, boo
 			return;
 		}
 
+		m_pVehicle = pCreatedTrain;
 		m_dwGTAId = GamePool_Vehicle_GetIndex(m_pVehicle);
-		pCreatedTrain = m_pVehicle;
 	}
 
 	m_bIsInvulnerable = false;
@@ -439,6 +446,7 @@ bool CVehicle::VerifyInstance()
 // 0.3.7
 void CVehicle::SetDoorState(int state)
 {
+	if (!m_pVehicle) return;
 	if (state)
 	{
 		m_pVehicle->m_nDoorLock = (eCarLock)2;
@@ -780,8 +788,8 @@ uint8_t CVehicle::GetWheelPoppedStatus()
 
 bool CVehicle::SirenEnabled()
 {
-	if(!m_pVehicle)
-		return m_pVehicle->m_nVehicleFlags.bSirenOrAlarm;
+	if(m_pVehicle && GamePool_Vehicle_GetAt(m_dwGTAId))
+		return m_pVehicle->m_nVehicleFlags.bSirenOrAlarm != 0;
 
 	return false;
 }

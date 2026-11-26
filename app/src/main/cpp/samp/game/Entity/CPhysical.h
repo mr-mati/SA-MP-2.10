@@ -106,11 +106,25 @@ public:
     void ApplyTurnSpeed();
 
     CVector& GetMoveSpeed()                 { return m_vecMoveSpeed; }
-    void     SetVelocity(CVector velocity)  { m_vecMoveSpeed = velocity; } // 0x441130
+    void     SetVelocity(CVector velocity)  {
+        if (std::isfinite(velocity.x) && std::isfinite(velocity.y) && std::isfinite(velocity.z) &&
+            std::abs(velocity.x) < 200.0f && std::abs(velocity.y) < 200.0f && std::abs(velocity.z) < 200.0f) {
+            m_vecMoveSpeed = velocity;
+        } else {
+            m_vecMoveSpeed = CVector{0.0f, 0.0f, 0.0f};
+        }
+    }
 
     CVector& GetTurnSpeed()         { return m_vecTurnSpeed; }
     void ResetTurnSpeed()           { m_vecTurnSpeed = CVector(); }
-    void SetTurnSpeed(CVector vec)  { m_vecTurnSpeed = vec; }
+    void SetTurnSpeed(CVector vec)  {
+        if (std::isfinite(vec.x) && std::isfinite(vec.y) && std::isfinite(vec.z) &&
+            std::abs(vec.x) < 50.0f && std::abs(vec.y) < 50.0f && std::abs(vec.z) < 50.0f) {
+            m_vecTurnSpeed = vec;
+        } else {
+            m_vecTurnSpeed = CVector();
+        }
+    }
 
     void ResetMoveSpeed()           { SetVelocity(CVector{}); }
 

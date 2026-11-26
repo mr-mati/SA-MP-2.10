@@ -22,43 +22,41 @@
 extern UI *pUI;
 
 bool CStreaming::TryLoadModel(int modelId) {
-    if (modelId < 0 || modelId >= CModelInfo::NUM_MODEL_INFOS) return false;
+    if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) {
+        return false;
+    }
 
-    if (modelId < RESOURCE_ID_TOTAL && CStreaming::GetInfo(modelId).IsLoaded()) {
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
+    if (!mi) {
+        if (modelId >= 0 && modelId < TOTAL_DFF_MODEL_IDS) {
+            mi = CModelInfo::AddAtomicModel(modelId);
+        }
+    }
+
+    CStreamingInfo& info = CStreaming::GetInfo(modelId);
+    if (info.IsLoaded()) {
         return true;
     }
 
-    if (IsModelDFF(modelId)) {
-        CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
-        if (mi && mi->m_nTxdIndex != -1) {
-            int txdModelId = TXDToModelId(mi->m_nTxdIndex);
-            if (txdModelId >= 0 && txdModelId < RESOURCE_ID_TOTAL && !CStreaming::GetInfo(txdModelId).IsLoaded()) {
-                CStreaming::RequestModel(txdModelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
-            }
-        }
-
-        if (mi && mi->GetModelType() == MODEL_INFO_VEHICLE) {
-            if (!CStreaming::GetInfo(1).IsLoaded()) {
-                CStreaming::RequestModel(1, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
-            }
-            if (!CStreaming::GetInfo(11).IsLoaded()) {
-                CStreaming::RequestModel(11, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
+    if (IsModelDFF(modelId) && mi && mi->m_nTxdIndex != -1) {
+        int txdModelId = TXDToModelId(mi->m_nTxdIndex);
+        if (txdModelId >= 0 && txdModelId < RESOURCE_ID_TOTAL) {
+            CStreamingInfo& txdInfo = CStreaming::GetInfo(txdModelId);
+            if (!txdInfo.IsLoaded()) {
+                CStreaming::RequestModel(txdModelId, STREAMING_GAME_REQUIRED | STREAMING_PRIORITY_REQUEST);
             }
         }
     }
 
-    if (modelId < RESOURCE_ID_TOTAL) {
-        CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
-        CStreaming::LoadAllRequestedModels(false);
-        if (CStreaming::GetInfo(modelId).IsLoaded()) {
-            return true;
-        }
+    CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_PRIORITY_REQUEST);
+    CStreaming::LoadAllRequestedModels(true);
+
+    if (!info.IsLoaded()) {
         CStreaming::FlushChannels();
         CStreaming::LoadAllRequestedModels(false);
-        return CStreaming::GetInfo(modelId).IsLoaded();
     }
 
-    return CModelInfo::GetModelInfo(modelId) != nullptr;
+    return info.IsLoaded();
 }
 
 // Finishes loading all channels. (So both channels will be `IDLE` after it returns)
@@ -277,17 +275,10 @@ void CStreaming::InitImageList() {
         ms_file.m_StreamHandle = 0;
     }
 
-#if VER_SAMP
-    CStreaming::AddImageToList("TEXDB\\GTA3.IMG", true);
-    CStreaming::AddImageToList("TEXDB\\GTA_INT.IMG", true);
-//    CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
-//    CStreaming::AddImageToList("TEXDB\\SAMPCOL.IMG", true);
-#else
     CStreaming::AddImageToList("TEXDB\\GTA3.IMG", true);
     CStreaming::AddImageToList("TEXDB\\GTA_INT.IMG", true);
     CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
     CStreaming::AddImageToList("TEXDB\\SAMPCOL.IMG", true);
-#endif
 }
 
 // Request a given model to be loaded.
@@ -390,6 +381,17 @@ void CStreaming::AddModelsToRequestList(const CVector* point, int32 streamingFla
 #include "Textures/TextureDatabaseRuntime.h"
 extern CNetGame *pNetGame;
 void CStreaming::Update() {
+
+    static uint32_t s_lastDiagTick = 0;
+    uint32_t nowTick = GetTickCount();
+    if (nowTick - s_lastDiagTick > 3000) {
+        s_lastDiagTick = nowTick;
+        FLog("STREAM_DIAG | memUsed=%u | memAvail=%u | req=%d | disabled=%d",
+            ms_memoryUsed,
+            ms_memoryAvailable,
+            ms_numModelsRequested,
+            ms_disableStreaming ? 1 : 0);
+    }
 
     if (CTimer::GetIsPaused())
         return;

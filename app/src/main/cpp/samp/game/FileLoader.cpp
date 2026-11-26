@@ -103,13 +103,21 @@ extern int iBuildingToRemoveCount;
 extern REMOVEBUILDING_DATA BuildingToRemove[1000];
 
 CEntityGTA* CFileLoader::LoadObjectInstance1(const char* line) {
-    char modelName[24];
+    if (!line || !*line) {
+        return CHook::CallFunction<CEntityGTA*>(g_libGTASA + (VER_x32 ? 0x003F00D8 + 1 : 0x4D20D8), line);
+    }
+
+    char modelName[24] = {0};
     CFileObjectInstance instance;
-    VERIFY(sscanf(
+    memset(&instance, 0, sizeof(CFileObjectInstance));
+    instance.m_nModelId = -1;
+    instance.m_nLodInstanceIndex = -1;
+
+    int numRead = sscanf(
             line,
-            "%d %s %d %f %f %f %f %f %f %f %d",
+            "%d %23s %d %f %f %f %f %f %f %f %d",
             &instance.m_nModelId,
-            &modelName,
+            modelName,
             &instance.m_nInstanceType,
             &instance.m_vecPosition.x,
             &instance.m_vecPosition.y,
@@ -119,20 +127,27 @@ CEntityGTA* CFileLoader::LoadObjectInstance1(const char* line) {
             &instance.m_qRotation.z,
             &instance.m_qRotation.w,
             &instance.m_nLodInstanceIndex
-    ) == 11);
+    );
 
-    /*if (iBuildingToRemoveCount >= 1) {
-        for (int i = 0; i < iBuildingToRemoveCount; i++)
-        {
+    if (numRead < 10 || instance.m_nModelId < 0 || instance.m_nModelId >= CModelInfo::NUM_MODEL_INFOS) {
+        return CHook::CallFunction<CEntityGTA*>(g_libGTASA + (VER_x32 ? 0x003F00D8 + 1 : 0x4D20D8), line);
+    }
+
+    if (!CModelInfo::GetModelInfo(instance.m_nModelId)) {
+        return CHook::CallFunction<CEntityGTA*>(g_libGTASA + (VER_x32 ? 0x003F00D8 + 1 : 0x4D20D8), line);
+    }
+
+    if (iBuildingToRemoveCount >= 1) {
+        for (int i = 0; i < iBuildingToRemoveCount; i++) {
             float fDistance = GetDistance(BuildingToRemove[i].vecPos, instance.m_vecPosition);
             if (fDistance <= BuildingToRemove[i].fRange) {
-                if (BuildingToRemove[i].dwModel == -1 || instance.m_nModelId == (uint16_t) BuildingToRemove[i].dwModel) {
+                if (BuildingToRemove[i].dwModel == -1 || instance.m_nModelId == (uint16_t)BuildingToRemove[i].dwModel) {
                     instance.m_nModelId = 19300;
                     break;
                 }
             }
         }
-    }*/
+    }
 
     return LoadObjectInstance(&instance, modelName);
 }

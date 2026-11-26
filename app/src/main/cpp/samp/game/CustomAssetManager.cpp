@@ -270,6 +270,9 @@ void CustomAssetManager::ProcessPendingAssets() {
     return;
 }
 
+#include "FileLoader.h"
+#include "Models/ModelInfo.h"
+
 bool CustomAssetManager::LoadCustomMap(const std::string& idePath, const std::string& iplPath) {
     try {
         std::ifstream ideFile(idePath);
@@ -293,13 +296,12 @@ bool CustomAssetManager::LoadCustomMap(const std::string& idePath, const std::st
 
                 CGame::PostToMainThread([modelId, modelName, txdName]() {
                     try {
-                        CAtomicModelInfo* pInfo = CModelInfo::AddAtomicModel(modelId);
-                        if (pInfo) {
-                            memset(pInfo->m_modelName, 0, sizeof(pInfo->m_modelName));
-                            strncpy(pInfo->m_modelName, modelName.c_str(), sizeof(pInfo->m_modelName) - 1);
-                            pInfo->m_nKey = CKeyGen::GetUppercaseKey(modelName.c_str());
-                            pInfo->m_nTxdIndex = static_cast<int16_t>(CTxdStore::FindTxdSlot(txdName.c_str()));
+                        char lineBuffer[512];
+                        snprintf(lineBuffer, sizeof(lineBuffer), "%d, %s, %s, 1, 300.0, 0", modelId, modelName.c_str(), txdName.c_str());
+                        CFileLoader::LoadObject(lineBuffer);
 
+                        CBaseModelInfo* pInfo = CModelInfo::GetModelInfo(modelId);
+                        if (pInfo && !pInfo->m_pColModel) {
                             CBaseModelInfo* stockInfo = CModelInfo::GetModelInfo(18631);
                             if (!stockInfo || !stockInfo->m_pColModel) {
                                 CStreaming::TryLoadModel(18631);

@@ -186,7 +186,12 @@ bool CPlaceable::IsPointInRange(const CVector& point, float range) {
 CMatrix& CPlaceable::GetMatrix() {
     if (!m_matrix) {
         CPlaceable::AllocateMatrix();
-        m_placement.UpdateMatrix(m_matrix);
+        if (m_matrix) {
+            m_placement.UpdateMatrix(m_matrix);
+        } else {
+            static CMatrix dummyMatrix;
+            return dummyMatrix;
+        }
     }
 
     return *m_matrix;

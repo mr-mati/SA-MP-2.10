@@ -13,6 +13,7 @@
 #include "java/jniutil.h"
 #include <dlfcn.h>
 #include "StackTrace.h"
+#include "SafePointer.h"
 
 // voice
 #include "voice_new/Plugin.h"
@@ -125,24 +126,33 @@ struct sigaction act1_old;
 struct sigaction act2_old;
 struct sigaction act3_old;
 
+thread_local bool g_bCatchSignal = false;
+thread_local sigjmp_buf g_SignalJumpBuf;
+
 extern int g_iLastProcessedSkinCollision, g_iLastProcessedEntityCollision, g_iLastRenderedObject;
 extern uintptr_t g_dwLastRetAddrCrash;
 void handler(int signum, siginfo_t *info, void* contextPtr)
 {
-	ucontext* context = (ucontext_t*)contextPtr;
-
-	if (act_old.sa_sigaction)
+	if (g_bCatchSignal)
 	{
-		act_old.sa_sigaction(signum, info, contextPtr);
+		g_bCatchSignal = false;
+		FLog("SIGSEGV caught at address %p in protected block! Skipping crash...", info->si_addr);
+		siglongjmp(g_SignalJumpBuf, 1);
+		return;
 	}
+
+	ucontext* context = (ucontext_t*)contextPtr;
 
 	if(info->si_signo == SIGSEGV)
 	{
 		FLog("SIGSEGV | Fault address: 0x%x", info->si_addr);
-
 		PRINT_CRASH_STATES(context);
-
 		CStackTrace::printBacktrace();
+	}
+
+	if (act_old.sa_sigaction)
+	{
+		act_old.sa_sigaction(signum, info, contextPtr);
 	}
 
 	return;
@@ -150,20 +160,26 @@ void handler(int signum, siginfo_t *info, void* contextPtr)
 
 void handler1(int signum, siginfo_t *info, void* contextPtr)
 {
-	ucontext* context = (ucontext_t*)contextPtr;
-
-	if (act1_old.sa_sigaction)
+	if (g_bCatchSignal)
 	{
-		act1_old.sa_sigaction(signum, info, contextPtr);
+		g_bCatchSignal = false;
+		FLog("SIGABRT caught at address %p in protected block! Skipping crash...", info->si_addr);
+		siglongjmp(g_SignalJumpBuf, 1);
+		return;
 	}
+
+	ucontext* context = (ucontext_t*)contextPtr;
 
 	if(info->si_signo == SIGABRT)
 	{
 		FLog("SIGABRT | Fault address: 0x%x", info->si_addr);
-
 		PRINT_CRASH_STATES(context);
-
 		CStackTrace::printBacktrace();
+	}
+
+	if (act1_old.sa_sigaction)
+	{
+		act1_old.sa_sigaction(signum, info, contextPtr);
 	}
 
 	return;
@@ -171,20 +187,26 @@ void handler1(int signum, siginfo_t *info, void* contextPtr)
 
 void handler2(int signum, siginfo_t *info, void* contextPtr)
 {
-	ucontext* context = (ucontext_t*)contextPtr;
-
-	if (act2_old.sa_sigaction)
+	if (g_bCatchSignal)
 	{
-		act2_old.sa_sigaction(signum, info, contextPtr);
+		g_bCatchSignal = false;
+		FLog("SIGFPE caught at address %p in protected block! Skipping crash...", info->si_addr);
+		siglongjmp(g_SignalJumpBuf, 1);
+		return;
 	}
+
+	ucontext* context = (ucontext_t*)contextPtr;
 
 	if(info->si_signo == SIGFPE)
 	{
 		FLog("SIGFPE | Fault address: 0x%x", info->si_addr);
-
 		PRINT_CRASH_STATES(context);
-
 		CStackTrace::printBacktrace();
+	}
+
+	if (act2_old.sa_sigaction)
+	{
+		act2_old.sa_sigaction(signum, info, contextPtr);
 	}
 
 	return;
@@ -192,20 +214,26 @@ void handler2(int signum, siginfo_t *info, void* contextPtr)
 
 void handler3(int signum, siginfo_t *info, void* contextPtr)
 {
-	ucontext* context = (ucontext_t*)contextPtr;
-
-	if (act3_old.sa_sigaction)
+	if (g_bCatchSignal)
 	{
-		act3_old.sa_sigaction(signum, info, contextPtr);
+		g_bCatchSignal = false;
+		FLog("SIGBUS caught at address %p in protected block! Skipping crash...", info->si_addr);
+		siglongjmp(g_SignalJumpBuf, 1);
+		return;
 	}
+
+	ucontext* context = (ucontext_t*)contextPtr;
 
 	if(info->si_signo == SIGBUS)
 	{
 		FLog("SIGBUS | Fault address: 0x%x", info->si_addr);
-
 		PRINT_CRASH_STATES(context);
-
 		CStackTrace::printBacktrace();
+	}
+
+	if (act3_old.sa_sigaction)
+	{
+		act3_old.sa_sigaction(signum, info, contextPtr);
 	}
 
 	return;

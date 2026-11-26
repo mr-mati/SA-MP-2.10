@@ -162,7 +162,7 @@ public:
         auto addr = (uintptr_t)dlsym(lib, sym);
         if(addr == 0){
             FLog("Error find %s", sym);
-            exit(0);
+            return Ret();
         }
         using FuncType = Ret(__cdecl *)(Args...);
         FuncType func = reinterpret_cast<FuncType>(addr);

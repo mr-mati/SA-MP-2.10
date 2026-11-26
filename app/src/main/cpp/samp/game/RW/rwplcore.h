@@ -562,5 +562,5 @@ RwMatrix* RwMatrixOrthoNormalize(RwMatrix* matrixOut, const RwMatrix* matrixIn);
 RwMatrix* RwMatrixCreate();
 RwV3d* RwV3dTransformPoint(RwV3d* pointOut, const RwV3d* pointIn, const RwMatrix* matrix);
 RwV3d* RwV3dTransformPoints(RwV3d* pointsOut, const RwV3d* pointsIn, RwInt32 numPoints, const RwMatrix* matrix);
-RwMatrix* RwMatrixRotate(RwMatrix* pMat, class CVector* axis, float angle);
+RwMatrix* RwMatrixRotate(RwMatrix* pMat, class CVector* axis, float angle, RwOpCombineType combineOp = rwCOMBINEPOSTCONCAT);
 RwMatrix* RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combineOp);

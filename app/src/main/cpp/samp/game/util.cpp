@@ -4,6 +4,7 @@
 #include <cmath>
 #include "../net/netgame.h"
 #include "World.h"
+#include "../SafePointer.h"
 
 extern CNetGame* pNetGame;
 extern CGame* pGame;
@@ -2003,7 +2004,7 @@ uintptr_t LoadTexture(const char* texname)
     {
         uintptr_t texture = (uintptr_t)CUtil::LoadTextureFromDB(texdb[i], texname);
         if (texture != 0) {
-            FLog("Texture: %s loaded from %s", texname, texdb[i]);
+            // FLog("Texture: %s loaded from %s", texname, texdb[i]);
             return texture;
         }
     }
@@ -2514,10 +2515,8 @@ static RpAtomic* RenderValidAtomicCB(RpAtomic* atomic, void* data) {
 
     if (!atomic->geometry || (uintptr_t)atomic->geometry < 0x10000) return atomic;
 
-    // Check OpenGL instancing. (Catch 1.0f/0x3f800000 NaN garbage too)
     uintptr_t repEntry = (uintptr_t)atomic->repEntry;
-    if (!repEntry || repEntry == 0x3f800000 || repEntry < 0x10000) {
-        FLog("RenderValidAtomicCB: Blocked uninstanced or corrupted atomic!");
+    if (repEntry != 0 && (repEntry == 0x3f800000 || repEntry < 0x10000)) {
         return atomic;
     }
 
@@ -2836,6 +2835,67 @@ bool IsGameEntityArePlaceable(CEntityGTA *pEntity)
     return false;
 }
 
+RpAtomic* SaveAndApplyObjectMaterials(RpAtomic* rpAtomic, CObject* pObject, SavedMaterialState* saved)
+{
+    if (!saved) return rpAtomic;
+    saved->count = 0;
+    if (!rpAtomic || !pObject || rpAtomic->object.object.type != 1 || !rpAtomic->geometry) {
+        return rpAtomic;
+    }
+
+    RpMaterial** materials = rpAtomic->geometry->matList.materials;
+    if (!materials) return rpAtomic;
+
+    int total = rpAtomic->geometry->matList.numMaterials;
+    if (total > 16) total = 16;
+    saved->count = total;
+
+    for (int i = 0; i < total; i++) {
+        RpMaterial* mat = materials[i];
+        if (!mat) {
+            saved->textures[i] = nullptr;
+            continue;
+        }
+        saved->textures[i] = mat->texture;
+        saved->colors[i] = mat->color;
+
+        if (pObject->m_iMaterialType[i] == MATERIAL_TYPE_MATERIAL) {
+            if (pObject->m_MaterialTexture[i]) {
+                mat->texture = reinterpret_cast<RwTexture*>(pObject->m_MaterialTexture[i]);
+            }
+            if (pObject->m_dwMaterialColor[i] != 0) {
+                uint32_t color = pObject->m_dwMaterialColor[i];
+                mat->color.red   = (color >> 16) & 0xFF;
+                mat->color.green = (color >> 8) & 0xFF;
+                mat->color.blue  = color & 0xFF;
+                mat->color.alpha = (color >> 24) & 0xFF;
+            }
+        } else if (pObject->m_iMaterialType[i] == MATERIAL_TYPE_TEXT) {
+            if (pObject->m_MaterialTextTexture[i]) {
+                mat->texture = reinterpret_cast<RwTexture*>(pObject->m_MaterialTextTexture[i]);
+            }
+        }
+    }
+    return rpAtomic;
+}
+
+void RestoreObjectMaterials(RpAtomic* rpAtomic, const SavedMaterialState* saved)
+{
+    if (!rpAtomic || !saved || rpAtomic->object.object.type != 1 || !rpAtomic->geometry) {
+        return;
+    }
+
+    RpMaterial** materials = rpAtomic->geometry->matList.materials;
+    if (!materials) return;
+
+    for (int i = 0; i < saved->count; i++) {
+        if (materials[i]) {
+            materials[i]->texture = saved->textures[i];
+            materials[i]->color = saved->colors[i];
+        }
+    }
+}
+
 RpAtomic* ObjectMaterialCallBack(RpAtomic* rpAtomic, CObject* pObject)
 {
     if(!rpAtomic || !pObject) return rpAtomic;
@@ -2949,9 +3009,11 @@ void RenderEntity(CEntityGTA* entity)
         CVisibilityPlugins::SetupVehicleVariables(entity->m_pRwClump);
     }
 
-    // CEntity::PreRender
-    CHook::CallFunction<void>("_ZN7CEntity9PreRenderEv", entity);
+    if (IsValidReadPtr(entity, sizeof(void*))) {
+        // CEntity::PreRender
+        SAFE_NATIVE_CALL(CHook::CallFunction<void>("_ZN7CEntity9PreRenderEv", entity));
 
-    // CRenderer::RenderOneNonRoad
-    (( void (*)(CEntityGTA*))(g_libGTASA + (VER_x32 ? 0x0041030C + 1 : 0x4F56E0)))(entity);
+        // CRenderer::RenderOneNonRoad
+        SAFE_NATIVE_CALL((( void (*)(CEntityGTA*))(g_libGTASA + (VER_x32 ? 0x0041030C + 1 : 0x4F56E0)))(entity));
+    }
 }

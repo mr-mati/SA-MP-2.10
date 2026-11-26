@@ -46,9 +46,9 @@ RwMatrix* RwMatrixCreate() {
     return CHook::CallFunction<RwMatrix*>(g_libGTASA + (VER_x32 ? 0x001E4494 + 1 : 0x27F260));
 }
 
-RwMatrix* RwMatrixRotate(RwMatrix* pMat, CVector* axis, float angle)
+RwMatrix* RwMatrixRotate(RwMatrix* pMat, CVector* axis, float angle, RwOpCombineType combineOp)
 {
-    return CHook::CallFunction<RwMatrix*>(g_libGTASA + (VER_x32 ? 0x001E38F4 + 1 : 0x27E710), pMat, axis, angle, rwCOMBINEPRECONCAT);
+    return CHook::CallFunction<RwMatrix*>(g_libGTASA + (VER_x32 ? 0x001E38F4 + 1 : 0x27E710), pMat, axis, angle, combineOp);
 }
 
 RwMatrix* RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combineOp)

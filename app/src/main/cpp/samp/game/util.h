@@ -99,8 +99,17 @@ void RemoveOccludersInRadius(RwV3d vecPos, float fRadius);
 RwTexture* LoadTextureFromTxd(const char* txdname, const char* texturename);
 uintptr_t LoadTexture(const char* texname);
 
+struct SavedMaterialState {
+    RwTexture* textures[16];
+    RwRGBA colors[16];
+    int count;
+};
+
 RpAtomic* ObjectMaterialCallBack(RpAtomic* rpAtomic, CObject* pObject);
 RpAtomic* ObjectMaterialTextCallBack(RpAtomic* rpAtomic, CObject* pObject);
+
+RpAtomic* SaveAndApplyObjectMaterials(RpAtomic* rpAtomic, CObject* pObject, SavedMaterialState* saved);
+void RestoreObjectMaterials(RpAtomic* rpAtomic, const SavedMaterialState* saved);
 
 bool GetAnimationIndexFromName(const char* szName);
 

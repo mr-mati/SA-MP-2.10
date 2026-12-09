@@ -329,14 +329,17 @@ fun GlassmorphismSettingsScreen(
                                         ) {
                                             val fpsOpts = listOf(
                                                 30 to stringResource(R.string.fps_30_cool),
-                                                60 to stringResource(R.string.fps_60_normal),
-                                                90 to stringResource(R.string.fps_90_max)
+                                                60 to stringResource(R.string.fps_60_normal)
                                             )
                                             fpsOpts.forEach { (fpsVal, fpsName) ->
                                                 val isSelected = fpsLimit.value == fpsVal
                                                 GlassHudButton(
                                                     text = fpsName,
-                                                    onClick = { fpsLimit.value = fpsVal },
+                                                    onClick = { 
+                                                        if (fpsVal <= 60) {
+                                                            fpsLimit.value = fpsVal
+                                                        }
+                                                    },
                                                     modifier = Modifier
                                                         .weight(1f)
                                                         .height(38.dp),

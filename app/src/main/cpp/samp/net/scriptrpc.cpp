@@ -245,6 +245,10 @@ void ScrCreateObject(RPCParameters* rpcParams)
 		bsData.Read(bSyncRotation);
 	}
 
+    if (fDrawDistance < 10.0f || fDrawDistance > 1500.0f) {
+        fDrawDistance = 300.0f; // Default SA-MP draw distance
+    }
+
 	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
 	pObjectPool->New(ObjectID, iModel, vecPos, vecRot, fDrawDistance);
 

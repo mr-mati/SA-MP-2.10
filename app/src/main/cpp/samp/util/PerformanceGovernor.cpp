@@ -5,6 +5,7 @@ void PerformanceGovernor::Initialize() {
     struct sysinfo info;
     if (sysinfo(&info) == 0) {
         uint64_t totalRamMB = (info.totalram * info.mem_unit) / (1024 * 1024);
+        m_TotalRamMB = totalRamMB;
         uint64_t availRamMB = (info.freeram * info.mem_unit) / (1024 * 1024);
 
         if (totalRamMB < 3500) {

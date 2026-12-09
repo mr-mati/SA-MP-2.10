@@ -51,9 +51,8 @@ object GameDataChecker {
         val hasGta3 = hasValidFile("texdb/gta3.img", "texdb/gta3/gta3.img", "gta3.img")
         val hasPlayer = hasValidFile("texdb/player.img", "texdb/player/player.img", "player.img")
         val hasSampImg = hasValidFile("texdb/samp.img", "texdb/samp/samp.img", "SAMP/samp.img", "samp.img")
-        val hasSampCol = hasValidFile("SAMP/SAMPCOL.img", "texdb/SAMPCOL.img", "SAMPCOL.img", "sampcol.img")
 
-        return hasGtaInt && hasGta3 && hasPlayer && hasSampImg && hasSampCol
+        return hasGtaInt && hasGta3 && hasPlayer && hasSampImg
     }
 
     @JvmStatic

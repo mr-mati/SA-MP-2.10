@@ -33,7 +33,7 @@ public:
 public:
     static void InjectHooks();
 
-    static TextureDatabaseRuntime* Load(const char *withName, bool fullyLoad, TextureDatabaseFormat forcedFormat);
+    static TextureDatabaseRuntime* Load(const char *withName, bool fullyLoad = false, TextureDatabaseFormat forcedFormat = DF_DXT);
     static TextureDatabaseRuntime* GetDatabase(const char *dbName);
     static void UpdateStreaming(float deltaTime, bool flush);
 

@@ -2,25 +2,18 @@
 #include "main.h"
 #include <sys/syscall.h>
 
+/*
 static void setThreadAffinityMask(pid_t tid, uint32_t mask)
 {
 	syscall(__NR_sched_setaffinity, tid, sizeof(mask), &mask);
 }
+*/
 
 void CFPSFix::Routine()
 {
 	while (true)
 	{
-		m_Mutex.lock();
-		for (auto& i : m_Threads)
-		{
-			uint32_t mask = 0xff;
-
-			setThreadAffinityMask(i, mask);
-		}
-		m_Mutex.unlock();
-
-		std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+		std::this_thread::sleep_for(std::chrono::milliseconds(5000));
 	}
 }
 

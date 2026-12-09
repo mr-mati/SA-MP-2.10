@@ -466,24 +466,28 @@ void CTaskComplexLeaveCar_hook(uintptr_t** thiz, CVehicleGTA* pVehicle, int iTar
 	{
 		if (pNetGame)
 		{
-			if ((CVehicleGTA*)GamePool_FindPlayerPed()->pVehicle == pVehicle)
+			CPedGTA* pPlayerPed = GamePool_FindPlayerPed();
+			if (pPlayerPed && (CVehicleGTA*)pPlayerPed->pVehicle == pVehicle)
 			{
 				CVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
-				VEHICLEID VehicleID = pVehiclePool->FindIDFromGtaPtr((CVehicleGTA*)GamePool_FindPlayerPed()->pVehicle);
-				if (VehicleID != INVALID_VEHICLE_ID)
+				if (pVehiclePool)
 				{
-					CVehicle* pVehicle = pVehiclePool->GetAt(VehicleID);
-					CLocalPlayer* pLocalPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();
-					if (pVehicle && pLocalPlayer)
+					VEHICLEID VehicleID = pVehiclePool->FindIDFromGtaPtr((CVehicleGTA*)pPlayerPed->pVehicle);
+					if (VehicleID != INVALID_VEHICLE_ID)
 					{
-						if (pVehicle->IsATrainPart())
+						CVehicle* pVehicleObj = pVehiclePool->GetAt(VehicleID);
+						CLocalPlayer* pLocalPlayer = (pNetGame->GetPlayerPool()) ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
+						if (pVehicleObj && pLocalPlayer)
 						{
-							RwMatrix mat = pVehicle->m_pVehicle->GetMatrix().ToRwMatrix();
-							pLocalPlayer->GetPlayerPed()->RemoveFromVehicleAndPutAt(mat.pos.x + 2.5f, mat.pos.y + 2.5f, mat.pos.z);
-						}
-						else
-						{
-							pLocalPlayer->SendExitVehicleNotification(VehicleID);
+							if (pVehicleObj->IsATrainPart())
+							{
+								RwMatrix mat = pVehicleObj->m_pVehicle->GetMatrix().ToRwMatrix();
+								pLocalPlayer->GetPlayerPed()->RemoveFromVehicleAndPutAt(mat.pos.x + 2.5f, mat.pos.y + 2.5f, mat.pos.z);
+							}
+							else
+							{
+								pLocalPlayer->SendExitVehicleNotification(VehicleID);
+							}
 						}
 					}
 				}

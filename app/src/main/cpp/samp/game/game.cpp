@@ -15,6 +15,7 @@
 #include "game/Collision/Collision.h"
 #include "World.h"
 #include "CustomAssetManager.h"
+#include "../util/PerformanceGovernor.h"
 
 extern CNetGame *pNetGame;
 
@@ -669,11 +670,11 @@ bool CGame::InitialiseRenderWare() {
     TextureDatabaseRuntime::Load("menu", false, TextureDatabaseFormat::DF_PVR);
 #else
     FLog("Loading texture databases (NOT VER_SAMP)");
-    TextureDatabaseRuntime::Load("samp", false, TextureDatabaseFormat::DF_Default);
-    TextureDatabaseRuntime::Load("mobile", false, TextureDatabaseFormat::DF_Default);
-    TextureDatabaseRuntime::Load("txd", false, TextureDatabaseFormat::DF_Default);
-    TextureDatabaseRuntime::Load("gta3", false, TextureDatabaseFormat::DF_Default);
-    TextureDatabaseRuntime::Load("gta_int", false, TextureDatabaseFormat::DF_Default);
+    TextureDatabaseRuntime::Load("samp", false, TextureDatabaseFormat::DF_DXT);
+    TextureDatabaseRuntime::Load("mobile", false, TextureDatabaseFormat::DF_DXT);
+    TextureDatabaseRuntime::Load("txd", false, TextureDatabaseFormat::DF_DXT);
+    TextureDatabaseRuntime::Load("gta3", false, TextureDatabaseFormat::DF_DXT);
+    TextureDatabaseRuntime::Load("gta_int", false, TextureDatabaseFormat::DF_DXT);
     TextureDatabaseRuntime::Load("player", false, TextureDatabaseFormat::DF_PVR);
     TextureDatabaseRuntime::Load("menu", false, TextureDatabaseFormat::DF_PVR);
     //TextureDatabaseRuntime::Load("cutscene", false, TextureDatabaseFormat::DF_Default);
@@ -717,7 +718,7 @@ bool CGame::InitialiseRenderWare() {
     LightsCreate(Scene.m_pRpWorld);
 //	CreateDebugFont();
     CFont::Initialise();
-    CStreaming::ms_memoryAvailable = 384 * 1024 * 1024; // 384 MB Safe Streaming Memory Budget for HD Mods
+    CStreaming::ms_memoryAvailable = 768 * 1024 * 1024; // 768 MB Safe Streaming Memory Budget for HD Mods
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x0046FF38 + 1 : 0x55C1C8)); // CHud::Initialise();
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x005B1188 + 1 : 0x6D5970)); // CPlayerSkin::Initialise();
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x005B28D4 + 1 : 0x6D6E30)); // CPostEffects::Initialise();
@@ -759,18 +760,26 @@ void CGame::Process() {
 
     MainLoop();
 
-    // Dynamic Camera FarClip / Draw Distance Optimization based on User Settings
+    // Dynamic Camera FarClip / Draw Distance based on User Settings
     if (Scene.m_pRwCamera && pSettings) {
-        float fFarClip = 400.0f;
+        float fFarClip = 1600.0f;
         int drawDistSetting = pSettings->Get().iDrawDistance; // 0=Low, 1=Medium, 2=High
+
+        size_t memBudgetMB = 512;
+
         if (drawDistSetting == 0) {
-            fFarClip = 180.0f; // Minimal distance for Low graphics (close sight only, 0 lag!)
+            fFarClip = 1200.0f; // Low distance
+            memBudgetMB = 384;
         } else if (drawDistSetting == 1) {
-            fFarClip = 400.0f; // Medium distance
+            fFarClip = 1800.0f; // Medium distance
+            memBudgetMB = 512;
         } else if (drawDistSetting == 2) {
-            fFarClip = 750.0f; // High distance
+            fFarClip = 2500.0f; // High distance
+            memBudgetMB = 768;
         }
+
         RwCameraSetFarClipPlane(Scene.m_pRwCamera, fFarClip);
+        CStreaming::ms_memoryAvailable = memBudgetMB * 1024 * 1024;
     }
 
     if (pNetGame)

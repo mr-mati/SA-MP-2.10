@@ -56,11 +56,13 @@ char* CFileLoader::FindFirstNonNullOrWS(char* it) {
 }
 
 int32 CFileLoader::LoadObject(const char* line) {
+    if (!line || !*line || *line == '#' || *line == ';') return -1;
+
     int32  modelId{ -1};
-    char   modelName[24];
-    char   texName[24];
-    float  fDrawDist;
-    uint32 nFlags;
+    char   modelName[24] = {0};
+    char   texName[24] = {0};
+    float  fDrawDist = 0.0f;
+    uint32 nFlags = 0;
 
     auto iNumRead = sscanf(line, "%d %s %s %f %d", &modelId, modelName, texName, &fDrawDist, &nFlags);
     if (iNumRead != 5 || fDrawDist < 4.0f)
@@ -74,19 +76,25 @@ int32 CFileLoader::LoadObject(const char* line) {
         switch (objType)
         {
             case 1:
-                VERIFY(sscanf(line, "%d %s %s %d %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &nFlags) >= 5);
+                if (sscanf(line, "%d %s %s %d %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &nFlags) < 5) return -1;
                 break;
             case 2:
-                VERIFY(sscanf(line, "%d %s %s %d %f %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &fDrawDist2_unused, &nFlags) == 7);
+                if (sscanf(line, "%d %s %s %d %f %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &fDrawDist2_unused, &nFlags) < 7) return -1;
                 break;
             case 3:
-                VERIFY(sscanf(line, "%d %s %s %d %f %f %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &fDrawDist2_unused, &fDrawDist3_unused, &nFlags) == 8);
+                if (sscanf(line, "%d %s %s %d %f %f %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &fDrawDist2_unused, &fDrawDist3_unused, &nFlags) < 8) return -1;
                 break;
+            default:
+                return -1;
         }
     }
 
+    if (modelId < 0 || modelId >= CModelInfo::NUM_MODEL_INFOS) return -1;
+
     sItemDefinitionFlags flags(nFlags);
     const auto mi = flags.bIsDamageable ? reinterpret_cast<CAtomicModelInfo *>(CModelInfo::AddDamageAtomicModel(modelId)) : CModelInfo::AddAtomicModel(modelId);
+    if (!mi) return -1;
+
     mi->m_fDrawDistance = fDrawDist;
 
     mi->SetModelName(modelName);

@@ -79,11 +79,14 @@ void CVehicleModelInfo::SetRenderPipelines()
 
 void* CVehicleModelInfo::CVehicleStructure::operator new(size_t size)
 {
+    if (!m_pInfoPool) return ::operator new(size);
     return m_pInfoPool->New();
 }
 
 void CVehicleModelInfo::CVehicleStructure::operator delete(void* data)
 {
+    if (!data) return;
+    if (!m_pInfoPool) { ::operator delete(data); return; }
     m_pInfoPool->Delete(reinterpret_cast<CVehicleStructure*>(data));
 }
 

@@ -2465,20 +2465,20 @@ void CPlayerPed::ProcessAttach()
 
             boneMat.pos = { 0.0f, 0.0f, 0.0f };
 
-            CVector axis{ 1.0f, 0.0f, 0.0f };
-            if (std::isfinite(attach.vecRotation.x) && attach.vecRotation.x != 0.0f)
+            CVector axis{ 0.0f, 0.0f, 1.0f };
+            if (std::isfinite(attach.vecRotation.z) && attach.vecRotation.z != 0.0f)
             {
-                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.x, rwCOMBINEPOSTCONCAT);
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.z, rwCOMBINEPOSTCONCAT);
             }
             axis.Set(0.0f, 1.0f, 0.0f);
             if (std::isfinite(attach.vecRotation.y) && attach.vecRotation.y != 0.0f)
             {
                 RwMatrixRotate(&boneMat, &axis, attach.vecRotation.y, rwCOMBINEPOSTCONCAT);
             }
-            axis.Set(0.0f, 0.0f, 1.0f);
-            if (std::isfinite(attach.vecRotation.z) && attach.vecRotation.z != 0.0f)
+            axis.Set(1.0f, 0.0f, 0.0f);
+            if (std::isfinite(attach.vecRotation.x) && attach.vecRotation.x != 0.0f)
             {
-                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.z, rwCOMBINEPOSTCONCAT);
+                RwMatrixRotate(&boneMat, &axis, attach.vecRotation.x, rwCOMBINEPOSTCONCAT);
             }
 
             if (std::isfinite(attach.vecScale.x) && std::isfinite(attach.vecScale.y) && std::isfinite(attach.vecScale.z))

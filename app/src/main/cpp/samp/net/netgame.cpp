@@ -203,15 +203,9 @@ void CNetGame::UninitializePools()
 
 void CNetGame::Process()
 {
-	static uint32_t time = GetTickCount();
-	bool bProcess = false;
-	if (GetTickCount() - time >= 1000 / 30)
-	{
-		UpdateNetwork();
-		time = GetTickCount();
-		bProcess = true;
-	}
-	if (m_pNetSet->byteHoldTime) {
+	UpdateNetwork();
+
+	if (m_pNetSet && m_pNetSet->byteHoldTime) {
 		pGame->SetWorldTime(m_pNetSet->byteWorldTime_Hour, m_pNetSet->byteWorldTime_Minute);
 	}
 
@@ -234,9 +228,11 @@ void CNetGame::UpdateNetwork()
 	bool breakStatus = false;
 	Packet *pkt = nullptr;
 	unsigned char packetIdentifier;
+	int packetCount = 0;
 
-	while (pkt = m_pRakClient->Receive())
+	while ((pkt = m_pRakClient->Receive()) != nullptr && packetCount < 1024)
 	{
+		packetCount++;
 		packetIdentifier = GetPacketID(pkt);
 
 		switch (packetIdentifier) {

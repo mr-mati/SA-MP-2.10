@@ -24,6 +24,7 @@ public:
     size_t GetStreamingBufferSize() const { return m_StreamingBufferSize; }
     int GetMaxObjects() const { return m_MaxObjects; }
     float GetMaxDrawDistance() const { return m_MaxDrawDistance; }
+    uint64_t GetTotalRamMB() const { return m_TotalRamMB; }
 
 private:
     PerformanceGovernor() = default;
@@ -31,4 +32,5 @@ private:
     size_t m_StreamingBufferSize = 320 * 1024 * 1024;
     int m_MaxObjects = 320;
     float m_MaxDrawDistance = 220.0f;
+    uint64_t m_TotalRamMB = 4096;
 };

@@ -226,11 +226,11 @@ void UI::renderDebug()
 
     ImVec2 pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(540.0f));
 
-    static float fps = 120.f;
+    static float fps = 60.f;
         static auto lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
         if(CTimer::m_snTimeInMillisecondsNonClipped - lastTick > 500) {
             lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
-            fps = std::clamp(CTimer::game_FPS, 10.f, (float) 120);
+            fps = std::clamp(CTimer::game_FPS, 10.f, 60.f);
         }
         snprintf(&szStr[0], sizeof(szStr), "FPS: %.0f", fps);
 

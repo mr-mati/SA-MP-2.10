@@ -5,12 +5,9 @@
 extern uintptr_t LoadTexture(const char* texname);
 
 static inline bool IsValidStrPtr(const char* ptr) {
+    if (!ptr) return false;
     uintptr_t addr = reinterpret_cast<uintptr_t>(ptr);
-#if defined(__LP64__) || defined(__aarch64__)
-    if (addr < 0x100000000ULL || addr > 0x7FFFFFFFFFFFULL) return false;
-#else
-    if (addr < 0x10000U || addr > 0xFFFFFFFFU) return false;
-#endif
+    if (addr < 0x10000U) return false;
     return ptr[0] != '\0';
 }
 

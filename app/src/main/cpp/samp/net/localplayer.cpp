@@ -743,7 +743,7 @@ void CLocalPlayer::SendOnFootFullSyncData()
 	ofSync.dwAnimation = 0;
 	//_this->field_104 = 1;
 
-	if (/*(GetTickCount() - m_dwLastUpdateOnFootData) > 500 || */memcmp(&m_ofSync, &ofSync, sizeof(ONFOOT_SYNC_DATA)))
+	if ((GetTickCount() - m_dwLastUpdateOnFootData) > (uint32_t)GetOptimumOnFootSendRate() || memcmp(&m_ofSync, &ofSync, sizeof(ONFOOT_SYNC_DATA)))
 	{
 		m_dwLastUpdateOnFootData = GetTickCount();
 
@@ -852,8 +852,9 @@ void CLocalPlayer::SendInCarFullSyncData()
         SendTrailerData(icSync.TrailerID);
 
 	//if (IsNeedSyncDataSend(&m_icSync, &icSync, sizeof(INCAR_SYNC_DATA)))
-	if( (GetTickCount() - m_dwLastUpdateInCarData) > 500 || memcmp(&m_icSync, &icSync, sizeof(INCAR_SYNC_DATA)))
+	if( (GetTickCount() - m_dwLastUpdateInCarData) > (uint32_t)GetOptimumInCarSendRate() || memcmp(&m_icSync, &icSync, sizeof(INCAR_SYNC_DATA)))
 	{
+		m_dwLastUpdateInCarData = GetTickCount();
 		RakNet::BitStream bsVehicleSync;
 		bsVehicleSync.Write((uint8_t) ID_VEHICLE_SYNC);
 		bsVehicleSync.Write((char *) &icSync, sizeof(INCAR_SYNC_DATA));
@@ -2125,19 +2126,21 @@ void CLocalPlayer::SendUnoccupiedData(VEHICLEID vehicleId, CVehicle *pVehicle)
 }
 
 void CLocalPlayer::MaybeSendExitVehicle() {
+    if (!m_pPlayerPed || !m_pPlayerPed->m_pPed) return;
     static bool oldExitVehicleState = false;
     bool exitVehicleState = m_pPlayerPed->m_pPed->IsExitingVehicle();
 
     if(exitVehicleState && !oldExitVehicleState) {
-        auto vehicleId = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(m_pPlayerPed->m_pPed->pVehicle);
+        if (m_pPlayerPed->m_pPed->pVehicle && pNetGame && pNetGame->GetVehiclePool()) {
+            auto vehicleId = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(m_pPlayerPed->m_pPed->pVehicle);
 
-        if(vehicleId != INVALID_VEHICLE_ID) {
-            RakNet::BitStream bsSend;
+            if(vehicleId != INVALID_VEHICLE_ID) {
+                RakNet::BitStream bsSend;
 
-            bsSend.Write(vehicleId);
-            pNetGame->GetRakClient()->RPC(&RPC_ExitVehicle, &bsSend, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false, UNASSIGNED_NETWORK_ID, NULL);
+                bsSend.Write(vehicleId);
+                pNetGame->GetRakClient()->RPC(&RPC_ExitVehicle, &bsSend, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false, UNASSIGNED_NETWORK_ID, NULL);
+            }
         }
-
     }
     oldExitVehicleState = exitVehicleState;
 }

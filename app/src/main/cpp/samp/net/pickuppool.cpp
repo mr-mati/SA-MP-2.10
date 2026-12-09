@@ -107,7 +107,7 @@ int CPickupPool::GetIDFromGTAId(int dwGTAId)
 void CPickupPool::PickedUp(int dwGTAId)
 {
 	int PickupID = GetIDFromGTAId(dwGTAId);
-	if (PickupID != 0xFFFFFFFF && m_dwHnd[PickupID] != 0 && m_iTimer[PickupID] == 0)
+	if (PickupID >= 0 && PickupID < MAX_PICKUPS && m_dwHnd[PickupID] != 0 && m_iTimer[PickupID] == 0)
 	{
 		if (m_droppedWeapon[PickupID].bDroppedWeapon) return;
 

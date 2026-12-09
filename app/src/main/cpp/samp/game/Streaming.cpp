@@ -270,6 +270,9 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
 }
 
 void CStreaming::InitImageList() {
+    for (int i = 0; i < RESOURCE_ID_TOTAL; i++) {
+        ms_aInfoForModel[i].Init();
+    }
     for (auto & ms_file : ms_files) {
         ms_file.m_szName[0] = 0;
         ms_file.m_StreamHandle = 0;
@@ -453,7 +456,7 @@ void CStreaming::Update() {
 //    }
     LoadRequestedModels();
 
-    if (pLocalPed->IsInVehicle()) {
+    if (pLocalPed && pLocalPed->IsInVehicle() && pLocalPed->pVehicle) {
         CVehicleGTA* remoteVehicle = pLocalPed->pVehicle;
 
         CColStore::AddCollisionNeededAtPosn(&playerPos);

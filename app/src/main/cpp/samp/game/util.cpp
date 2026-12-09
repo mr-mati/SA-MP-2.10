@@ -2106,34 +2106,30 @@ void HideEntity(CEntityGTA *pEntity)
 }
 
 /* =========== RemoveBuildings ============= */
-int iBuildingToRemoveCount;
+int iBuildingToRemoveCount = 0;
 REMOVEBUILDING_DATA BuildingToRemove[1000];
 
 std::list<REMOVE_BUILDING_DATA> RemoveBuildingData;
 
 void RemoveBuilding(uint32_t dwModel, RwV3d vecPos, float fRange)
 {
-    /*if(dwModel == 19300) return; // We cant delete technical models!
+    if (dwModel == 19300) return;
 
-    if(iBuildingToRemoveCount >= 1000)
-        return;
+    if (iBuildingToRemoveCount < 1000) {
+        BuildingToRemove[iBuildingToRemoveCount].dwModel = dwModel;
+        BuildingToRemove[iBuildingToRemoveCount].vecPos.x = vecPos.x;
+        BuildingToRemove[iBuildingToRemoveCount].vecPos.y = vecPos.y;
+        BuildingToRemove[iBuildingToRemoveCount].vecPos.z = vecPos.z;
+        BuildingToRemove[iBuildingToRemoveCount].fRange = fRange;
+        iBuildingToRemoveCount++;
+    }
 
     RemoveObjectInRange(dwModel, vecPos, fRange);
-
-    BuildingToRemove[iBuildingToRemoveCount].dwModel = dwModel;
-    BuildingToRemove[iBuildingToRemoveCount].vecPos.x = vecPos.x;
-    BuildingToRemove[iBuildingToRemoveCount].vecPos.y = vecPos.y;
-    BuildingToRemove[iBuildingToRemoveCount].vecPos.z = vecPos.z;
-    BuildingToRemove[iBuildingToRemoveCount].fRange = fRange;
-    iBuildingToRemoveCount++;*/
 
     REMOVE_BUILDING_DATA entry;
     entry.usModelIndex = dwModel;
     entry.fRange = fRange;
     entry.vecPos = vecPos;
-
-    iBuildingToRemoveCount++;
-
     RemoveBuildingData.push_back(entry);
 }
 
@@ -2142,51 +2138,54 @@ void RemoveObjectInRange(int iModel, RwV3d vecPos, float fRange)
 {
     RemoveOccludersInRadius(vecPos, 500.0);
 
-    for(int i = 0; i < GetBuildingPool()->m_nSize; i++)
-    {
-        CEntityGTA *pEntity = GetBuildingPool()->GetAt(i);
-        if(pEntity)
+    if (GetBuildingPool()) {
+        for (int i = 0; i < GetBuildingPool()->m_nSize; i++)
         {
-            if(iModel == -1 || pEntity->m_nModelIndex == iModel)
+            CEntityGTA *pEntity = GetBuildingPool()->GetAt(i);
+            if (pEntity)
             {
-                float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
-                if(fDistance <= fRange) {
-                    HideEntity(pEntity);
-                    //pEntity->m_nModelIndex = 19300;
+                if (iModel == -1 || pEntity->m_nModelIndex == (uint16_t)iModel || pEntity->GetModelId() == iModel)
+                {
+                    float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
+                    if (fDistance <= fRange) {
+                        HideEntity(pEntity);
+                    }
                 }
             }
         }
     }
 
     // CPools::ms_pDummyPool
-    for(int i = 0; i < GetDummyPool()->m_nSize; i++)
-    {
-        CEntityGTA *pEntity = GetDummyPool()->GetAt(i);
-        if(pEntity)
+    if (GetDummyPool()) {
+        for(int i = 0; i < GetDummyPool()->m_nSize; i++)
         {
-            if(iModel == -1 || pEntity->m_nModelIndex == iModel)
+            CEntityGTA *pEntity = GetDummyPool()->GetAt(i);
+            if(pEntity)
             {
-                float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
-                if(fDistance <= fRange) {
-                    HideEntity(pEntity);
-                    //pEntity->m_nModelIndex = 19300;
+                if(iModel == -1 || pEntity->m_nModelIndex == iModel)
+                {
+                    float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
+                    if(fDistance <= fRange) {
+                        HideEntity(pEntity);
+                    }
                 }
             }
         }
     }
 
     // CPools::ms_pObjectPool
-    for(int i = 0; i < GetObjectPoolGta()->m_nSize; i++)
-    {
-        CEntityGTA *pEntity = GetObjectPoolGta()->GetAt(i);
-        if(pEntity)
+    if (GetObjectPoolGta()) {
+        for(int i = 0; i < GetObjectPoolGta()->m_nSize; i++)
         {
-            if(iModel == -1 || pEntity->m_nModelIndex == iModel)
+            CEntityGTA *pEntity = GetObjectPoolGta()->GetAt(i);
+            if(pEntity)
             {
-                float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
-                if(fDistance <= fRange) {
-                    HideEntity(pEntity);
-                    //pEntity->m_nModelIndex = 19300;
+                if(iModel == -1 || pEntity->m_nModelIndex == iModel)
+                {
+                    float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
+                    if(fDistance <= fRange) {
+                        HideEntity(pEntity);
+                    }
                 }
             }
         }

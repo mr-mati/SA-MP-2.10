@@ -241,6 +241,10 @@ void handler3(int signum, siginfo_t *info, void* contextPtr)
 
 void DoInitStuff()
 {
+	if (bGameInited && bNetworkInited) return;
+
+	FLog("DoInitStuff called (bGameInited=%d, bNetworkInited=%d)", (int)bGameInited, (int)bNetworkInited);
+
 	if (bGameInited == false)
 	{
 		pPlayerTags = new CPlayerTags();
@@ -286,7 +290,7 @@ void DoInitStuff()
 
 	if (!bNetworkInited && !bDebug)
 	{
-		//ReadSettingFile();
+		FLog("Creating CNetGame for %s:%d (nick: %s)", pSettings->Get().szHost, pSettings->Get().iPort, pSettings->Get().szNickName);
 
 		pNetGame = new CNetGame(pSettings->Get().szHost, pSettings->Get().iPort, pSettings->Get().szNickName, pSettings->Get().szPassword);
 		bNetworkInited = true;
@@ -577,6 +581,10 @@ void MainLoop()
 			}
 
 			if (pLocalPed) {
+				if (!pLocalPed->m_pPed) {
+					pLocalPed->m_pPed = GamePool_FindPlayerPed();
+				}
+
 				bool isNearVeh = false;
 				bool isInVeh = pLocalPed->IsInVehicle();
 				if (!isInVeh) {

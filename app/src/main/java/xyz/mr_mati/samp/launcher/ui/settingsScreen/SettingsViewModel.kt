@@ -22,6 +22,7 @@ data class SettingsUiState(
     val isAutoReconnectEnabled: Boolean = true,
     val isWidescreenFixEnabled: Boolean = true,
     val isStreamerMode: Boolean = false,
+    val isLowEndDevice: Boolean = false,
     val fpsLimit: Int = 60,
     val graphicQuality: String = "Medium",
     val drawDistance: Int = 1,
@@ -169,7 +170,11 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
                     else -> "Mati_Mohammadi"
                 }
 
-                val fps = prefCore.getInt(context, "FPS_LIMIT", 60).let { if (it == 0) 60 else it }
+                val isLowEnd = checkIsLowEndDevice(context)
+                var fps = prefCore.getInt(context, "FPS_LIMIT", if (isLowEnd) 30 else 60).let { if (it == 0) (if (isLowEnd) 30 else 60) else it }
+                if (fps > 60) fps = 60
+                if (isLowEnd) fps = 30
+
                 val quality = prefCore.getString(context, "GRAPHIC_QUALITY")?.ifEmpty { "Medium" } ?: "Medium"
 
                 val loadedLang = xyz.mr_mati.samp.launcher.util.LanguageManager.getSavedLanguage(context) ?: "fa"
@@ -183,6 +188,7 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
                     isAutoReconnectEnabled = prefCore.getBoolean(context, "AUTO_RECONNECT"),
                     isWidescreenFixEnabled = prefCore.getBoolean(context, "WIDESCREEN_FIX"),
                     isStreamerMode = prefCore.getBoolean(context, "STREAMER_MODE"),
+                    isLowEndDevice = isLowEnd,
                     fpsLimit = fps,
                     graphicQuality = quality
                 )
@@ -312,9 +318,10 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
                 prefCore.setBoolean(context, "STREAMER_MODE", event.enabled)
             }
             is SettingsUiEvent.ChangeFpsLimit -> {
-                uiState = uiState.copy(fpsLimit = event.fps)
-                prefCore.setInt(context, "FPS_LIMIT", event.fps)
-                saveIniKey("gui", "FPSLimit", event.fps.toString())
+                val finalFps = if (uiState.isLowEndDevice) 30 else if (event.fps > 60) 60 else event.fps
+                uiState = uiState.copy(fpsLimit = finalFps)
+                prefCore.setInt(context, "FPS_LIMIT", finalFps)
+                saveIniKey("gui", "FPSLimit", finalFps.toString())
             }
             is SettingsUiEvent.ChangeGraphicQuality -> {
                 uiState = uiState.copy(graphicQuality = event.quality)
@@ -596,6 +603,22 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+
+    private fun checkIsLowEndDevice(context: Context): Boolean {
+        return try {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            val memInfo = android.app.ActivityManager.MemoryInfo()
+            am?.getMemoryInfo(memInfo)
+
+            val totalRamGb = memInfo.totalMem / (1024.0 * 1024.0 * 1024.0)
+            val cpuCores = Runtime.getRuntime().availableProcessors()
+            val isLowRam = am?.isLowRamDevice == true
+
+            totalRamGb < 3.8 || cpuCores < 8 || isLowRam
+        } catch (e: Exception) {
+            false
         }
     }
 }

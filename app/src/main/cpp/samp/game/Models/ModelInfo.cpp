@@ -10,11 +10,15 @@ CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
     auto& pInfo = CModelInfo::ms_vehicleModelInfoStore.AddItem();
     memset(&pInfo, 0, sizeof(CVehicleModelInfo));
 
-    ((void(*)(CVehicleModelInfo*))(g_libGTASA + (VER_x32 ? 0x386E98 + 1 : 0x45DF50)))(&pInfo);
+    // Call native constructor
+    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x386E98 + 1 : 0x45DF50), &pInfo);
 
-    pInfo.vtable = g_libGTASA + (VER_x32 ? 0x006676A8 : 0x82F3B0);
+    if (!pInfo.m_pVehicleStruct) {
+        pInfo.m_pVehicleStruct = new CVehicleModelInfo::CVehicleStructure();
+    }
 
-    ((void(*)(CVehicleModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x1C * 2))))(&pInfo);
+    // Call native Init() explicitly AFTER m_pVehicleStruct is allocated
+    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x389108 + 1 : 0x460B38), &pInfo);
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;
@@ -25,11 +29,10 @@ CPedModelInfo* CModelInfo::AddPedModel(int index)
     auto& pInfo = CModelInfo::ms_pedModelInfoStore.AddItem();
     memset(&pInfo, 0, sizeof(CPedModelInfo));
 
-    ((void(*)(CPedModelInfo*))(g_libGTASA + (VER_x32 ? 0x00384FD8 + 1 : 0x45B3BC)))(&pInfo);
-
+    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x384FD8 + 1 : 0x45B3BC), &pInfo);
     pInfo.vtable = g_libGTASA + (VER_x32 ? 0x00667658 : 0x82F310);
 
-    ((void(*)(CPedModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x1C * 2))))(&pInfo);
+    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x38520A + 1 : 0x45B720), &pInfo);
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;
@@ -37,7 +40,7 @@ CPedModelInfo* CModelInfo::AddPedModel(int index)
 
 CDamageAtomicModelInfo* CModelInfo::AddDamageAtomicModel(int32 index)
 {
-    return CHook::CallFunction<CDamageAtomicModelInfo*>(g_libGTASA + (VER_x32 ? 0x00385F94 + 1 : 0x49BAE8), index);
+    return CHook::CallFunction<CDamageAtomicModelInfo*>(g_libGTASA + (VER_x32 ? 0x00385F94 + 1 : 0x45C994), index);
 }
 
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
@@ -45,11 +48,10 @@ CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
     auto& pInfo = ms_atomicModelInfoStore.AddItem();
     memset(&pInfo, 0, sizeof(CAtomicModelInfo));
 
-    ((void(*)(CAtomicModelInfo*))(g_libGTASA + (VER_x32 ? 0x00384FD8 + 1 : 0x45B3BC)))(&pInfo);
-
+    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x384FD8 + 1 : 0x45B3BC), &pInfo);
     pInfo.vtable = g_libGTASA + (VER_x32 ? 0x00667444 : 0x82EEE8);
 
-    ((void(*)(CAtomicModelInfo*))(*(uintptr_t*)(pInfo.vtable + (VER_x32 ? 0x1C : 0x1C * 2))))(&pInfo);
+    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x3849BC + 1 : 0x45AB74), &pInfo);
 
     CModelInfo::SetModelInfo(index, &pInfo);
     return &pInfo;
@@ -64,7 +66,7 @@ CBaseModelInfo* CModelInfo::AddTimeModel(int index)
 
     if (pInfo) {
         pInfo->m_pColModel = nullptr;
-        pInfo->bOwnsCollisionModel = false;
+        // Don't set bOwnsCollisionModel manually to avoid struct layout issues in case of padding
         CModelInfo::SetModelInfo(index, pInfo);
     }
     return pInfo;

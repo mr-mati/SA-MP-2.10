@@ -1,35 +1,59 @@
-# Gradle
+# Gradle & Build Directories
 .gradle/
 .kotlin/
 build/
-app/build/
+**/build/
+buildOutputCleanup/
 
-# Local configuration
+# Local Configuration
 local.properties
 
-# Android Studio / IntelliJ IDEA
-.idea/caches/
-.idea/libraries/
-.idea/modules.xml
-.idea/workspace.xml
-.idea/navEditor.xml
-.idea/assetWizardSettings.xml
-.idea/deploymentTargetSelector.xml
-.idea/shelf/
+# Android Studio & IntelliJ IDEA
+.idea/
 *.iml
+*.iws
+*.ipr
+.idea_modules/
 
-# Native build outputs
+# Native Build Outputs (CMake / NDK)
 .externalNativeBuild/
 .cxx/
-app/.cxx/
+**/app/.cxx/
+**/cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
 
-# OS / Temp
-.DS_Store
-Thumbs.db
-/captures
-*.hprof
+# Compiled / Packaged Binaries
 *.apk
+*.ap_
 *.aab
+*.dex
+*.class
+*.so
+*.o
+*.obj
+*.a
 
-# Artifacts
+# Keystore Files
+*.jks
+*.keystore
+*.pepk
+
+# Profiling, Logs & Traces
+*.log
+*.hprof
+/captures
+
+# OS & IDE Temp Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Agent Artifacts
 .artifacts/

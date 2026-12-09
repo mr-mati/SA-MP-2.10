@@ -1,5 +1,6 @@
 #include "../main.h"
 #include "../game/game.h"
+#include "../game/Timer.h"
 #include "netgame.h"
 #include "remoteplayer.h"
 #include "../gui/gui.h"
@@ -194,6 +195,7 @@ void CRemotePlayer::Process()
 		// ------ PROCESSED FOR ALL FRAMES ----- 
 		if (GetState() == PLAYER_STATE_ONFOOT && !m_pPlayerPed->IsInVehicle())
 		{
+			UpdateOnFootTargetPosition();
 			InterpolateAndRotate();
 			//SyncHead();
 			m_bPassengerDriveByMode = false;
@@ -273,6 +275,8 @@ void CRemotePlayer::Process()
 			}
 
 			m_bPassengerDriveByMode = false;
+
+			UpdateInCarTargetPosition();
 
 			if (m_pCurrentVehicle &&
 				m_pCurrentVehicle->m_pVehicle->GetModelId() != 538 &&
@@ -890,7 +894,7 @@ void CRemotePlayer::UpdateInCarTargetPosition()
 	if (!m_pCurrentVehicle || !m_pCurrentVehicle->m_pVehicle) return;
 
 	uint32_t dwNow = GetTickCount();
-	float fDeltaTime = (dwNow - m_dwLastInCarInterpolateTick) / 1000.0f;
+	float fDeltaTime = CTimer::ms_fTimeStep * 0.02f;
 	if (fDeltaTime < 0.001f) fDeltaTime = 0.001f;
 	if (fDeltaTime > 0.1f) fDeltaTime = 0.1f;
 	m_dwLastInCarInterpolateTick = dwNow;
@@ -923,18 +927,10 @@ void CRemotePlayer::UpdateInCarTargetPosition()
 			m_pCurrentVehicle->m_pVehicle->SetMatrix((CMatrix&)matEnt);
 			m_pCurrentVehicle->m_pVehicle->SetVelocity(m_vecInCarTargetSpeed);
 		}
-		else if (fDist > 0.02f)
+		else if (fDist > 0.05f)
 		{
-			float alpha = clampf(fDist * 0.10f, 0.08f, 0.35f);
-
-			matEnt.pos.x += vecDiff.x * alpha;
-			matEnt.pos.y += vecDiff.y * alpha;
-			matEnt.pos.z += vecDiff.z * alpha;
-
-			m_pCurrentVehicle->m_pVehicle->SetMatrix((CMatrix&)matEnt);
-
 			CVector vecCorrVel;
-			float corrFactor = clampf(fDist * 0.01f, 0.005f, 0.03f);
+			float corrFactor = clampf(fDist * 0.05f, 0.02f, 0.20f);
 			vecCorrVel.x = m_vecInCarTargetSpeed.x + vecDiff.x * corrFactor;
 			vecCorrVel.y = m_vecInCarTargetSpeed.y + vecDiff.y * corrFactor;
 			vecCorrVel.z = m_vecInCarTargetSpeed.z + vecDiff.z * corrFactor;
@@ -973,14 +969,18 @@ void CRemotePlayer::UpdateVehicleRotation()
 		targetQuat.x = -targetQuat.x;
 		targetQuat.y = -targetQuat.y;
 		targetQuat.z = -targetQuat.z;
+		dot = -dot;
 	}
 
-	CQuaternion resQuat;
-	resQuat.Slerp(&targetQuat, &curQuat, 0.25f);
-	resQuat.Normalize();
+	// Only apply matrix rotation update if angle difference is noticeable (prevents physics thrashing)
+	if (dot < 0.9998f) {
+		CQuaternion resQuat;
+		resQuat.Slerp(&curQuat, &targetQuat, 0.20f);
+		resQuat.Normalize();
 
-	resQuat.GetMatrix(&matEnt);
-	m_pCurrentVehicle->m_pVehicle->SetMatrix((CMatrix&)matEnt);
+		resQuat.GetMatrix(&matEnt);
+		m_pCurrentVehicle->m_pVehicle->SetMatrix((CMatrix&)matEnt);
+	}
 }
 // 0.3.7
 void CRemotePlayer::PutInCurrentVehicle()
@@ -1277,6 +1277,15 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *unocSync)
 
 		DecompressNormalVector(&matWorld.up, unocSync->vecDirection);
 		DecompressNormalVector(&matWorld.right, unocSync->vecRoll);
+
+		// Compute orthogonal 'at' vector: at = right x up
+		matWorld.at.x = matWorld.right.y * matWorld.up.z - matWorld.right.z * matWorld.up.y;
+		matWorld.at.y = matWorld.right.z * matWorld.up.x - matWorld.right.x * matWorld.up.z;
+		matWorld.at.z = matWorld.right.x * matWorld.up.y - matWorld.right.y * matWorld.up.x;
+
+		((CVector*)&matWorld.right)->Normalise();
+		((CVector*)&matWorld.up)->Normalise();
+		((CVector*)&matWorld.at)->Normalise();
 
 		// if we're pretty already there.. no translation.
 		if( (FloatOffset(unocSync->vecPos.x,matWorld.pos.x) <= 0.1f) &&

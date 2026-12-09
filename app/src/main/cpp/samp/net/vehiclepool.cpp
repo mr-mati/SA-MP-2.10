@@ -195,13 +195,6 @@ void CVehiclePool::Process()
                 CVehicle* pVehicle = m_pVehicles[VehicleID];
                 if (!pVehicle) continue;
 
-                if (pVehicle->IsDriverLocalPlayer()) {
-                    pVehicle->SetInvulnerable(false);
-                }
-                else {
-                    pVehicle->SetInvulnerable(true);
-                }
-
                 if (pVehicle->GetHealth() == 0.0f)
                 {
                     NotifyVehicleDeath(VehicleID);
@@ -223,7 +216,7 @@ void CVehiclePool::Process()
                         }
                     }
 
-                    if (pNetGame->m_pNetSet->bManualVehicleEngineAndLight) {
+                    if (pNetGame && pNetGame->m_pNetSet && pNetGame->m_pNetSet->bManualVehicleEngineAndLight) {
                         pVehicle->ApplyEngineState(pVehicle->GetEngineState());
                         pVehicle->ApplyLightState(pVehicle->GetLightState());
                     } else {
@@ -246,19 +239,18 @@ void CVehiclePool::Process()
                     pVehicle->UpdateLastDrivenTime();
                     pVehicle->UpdateColor();
                     pVehicle->ProcessMarkers();
+
+                    // Unoccupied vehicle sync
+                    if (!pVehicle->IsOccupied() && pLocalPlayer && byteSentUndrivenSync < 3) {
+                        if (pLocalPlayer->ProcessUnoccupiedSync(VehicleID, pVehicle)) {
+                            byteSentUndrivenSync++;
+                        }
+                    }
                 }
             }
         }
     }
 }
-/*if((GetTickCount() - m_dwLastUndrivenProcessTick[x]) < 100 &&
-					byteSentUndrivenSync < 3 &&
-					pLocalPlayer && pLocalPlayer->ProcessUnoccupiedSync(x, m_pVehicles[x]))
-				{
-					m_lastUndrivenId[x] = pPlayerPool->GetLocalPlayerID();
-					m_dwLastUndrivenProcessTick[x] = GetTickCount();
-					byteSentUndrivenSync++;
-				}*/
 // 0.3.7
 void CVehiclePool::NotifyVehicleDeath(VEHICLEID VehicleID)
 {

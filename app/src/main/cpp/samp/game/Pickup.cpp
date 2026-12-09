@@ -38,15 +38,18 @@ bool CPickup::IsVisible() {
 #include "net/netgame.h"
 extern CNetGame *pNetGame;
 bool CPickup::Update() {
-    if(!pNetGame || !pNetGame->GetPlayerPool())
+    if(!pNetGame || !pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetLocalPlayer())
         return false;
-    auto &ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->m_pPed;
+    auto pPlayerPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+    if (!pPlayerPed || !pPlayerPed->m_pPed)
+        return false;
+    auto &ped = pPlayerPed->m_pPed;
 
     auto oldState = m_bIsPicked;
 
     auto checkPickup = [&]() {
         if (m_nPickupType == PICKUP_2P) {
-            if (!ped->IsInVehicle())
+            if (!ped->IsInVehicle() || !ped->pVehicle)
                 return false;
 
             if (DistanceBetweenPoints(GetPosn(), ped->pVehicle->GetPosition()) < 1.0f) {

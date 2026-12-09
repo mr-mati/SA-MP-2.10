@@ -381,7 +381,7 @@ private fun GeneralAndPerformanceTab(
         // FPS Limit Selector
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "${stringResource(R.string.settings_fps_limit)}: ${state.fpsLimit}",
+                text = "${stringResource(R.string.settings_fps_limit)}: ${state.fpsLimit} FPS",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = MegaTextMuted,
@@ -392,27 +392,35 @@ private fun GeneralAndPerformanceTab(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf(30 to "30 FPS", 60 to "60 FPS", 90 to "90 FPS", 120 to "120 FPS").forEach { (fps, label) ->
+                listOf(30 to "30 FPS", 60 to "60 FPS").forEach { (fps, label) ->
+                    val isLocked = (fps == 60 && state.isLowEndDevice)
                     val isSelected = (state.fpsLimit == fps)
+                    val displayLabel = if (isLocked) "60 FPS (محدود)" else label
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .height(44.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) MegaGreenPrimary else MegaDarkSurface)
+                            .background(
+                                if (isLocked) Color(0x20FFFFFF)
+                                else if (isSelected) MegaGreenPrimary
+                                else MegaDarkSurface
+                            )
                             .border(
                                 1.dp,
-                                if (isSelected) MegaGreenPrimary else MegaDarkBorder,
+                                if (isSelected && !isLocked) MegaGreenPrimary else MegaDarkBorder,
                                 RoundedCornerShape(12.dp)
                             )
-                            .clickable { onEvent(SettingsUiEvent.ChangeFpsLimit(fps)) },
+                            .clickable(enabled = !isLocked) {
+                                if (!isLocked) onEvent(SettingsUiEvent.ChangeFpsLimit(fps))
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = label,
-                            fontSize = 12.sp,
+                            text = displayLabel,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) Color.Black else MegaTextWhite
+                            color = if (isLocked) Color.Gray else if (isSelected) Color.Black else MegaTextWhite
                         )
                     }
                 }

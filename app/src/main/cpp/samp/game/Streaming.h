@@ -40,26 +40,6 @@ enum class eChannelState
     ERR = 3,
 };
 
-enum eResourceFirstID : int32_t {
-    // First ID of the resource
-    RESOURCE_ID_DFF                = 0,                                     // default: 0
-    RESOURCE_ID_TXD                = RESOURCE_ID_DFF + TOTAL_DFF_MODEL_IDS, // default: 20000
-    RESOURCE_ID_COL                = RESOURCE_ID_TXD + TOTAL_TXD_MODEL_IDS, // default: 25000
-    RESOURCE_ID_IPL                = RESOURCE_ID_COL + TOTAL_COL_MODEL_IDS, // default: 25255
-    RESOURCE_ID_DAT                = RESOURCE_ID_IPL + TOTAL_IPL_MODEL_IDS, // default: 25511
-    RESOURCE_ID_IFP                = RESOURCE_ID_DAT + TOTAL_DAT_MODEL_IDS, // default: 25575
-    RESOURCE_ID_RRR                = RESOURCE_ID_IFP + TOTAL_IFP_MODEL_IDS, // default: 25755   (vehicle recordings)
-    RESOURCE_ID_SCM                = RESOURCE_ID_RRR + TOTAL_RRR_MODEL_IDS, // default: 26230   (streamed scripts)
-
-    // Used for CStreaming lists, just search for xrefs (VS: shift f12)
-    RESOURCE_ID_LOADED_LIST_START  = RESOURCE_ID_SCM + TOTAL_SCM_MODEL_IDS, // default: 26312
-    RESOURCE_ID_LOADED_LIST_END    = RESOURCE_ID_LOADED_LIST_START + 1,     // default: 26313
-
-    RESOURCE_ID_REQUEST_LIST_START = RESOURCE_ID_LOADED_LIST_END + 1,       // default: 26314
-    RESOURCE_ID_REQUEST_LIST_END   = RESOURCE_ID_REQUEST_LIST_START + 1,    // default: 26315
-    RESOURCE_ID_TOTAL                                               // default: 26316
-};
-
 enum class eModelType {
     DFF,
     TXD,
@@ -78,7 +58,6 @@ enum class eModelType {
 
 // Helper functions to deal with modelID's
 
-
 inline bool IsModelDFF(int32 model) { return RESOURCE_ID_DFF <= model && model < RESOURCE_ID_TXD; }
 inline bool IsModelTXD(int32 model) { return RESOURCE_ID_TXD <= model && model < RESOURCE_ID_COL; }
 inline bool IsModelCOL(int32 model) { return RESOURCE_ID_COL <= model && model < RESOURCE_ID_IPL; }
@@ -89,34 +68,27 @@ inline bool IsModelRRR(int32 model) { return RESOURCE_ID_RRR <= model && model <
 inline bool IsModelSCM(int32 model) { return RESOURCE_ID_SCM <= model && model < RESOURCE_ID_LOADED_LIST_START; }
 
 inline eModelType GetModelType(int32 model) {
+    if (model < 0 || model >= RESOURCE_ID_TOTAL)
+        return (eModelType)-1;
+
     if (IsModelDFF(model))
         return eModelType::DFF;
-
     else if (IsModelTXD(model))
         return eModelType::TXD;
-
     else if (IsModelCOL(model))
         return eModelType::COL;
-
     else if (IsModelIPL(model))
         return eModelType::IPL;
-
     else if (IsModelDAT(model))
         return eModelType::DAT;
-
     else if (IsModelIFP(model))
         return eModelType::IFP;
-
     else if (IsModelRRR(model))
         return eModelType::RRR;
-
     else if (IsModelSCM(model))
         return eModelType::SCM;
-
-    else {
-        assert(0); // NOTSA
+    else
         return (eModelType)-1;
-    }
 }
 
 // Turn relative IDs into absolute ones.
@@ -146,7 +118,10 @@ struct tStreamingFileDesc {
             m_bNotPlayerImg(bNotPlayerImg),
             m_StreamHandle(CdStreamOpen(name))
     {
-        strncpy(m_szName, name, std::size(m_szName));
+        if (name) {
+            strncpy(m_szName, name, sizeof(m_szName) - 1);
+            m_szName[sizeof(m_szName) - 1] = '\0';
+        }
     }
 
     [[nodiscard]] bool IsInUse() const noexcept { return m_szName[0]; }
@@ -194,7 +169,6 @@ public:
     static inline int32 ms_channelError{};
     static inline uint8* ms_pStreamingBuffer[2];
     static inline int32 ms_streamingBufferSize;
-   // static inline bool m_bModelStreamNotLoaded;
 
     static inline CStreamingInfo* ms_pEndRequestedList;
     static inline CStreamingInfo* ms_pStartRequestedList;
@@ -239,10 +213,28 @@ public:
     static void FlushChannels();
 
     // Inlined or NOTSA
-    static bool IsModelLoaded(int32 model) { return ms_aInfoForModel[model].m_nLoadState == eStreamingLoadState::LOADSTATE_LOADED; }
-    static CStreamingInfo& GetInfo(int32 modelId) { assert(modelId >= 0); return ms_aInfoForModel[modelId]; }
-    static bool IsRequestListEmpty() { return ms_pEndRequestedList->GetPrev() == ms_pStartRequestedList; }
-    static ptrdiff_t GetModelFromInfo(const CStreamingInfo* info) { return info - CStreaming::ms_aInfoForModel; }
+    static bool IsModelLoaded(int32 model) {
+        if (model < 0 || model >= RESOURCE_ID_TOTAL) return false;
+        return ms_aInfoForModel[model].m_nLoadState == eStreamingLoadState::LOADSTATE_LOADED;
+    }
+    static CStreamingInfo& GetInfo(int32 modelId) {
+        if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) {
+            static CStreamingInfo dummyInfo;
+            return dummyInfo;
+        }
+        return ms_aInfoForModel[modelId];
+    }
+    static bool IsRequestListEmpty() {
+        if (!ms_pEndRequestedList || !ms_pStartRequestedList) return true;
+        auto prev = ms_pEndRequestedList->GetPrev();
+        return prev == ms_pStartRequestedList;
+    }
+    static ptrdiff_t GetModelFromInfo(const CStreamingInfo* info) {
+        if (!info || !ms_aInfoForModel) return -1;
+        ptrdiff_t diff = info - CStreaming::ms_aInfoForModel;
+        if (diff < 0 || diff >= RESOURCE_ID_TOTAL) return -1;
+        return diff;
+    }
     static void RemoveModelIfNoRefs(int32 modelId);
 
     static bool ProcessLoadingChannel(int32 chIdx);

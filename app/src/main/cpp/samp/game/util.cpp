@@ -2310,10 +2310,15 @@ float GetDistance(RwV3d vec1, RwV3d vec2)
 		(vec1.x - vec2.x) * (vec1.x - vec2.x));
 }
 
+#include "World.h"
+
 CPedGTA* dwPlayerPedPtrs[PLAYER_PED_SLOTS];
 void SetPlayerPedPtrRecord(uint8_t bytePlayer, CPedGTA* dwPedPtr)
 {
 	dwPlayerPedPtrs[bytePlayer] = dwPedPtr;
+    if (bytePlayer < 1004) {
+        CWorld::Players[bytePlayer].m_pPed = (CPlayerPedGta*)dwPedPtr;
+    }
 }
 uint8_t FindPlayerNumFromPedPtr(CPedGTA* dwPedPtr)
 {

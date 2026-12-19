@@ -7,6 +7,27 @@
 #pragma once
 
 #include "common.h"
+#include "constants.h"
+
+enum eResourceFirstID : int32_t {
+    // First ID of the resource
+    RESOURCE_ID_DFF                = 0,                                     // default: 0
+    RESOURCE_ID_TXD                = RESOURCE_ID_DFF + TOTAL_DFF_MODEL_IDS, // default: 20000
+    RESOURCE_ID_COL                = RESOURCE_ID_TXD + TOTAL_TXD_MODEL_IDS, // default: 25000
+    RESOURCE_ID_IPL                = RESOURCE_ID_COL + TOTAL_COL_MODEL_IDS, // default: 25255
+    RESOURCE_ID_DAT                = RESOURCE_ID_IPL + TOTAL_IPL_MODEL_IDS, // default: 25511
+    RESOURCE_ID_IFP                = RESOURCE_ID_DAT + TOTAL_DAT_MODEL_IDS, // default: 25575
+    RESOURCE_ID_RRR                = RESOURCE_ID_IFP + TOTAL_IFP_MODEL_IDS, // default: 25755   (vehicle recordings)
+    RESOURCE_ID_SCM                = RESOURCE_ID_RRR + TOTAL_RRR_MODEL_IDS, // default: 26230   (streamed scripts)
+
+    // Used for CStreaming lists
+    RESOURCE_ID_LOADED_LIST_START  = RESOURCE_ID_SCM + TOTAL_SCM_MODEL_IDS, // default: 26312
+    RESOURCE_ID_LOADED_LIST_END    = RESOURCE_ID_LOADED_LIST_START + 1,     // default: 26313
+
+    RESOURCE_ID_REQUEST_LIST_START = RESOURCE_ID_LOADED_LIST_END + 1,       // default: 26314
+    RESOURCE_ID_REQUEST_LIST_END   = RESOURCE_ID_REQUEST_LIST_START + 1,    // default: 26315
+    RESOURCE_ID_TOTAL                                               // default: 26316
+};
 
 enum eStreamingFlags {
     STREAMING_DEFAULT = 0x0,
@@ -26,7 +47,7 @@ enum eStreamingLoadState : uint8 {
     // Model is loaded
     LOADSTATE_LOADED = 1,
 
-    // Model in request list, but not yet in loading channel (TODO: Verify this)
+    // Model in request list, but not yet in loading channel
     LOADSTATE_REQUESTED = 2,
 
     // Model is being read
@@ -74,8 +95,14 @@ public:
     bool GetCdPosnAndSize(size_t& CdPosn, size_t& CdSize);
     [[nodiscard]] bool HasCdPosnAndSize() const noexcept { return m_nCdSize != 0; }
     [[nodiscard]] auto GetCdSize() const { return m_nCdSize; }
-    CStreamingInfo* GetNext() { return m_nNextIndex == -1 ? nullptr : &ms_pArrayBase[m_nNextIndex]; }
-    CStreamingInfo* GetPrev() { return m_nPrevIndex == -1 ? nullptr : &ms_pArrayBase[m_nPrevIndex]; }
+    CStreamingInfo* GetNext() {
+        if (!ms_pArrayBase || m_nNextIndex < 0 || m_nNextIndex >= RESOURCE_ID_TOTAL) return nullptr;
+        return &ms_pArrayBase[m_nNextIndex];
+    }
+    CStreamingInfo* GetPrev() {
+        if (!ms_pArrayBase || m_nPrevIndex < 0 || m_nPrevIndex >= RESOURCE_ID_TOTAL) return nullptr;
+        return &ms_pArrayBase[m_nPrevIndex];
+    }
 
     /*!
     * @addr 0x407480

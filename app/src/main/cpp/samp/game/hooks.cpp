@@ -143,6 +143,12 @@ void Render2dStuff_hook()
 }*/
 void Render2dStuff()
 {
+    static bool bRender2dLogged = false;
+    if (!bRender2dLogged) {
+        FLog("[DIAG] Render2dStuff entry: active and rendering 2D elements");
+        bRender2dLogged = true;
+    }
+
     if( CHook::CallFunction<bool>(g_libGTASA + (VER_x32 ? 0x001BB7F4 + 1 : 0x24EA90)) ) // emu_IsAltRenderTarget()
         CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x001BC20C + 1 : 0x24F5B8)); // emu_FlushAltRenderTarget()
 
@@ -190,6 +196,9 @@ void Render2dStuff()
 
     if(pNetGame)
     {
+        CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+        if(pObjectPool) pObjectPool->ProcessMaterialText();
+
         CTextDrawPool* pTextDrawPool = pNetGame->GetTextDrawPool();
         if(pTextDrawPool) pTextDrawPool->Draw();
     }
@@ -332,6 +341,52 @@ static uintptr_t CAutomobile_SpawnFlyingComponent_hook(uintptr_t thiz, int nodeI
         return CAutomobile_SpawnFlyingComponent_orig(thiz, nodeIndex, uiCollisionType);
     }
     return 0;
+}
+
+static float (*CEntity_GetDistanceFromCentreOfMassToBaseOfModel_orig)(void* thiz) = nullptr;
+static float CEntity_GetDistanceFromCentreOfMassToBaseOfModel_hook(void* thiz) {
+    if (!thiz || (uintptr_t)thiz < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return 0.0f;
+
+    auto* pEntity = reinterpret_cast<CEntityGTA*>(thiz);
+    int modelId = pEntity->m_nModelIndex;
+    CBaseModelInfo* mi = (modelId >= 0 && modelId < CModelInfo::NUM_MODEL_INFOS) ? CModelInfo::GetModelInfo(modelId) : nullptr;
+
+    if (!mi || !mi->m_pColModel || !IsValidReadPtr(mi->m_pColModel, sizeof(void*))) {
+        return 0.0f;
+    }
+
+    if (CEntity_GetDistanceFromCentreOfMassToBaseOfModel_orig && IsValidReadPtr((void*)CEntity_GetDistanceFromCentreOfMassToBaseOfModel_orig, 4)) {
+        return CEntity_GetDistanceFromCentreOfMassToBaseOfModel_orig(thiz);
+    }
+    return 0.0f;
+}
+
+static void (*CTheScripts_ClearSpaceForMissionEntity_orig)(const CVector* pos, CEntityGTA* pEntity) = nullptr;
+static void CTheScripts_ClearSpaceForMissionEntity_hook(const CVector* pos, CEntityGTA* pEntity) {
+    if (!pEntity || (uintptr_t)pEntity < 0x10000 || !IsValidReadPtr(pEntity, sizeof(void*))) return;
+
+    int modelId = pEntity->m_nModelIndex;
+    CBaseModelInfo* mi = (modelId >= 0 && modelId < CModelInfo::NUM_MODEL_INFOS) ? CModelInfo::GetModelInfo(modelId) : nullptr;
+    if (!mi || !mi->m_pColModel || !IsValidReadPtr(mi->m_pColModel, sizeof(void*))) return;
+
+    if (CTheScripts_ClearSpaceForMissionEntity_orig && IsValidReadPtr((void*)CTheScripts_ClearSpaceForMissionEntity_orig, 4)) {
+        CTheScripts_ClearSpaceForMissionEntity_orig(pos, pEntity);
+    }
+}
+
+static void (*CEntity_CreateRwObject_orig)(void* thiz) = nullptr;
+static void CEntity_CreateRwObject_hook(void* thiz) {
+    if (!thiz || (uintptr_t)thiz < 0x10000 || !IsValidReadPtr(thiz, sizeof(void*))) return;
+
+    auto* pEntity = reinterpret_cast<CEntityGTA*>(thiz);
+    int modelId = pEntity->m_nModelIndex;
+    CBaseModelInfo* mi = (modelId >= 0 && modelId < CModelInfo::NUM_MODEL_INFOS) ? CModelInfo::GetModelInfo(modelId) : nullptr;
+
+    if (!mi || !IsValidReadPtr(mi, sizeof(void*))) return;
+
+    if (CEntity_CreateRwObject_orig && IsValidReadPtr((void*)CEntity_CreateRwObject_orig, 4)) {
+        CEntity_CreateRwObject_orig(thiz);
+    }
 }
 
 /* =============================================================================== */
@@ -710,6 +765,25 @@ uint32_t CWeapon__ProcessLineOfSight_hook(CVector *vecOrigin, CVector *vecEnd, C
 }
 
 uint32_t(*CWorld__ProcessLineOfSight)(CVector*, CVector*, CColPoint *colPoint, CEntityGTA**, bool, bool, bool, bool, bool, bool, bool, bool);
+
+static bool (*CCollision__TestLineOfSight_orig)(const CColLine& line, const CMatrix& matrix, CColModel& colModel, bool b1, bool b2) = nullptr;
+static bool CCollision__TestLineOfSight_hook(const CColLine& line, const CMatrix& matrix, CColModel& colModel, bool b1, bool b2) {
+    if (!IsValidReadPtr((void*)&matrix, sizeof(CMatrix))) return false;
+
+    // validate matrix floats
+    if (std::isnan(matrix.m_pos.x) || std::isnan(matrix.m_pos.y) || std::isnan(matrix.m_pos.z) ||
+        std::isinf(matrix.m_pos.x) || std::isinf(matrix.m_pos.y) || std::isinf(matrix.m_pos.z)) return false;
+
+    if (std::abs(matrix.m_pos.x) > 20000.0f || std::abs(matrix.m_pos.y) > 20000.0f || std::abs(matrix.m_pos.z) > 20000.0f) return false;
+
+    if (!IsValidReadPtr((void*)&colModel, 4)) return false;
+
+    if (CCollision__TestLineOfSight_orig) {
+        return CCollision__TestLineOfSight_orig(line, matrix, colModel, b1, b2);
+    }
+    return false;
+}
+
 uint32_t CWorld__ProcessLineOfSight_hook(CVector* vecOrigin, CVector* vecEnd, CColPoint *colPoint, CEntityGTA** ppEntity,
 										bool b1, bool b2, bool b3, bool b4, bool b5, bool b6, bool b7, bool b8)
 {
@@ -2621,10 +2695,6 @@ static void CEntity_AttachToRwObject_hook(CEntityGTA* thiz, RwObject* obj, bool 
     if (!thiz || !obj || reinterpret_cast<uintptr_t>(thiz) < 0x10000) return;
     if (thiz->m_nModelIndex >= CModelInfo::NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(thiz->m_nModelIndex)) return;
     if (CEntity_AttachToRwObject_orig) CEntity_AttachToRwObject_orig(thiz, obj, updateMatrix);
-
-    if (thiz && !thiz->m_pStreamingLink) {
-        thiz->Add();
-    }
 }
 
 void InstallSpecialHooks()
@@ -2859,6 +2929,7 @@ void InstallHooks()
     // Bullet sync
     CHook::InlineHook("_ZN7CWeapon14FireInstantHitEP7CEntityP7CVectorS3_S1_S3_S3_bb", &CWeapon__FireInstantHit_hook, &CWeapon__FireInstantHit);
     CHook::InlineHook("_ZN7CWeapon10FireSniperEP4CPedP7CEntityP7CVector", &CWeapon__FireSniper_hook, &CWeapon__FireSniper);
+    CHook::InlineHook("_ZN10CCollision15TestLineOfSightERK8CColLineRK7CMatrixR9CColModelbb", &CCollision__TestLineOfSight_hook, (void**)&CCollision__TestLineOfSight_orig);
     CHook::InlineHook("_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb", &CWorld__ProcessLineOfSight_hook, &CWorld__ProcessLineOfSight);
     CHook::InlineHook("_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb", &CPedDamageResponseCalculator__ComputeDamageResponse_hook, &CPedDamageResponseCalculator__ComputeDamageResponse);
     CHook::InlineHook("_ZN7CWeapon18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntity11eWeaponTypeS6_bbbbbbb", &CWeapon__ProcessLineOfSight_hook, &CWeapon__ProcessLineOfSight);
@@ -2915,6 +2986,9 @@ void InstallHooks()
     CHook::InlineHook("_ZN7CEntity19HasPreRenderEffectsEv", (void*)&CEntity_HasPreRenderEffects_hook, (void**)&CEntity_HasPreRenderEffects_orig);
     CHook::InlineHook("_ZN7CEntity21SetModelIndexNoCreateEj", (void*)&CEntity_SetModelIndexNoCreate_hook, (void**)&CEntity_SetModelIndexNoCreate_orig);
     CHook::InlineHook("_ZN11CAutomobile20SpawnFlyingComponentEij", (void*)&CAutomobile_SpawnFlyingComponent_hook, (void**)&CAutomobile_SpawnFlyingComponent_orig);
+    CHook::InlineHook("_ZN7CEntity40GetDistanceFromCentreOfMassToBaseOfModelEv", (void*)&CEntity_GetDistanceFromCentreOfMassToBaseOfModel_hook, (void**)&CEntity_GetDistanceFromCentreOfMassToBaseOfModel_orig);
+    CHook::InlineHook("_ZN11CTheScripts26ClearSpaceForMissionEntityERK7CVectorP7CEntity", (void*)&CTheScripts_ClearSpaceForMissionEntity_hook, (void**)&CTheScripts_ClearSpaceForMissionEntity_orig);
+    CHook::InlineHook("_ZN7CEntity14CreateRwObjectEv", (void*)&CEntity_CreateRwObject_hook, (void**)&CEntity_CreateRwObject_orig);
 
     //CHook::InlineHook("_ZN26CAEGlobalWeaponAudioEntity21ServiceAmbientGunFireEv", &TaskEnterVehicleHook, &TaskEnterVehicle);
 #if !VER_x32

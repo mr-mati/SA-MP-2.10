@@ -6,6 +6,9 @@
 #include "game/Core/Store.h"
 #include "game/constants.h"
 
+class CColModel;
+CColModel* GetDummyColModel();
+
 class CModelInfo {
 public:
     static constexpr int32 NUM_MODEL_INFOS = 30000;
@@ -44,9 +47,15 @@ public:
 
     static void SetModelInfo(int index, CBaseModelInfo* pInfo) {
         if (index >= 0 && index < NUM_MODEL_INFOS) {
+            if (pInfo && !pInfo->m_pColModel) {
+                pInfo->m_pColModel = GetDummyColModel();
+            }
             ms_modelInfoPtrs[index] = pInfo;
         }
     }
 
     static void Initialise();
 };
+
+class CColModel;
+CColModel* GetDummyColModel();

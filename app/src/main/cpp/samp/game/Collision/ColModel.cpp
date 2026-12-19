@@ -151,6 +151,8 @@ void* CColModel::operator new(size_t size) {
     return CMemoryMgr::Malloc(size);
 }
 
+#include "game/Models/ModelInfo.h"
+
 static void (*CColModel_delete_orig)(void* data) = nullptr;
 
 void CColModel_delete_hook(void* data) {
@@ -160,6 +162,12 @@ void CColModel_delete_hook(void* data) {
         FLog("CColModel::delete: ignoring invalid pointer %p", data);
         return;
     }
+
+    auto* pCol = reinterpret_cast<CColModel*>(data);
+    if (!pCol->m_bIsActive || pCol == GetDummyColModel()) {
+        return;
+    }
+
     if (CColModel_delete_orig) {
         CColModel_delete_orig(data);
     }
@@ -179,7 +187,7 @@ void CBaseModelInfo_DeleteCollisionModel_hook(void* thiz) {
 
     if (pModelInfo->m_pColModel) {
         uintptr_t colAddr = reinterpret_cast<uintptr_t>(pModelInfo->m_pColModel);
-        if (colAddr < 0x10000U || (colAddr & (sizeof(uintptr_t) - 1)) != 0) {
+        if (colAddr < 0x10000U || (colAddr & (sizeof(uintptr_t) - 1)) != 0 || !pModelInfo->m_pColModel->m_bIsActive || pModelInfo->m_pColModel == GetDummyColModel()) {
             pModelInfo->m_pColModel = nullptr;
             return;
         }

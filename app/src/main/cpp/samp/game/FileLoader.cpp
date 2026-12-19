@@ -14,10 +14,7 @@
 
 // Load line into static buffer (`ms_line`)
 char* CFileLoader::LoadLine(FILE* file) {
-   // if(!fgets(ms_line, sizeof(ms_line), file))
-     //   return nullptr;
-
-  //  return ms_line;
+    if (!file) return nullptr;
 
     if (!CFileMgr::ReadLine(file, ms_line, sizeof(ms_line)))
         return nullptr;
@@ -30,11 +27,11 @@ char* CFileLoader::LoadLine(FILE* file) {
     }
 
     return FindFirstNonNullOrWS(ms_line);
-  //  return ( ( char*(*)(FILE*) )(g_libGTASA + 0x00394A30 + 1) )(file);
 }
 
 bool CFileMgr::ReadLine(FILESTREAM file, char *str, int32 num)
 {
+    if (!file || !str || num <= 0) return false;
     return fgets(str, num, file) != nullptr;
 }
 
@@ -50,6 +47,7 @@ char* CFileLoader::LoadLine(char*& bufferIt, int32& buffSize) {
 }
 
 char* CFileLoader::FindFirstNonNullOrWS(char* it) {
+    if (!it) return nullptr;
     // Have to cast to uint8, because signed ASCII is retarded
     for (; *it && (uint8)*it <= (uint8)' '; it++);
     return it;
@@ -64,25 +62,25 @@ int32 CFileLoader::LoadObject(const char* line) {
     float  fDrawDist = 0.0f;
     uint32 nFlags = 0;
 
-    auto iNumRead = sscanf(line, "%d %s %s %f %d", &modelId, modelName, texName, &fDrawDist, &nFlags);
+    auto iNumRead = sscanf(line, "%d %23s %23s %f %u", &modelId, modelName, texName, &fDrawDist, &nFlags);
     if (iNumRead != 5 || fDrawDist < 4.0f)
     {
         int32 objType;
         float fDrawDist2_unused, fDrawDist3_unused;
-        iNumRead = sscanf(line, "%d %s %s %d", &modelId, modelName, texName, &objType);
+        iNumRead = sscanf(line, "%d %23s %23s %d", &modelId, modelName, texName, &objType);
         if (iNumRead != 4)
             return -1;
 
         switch (objType)
         {
             case 1:
-                if (sscanf(line, "%d %s %s %d %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &nFlags) < 5) return -1;
+                if (sscanf(line, "%d %23s %23s %d %f %u", &modelId, modelName, texName, &objType, &fDrawDist, &nFlags) < 5) return -1;
                 break;
             case 2:
-                if (sscanf(line, "%d %s %s %d %f %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &fDrawDist2_unused, &nFlags) < 7) return -1;
+                if (sscanf(line, "%d %23s %23s %d %f %f %u", &modelId, modelName, texName, &objType, &fDrawDist, &fDrawDist2_unused, &nFlags) < 7) return -1;
                 break;
             case 3:
-                if (sscanf(line, "%d %s %s %d %f %f %f %d", &modelId, (modelName), (texName), &objType, &fDrawDist, &fDrawDist2_unused, &fDrawDist3_unused, &nFlags) < 8) return -1;
+                if (sscanf(line, "%d %23s %23s %d %f %f %f %u", &modelId, modelName, texName, &objType, &fDrawDist, &fDrawDist2_unused, &fDrawDist3_unused, &nFlags) < 8) return -1;
                 break;
             default:
                 return -1;
@@ -150,8 +148,7 @@ CEntityGTA* CFileLoader::LoadObjectInstance1(const char* line) {
             float fDistance = GetDistance(BuildingToRemove[i].vecPos, instance.m_vecPosition);
             if (fDistance <= BuildingToRemove[i].fRange) {
                 if (BuildingToRemove[i].dwModel == -1 || instance.m_nModelId == (uint16_t)BuildingToRemove[i].dwModel) {
-                    instance.m_nModelId = 19300;
-                    break;
+                    return nullptr;
                 }
             }
         }

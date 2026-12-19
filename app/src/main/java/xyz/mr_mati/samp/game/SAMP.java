@@ -218,6 +218,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     @androidx.annotation.Keep
     public void hideLoadingScreen()
     {
+        Log.i(TAG, "[DIAG] hideLoadingScreen called on UI thread");
         runOnUiThread(() -> {
             if (mGameOverlayManager != null) {
                 mGameOverlayManager.isLoadingVisible.setValue(false);

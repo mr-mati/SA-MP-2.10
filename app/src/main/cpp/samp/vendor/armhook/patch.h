@@ -211,9 +211,10 @@ public:
     {
         auto addr = getSym(sym);
         if(addr == 0){
-            FLog("Error find %s", sym);
+            FLog("[DIAG] CHook::InlineHook Error: symbol %s not found!", sym);
             return;
         }
+        FLog("[DIAG] CHook::InlineHook installed for symbol %s at %p", sym, (void*)addr);
         shadowhook_hook_func_addr((void*)addr, (void*)func, (void**)orig);
     }
 
@@ -221,7 +222,11 @@ public:
     static void Redirect(const char* sym, Func func)
     {
         auto addr = getSym(sym);
-        if (!addr) return;
+        if (!addr) {
+            FLog("[DIAG] CHook::Redirect Error: symbol %s not found!", sym);
+            return;
+        }
+        FLog("[DIAG] CHook::Redirect installed for symbol %s at %p", sym, (void*)addr);
 
 #ifdef __32BIT
         uint32_t hook[2] = {0xE51FF004, reinterpret_cast<uintptr_t>(func)};

@@ -544,8 +544,13 @@ void CPlayerPed::SetModelIndex(uint uiModel)
     {
         auto oldModelId = m_pPed->m_nModelIndex;
 
-        if (!CStreaming::TryLoadModel(uiModel))
-            return;
+        if (!CStreaming::TryLoadModel(uiModel)) {
+            FLog("CPlayerPed: Failed to load model %d, falling back to 0", uiModel);
+            uiModel = 0; // CJ fallback
+            if (!CStreaming::TryLoadModel(uiModel)) {
+                return;
+            }
+        }
 
         // CEntity::DeleteRwObject();
         m_pPed->m_nModelIndex = uiModel;
@@ -882,7 +887,8 @@ void CPlayerPed::ApplyAnimation(const char* szAnimName, const char* szAnimLib, f
 	if(!pGame->IsAnimationLoaded(szAnimLib))
 	{
 		pGame->RequestAnimation(szAnimLib);
-        ScriptCommand(&apply_animation, m_dwGTAId, szAnimName, szAnimLib, fT, opt1, opt2, opt3, opt4, iTime);
+		pGame->LoadRequestedModels();
+		if(!pGame->IsAnimationLoaded(szAnimLib)) return;
 	}
 
 	ScriptCommand(&apply_animation, m_dwGTAId, szAnimName, szAnimLib, fT, opt1, opt2, opt3, opt4, iTime);
@@ -891,18 +897,24 @@ void CPlayerPed::ApplyAnimation(const char* szAnimName, const char* szAnimLib, f
 // 0.3.7
 void CPlayerPed::SetInterior(uint8_t byteInteriorId, bool bRefresh)
 {
-	if (m_pPed && m_bytePlayerNumber != 0) {
-		ScriptCommand(&link_actor_to_interior, m_dwGTAId, byteInteriorId);
+	if (m_bytePlayerNumber != 0) {
+		if (m_pPed) {
+			ScriptCommand(&link_actor_to_interior, m_dwGTAId, byteInteriorId);
+		}
 	}
 	else
 	{
 		ScriptCommand(&select_interior, byteInteriorId);
-		ScriptCommand(&link_actor_to_interior, m_dwGTAId, byteInteriorId);
+		if (m_pPed) {
+			ScriptCommand(&link_actor_to_interior, m_dwGTAId, byteInteriorId);
+		}
 		if (bRefresh)
 		{
-			RwMatrix mat;
-            mat = m_pPed->GetMatrix().ToRwMatrix();
-			ScriptCommand(&refresh_streaming_at, mat.pos.x, mat.pos.y);
+			if (m_pPed) {
+				RwMatrix mat;
+				mat = m_pPed->GetMatrix().ToRwMatrix();
+				ScriptCommand(&refresh_streaming_at, mat.pos.x, mat.pos.y);
+			}
 		}
 	}
 }

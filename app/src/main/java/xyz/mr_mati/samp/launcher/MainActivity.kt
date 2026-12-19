@@ -65,6 +65,7 @@ import xyz.mr_mati.samp.R
 import xyz.mr_mati.samp.game.SAMP
 import xyz.mr_mati.samp.launcher.config.Config
 import xyz.mr_mati.samp.launcher.data.db.ServerEntity
+import xyz.mr_mati.samp.launcher.ui.component.CrashReportDialog
 import xyz.mr_mati.samp.launcher.ui.component.ServerUpdateSyncDialog
 import xyz.mr_mati.samp.launcher.ui.component.UpdateDialog
 import xyz.mr_mati.samp.launcher.ui.downloadScreen.DownloadScreen
@@ -94,10 +95,12 @@ class MainActivity : AppCompatActivity() {
 
     private var isPermissionsGrantedState by mutableStateOf(false)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+        override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
+
+        CrashLogManager.init(applicationContext)
 
         Config.currentContext = this
         lifecycleScope.launch(Dispatchers.IO) {
@@ -157,6 +160,39 @@ class MainActivity : AppCompatActivity() {
                     isVisible = isSyncingModsState,
                     progress = syncProgressState
                 )
+
+                var pendingCrashReport by remember { mutableStateOf(CrashLogManager.readPendingCrashReport(applicationContext)) }
+                var isUploadingCrashReport by remember { mutableStateOf(false) }
+
+                if (pendingCrashReport != null) {
+                    CrashReportDialog(
+                        crashType = pendingCrashReport?.crashType ?: "Unknown",
+                        crashTime = pendingCrashReport?.timestamp ?: "",
+                        deviceInfo = pendingCrashReport?.deviceInfo ?: "",
+                        isUploading = isUploadingCrashReport,
+                        onSendReport = { userDesc ->
+                            isUploadingCrashReport = true
+                            lifecycleScope.launch {
+                                CrashLogManager.uploadCrashReport(
+                                    context = applicationContext,
+                                    reportType = "crash",
+                                    userDetails = userDesc,
+                                    stackTraceContent = pendingCrashReport?.stacktrace ?: "",
+                                    onResult = { success, msg ->
+                                        isUploadingCrashReport = false
+                                        Toast.makeText(applicationContext, msg, Toast.LENGTH_LONG).show()
+                                        CrashLogManager.clearPendingCrashReport(applicationContext)
+                                        pendingCrashReport = null
+                                    }
+                                )
+                            }
+                        },
+                        onDismiss = {
+                            CrashLogManager.clearPendingCrashReport(applicationContext)
+                            pendingCrashReport = null
+                        }
+                    )
+                }
 
                 if (showMissingDataDialogState) {
                     AlertDialog(

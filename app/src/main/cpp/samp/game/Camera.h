@@ -411,6 +411,7 @@ public:
 public:
     // FIXME
     static void SetBehindPlayer();
+    static void Fade(float fTime, int iFadeType);
     static void SetPosition(float fX, float fY, float fZ, float fRotationX, float fRotationY, float fRotationZ);
     static void LookAtPoint(float fX, float fY, float fZ, int iType);
     static void InterpolateCameraPos(CVector *posFrom, CVector *posTo, int time, uint8_t mode);

@@ -12,7 +12,7 @@ public:
 public:
     static void AddIplsNeededAtPosn(const CVector* posn);
     static void EnsureIplsAreInMemory(const CVector* posn);
-    static void LoadIpls(CVector posn, bool bAvoidLoadInPlayerVehicleMovingDirection);
+    static void LoadIpls(const CVector* posn, bool bAvoidLoadInPlayerVehicleMovingDirection);
 
     static void RemoveIpl(int32 iplSlotIndex);
 };

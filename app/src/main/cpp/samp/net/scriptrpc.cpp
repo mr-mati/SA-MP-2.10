@@ -33,8 +33,11 @@ void ScrSetCameraPos(RPCParameters *rpcParams)
 	bsData.Read(fY);
 	bsData.Read(fZ);
 
-    CCamera::SetPosition(fX, fY, fZ, 0.0f, 0.0f, 0.0f);
+	FLog("[DIAG] ScrSetCameraPos: fX=%.2f, fY=%.2f, fZ=%.2f", fX, fY, fZ);
 
+    CCamera::SetPosition(fX, fY, fZ, 0.0f, 0.0f, 0.0f);
+    ScriptCommand(&refresh_streaming_at, fX, fY);
+    CCamera::Fade(0.0f, 1);
 	return;
 }
 // 0.3.7
@@ -54,8 +57,10 @@ void ScrSetCameraLookAt(RPCParameters *rpcParams)
 		byteType = 2;
 	}
 
-	CCamera::LookAtPoint(fX, fY, fZ, byteType);
+	FLog("[DIAG] ScrSetCameraLookAt: fX=%.2f, fY=%.2f, fZ=%.2f, byteType=%d", fX, fY, fZ, byteType);
 
+	CCamera::LookAtPoint(fX, fY, fZ, byteType);
+	CCamera::Fade(0.0f, 1);
 	return;
 }
 // 0.3.7
@@ -85,7 +90,9 @@ void ScrInterpolateCamera(RPCParameters *rpcParams)
 	}
 
 	if (iTime > 0) {
-		pNetGame->GetPlayerPool()->GetLocalPlayer()->m_bSpectateProcessed = true;
+		if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+			pNetGame->GetPlayerPool()->GetLocalPlayer()->m_bSpectateProcessed = true;
+		}
 		if (mode) {
             CCamera::InterpolateCameraPos(&vecFrom, &vecTo, iTime, byteMode);
 		}
@@ -99,6 +106,7 @@ void ScrInterpolateCamera(RPCParameters *rpcParams)
 // 0.3.7
 void ScrTogglePlayerSpectating(RPCParameters *rpcParams)
 {
+	if (!rpcParams || !rpcParams->input) return;
 	unsigned char * Data = reinterpret_cast<unsigned char *>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
@@ -108,13 +116,16 @@ void ScrTogglePlayerSpectating(RPCParameters *rpcParams)
 
 	FLog("TogglePlayerSpectating: %d", dwToggle);
 
-	pNetGame->GetPlayerPool()->GetLocalPlayer()->ToggleSpectating(dwToggle);
+	if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+		pNetGame->GetPlayerPool()->GetLocalPlayer()->ToggleSpectating(dwToggle);
+	}
 
 	return;
 }
 // 0.3.7
 void ScrSetSpawnInfo(RPCParameters *rpcParams)
 {
+	if (!rpcParams || !rpcParams->input) return;
 	unsigned char * Data = reinterpret_cast<unsigned char *>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
@@ -122,7 +133,9 @@ void ScrSetSpawnInfo(RPCParameters *rpcParams)
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read((char*)&spawnInfo, sizeof(PLAYER_SPAWN_INFO));
 
-	pNetGame->GetPlayerPool()->GetLocalPlayer()->SetSpawnInfo(&spawnInfo);
+	if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+		pNetGame->GetPlayerPool()->GetLocalPlayer()->SetSpawnInfo(&spawnInfo);
+	}
 
 	return;
 }
@@ -201,6 +214,11 @@ int iTotalObjects = 0;
 
 void ScrCreateObject(RPCParameters* rpcParams)
 {
+	if (!rpcParams || !rpcParams->input) return;
+	if (!pNetGame) return;
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
@@ -249,7 +267,6 @@ void ScrCreateObject(RPCParameters* rpcParams)
         fDrawDistance = 300.0f; // Default SA-MP draw distance
     }
 
-	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
 	pObjectPool->New(ObjectID, iModel, vecPos, vecRot, fDrawDistance);
 
 	CObject* pObject = pObjectPool->GetAt(ObjectID);
@@ -266,29 +283,32 @@ void ScrCreateObject(RPCParameters* rpcParams)
 		}
 	}
 
-	uint8_t byteMaterialsCount;
-	bsData.Read(byteMaterialsCount);
+	uint8_t byteMaterialsCount = 0;
+	if (bsData.GetNumberOfUnreadBits() >= 8) {
+		bsData.Read(byteMaterialsCount);
+	}
 	if (byteMaterialsCount > 0)
 	{
 		for (uint8_t m = 0; m < byteMaterialsCount; m++)
 		{
+			if (bsData.GetNumberOfUnreadBits() < 8) break;
+
 			char txdname[256];
 			char texturename[256];
-			uint8_t byteType;
-			uint8_t byteMaterialIndex;
-			uint16_t MaterialModel;
-			uint8_t byteLength;
-			uint32_t dwColor;
+			uint8_t byteType = 0;
+			uint8_t byteMaterialIndex = 0;
+			uint16_t MaterialModel = 0;
+			uint8_t byteLength = 0;
+			uint32_t dwColor = 0;
 
-			// Material Text
-			uint8_t byteMaterialSize;
-			uint8_t byteFontNameLength;
+			uint8_t byteMaterialSize = 0;
+			uint8_t byteFontNameLength = 0;
 			char szFontName[32];
-			uint8_t byteFontSize;
-			uint8_t byteFontBold;
-			uint32_t dwFontColor;
-			uint32_t dwBackgroundColor;
-			uint8_t byteAlign;
+			uint8_t byteFontSize = 0;
+			uint8_t byteFontBold = 0;
+			uint32_t dwFontColor = 0;
+			uint32_t dwBackgroundColor = 0;
+			uint8_t byteAlign = 0;
 			char szText[2048];
 
 			bsData.Read(byteType);
@@ -298,9 +318,11 @@ void ScrCreateObject(RPCParameters* rpcParams)
 				bsData.Read(byteMaterialIndex);
 				bsData.Read(MaterialModel);
 				bsData.Read(byteLength);
+				if (byteLength > 255) byteLength = 255;
 				bsData.Read(txdname, byteLength);
 				txdname[byteLength] = '\0';
 				bsData.Read(byteLength);
+				if (byteLength > 255) byteLength = 255;
 				bsData.Read(texturename, byteLength);
 				texturename[byteLength] = '\0';
 				bsData.Read(dwColor);
@@ -310,9 +332,9 @@ void ScrCreateObject(RPCParameters* rpcParams)
 					if (MaterialModel == 0xFFFF || MaterialModel > 20000)
 						MaterialModel = 0xFFFF;
 
-					CObject* pObject = pObjectPool->GetAt(ObjectID);
-					if (pObject)
-						pObject->SetMaterial(MaterialModel, byteMaterialIndex, txdname, texturename, dwColor);
+					CObject* pObjMat = pObjectPool->GetAt(ObjectID);
+					if (pObjMat)
+						pObjMat->SetMaterial(MaterialModel, byteMaterialIndex, txdname, texturename, dwColor);
 				}
 			}
 			else if (byteType == 2) // material text
@@ -330,29 +352,34 @@ void ScrCreateObject(RPCParameters* rpcParams)
 				bsData.Read(dwFontColor);
 				bsData.Read(dwBackgroundColor);
 				bsData.Read(byteAlign);
-				stringCompressor->DecodeString(szText, 2048, &bsData);
+				if (stringCompressor) {
+					stringCompressor->DecodeString(szText, 2048, &bsData);
+				} else {
+					szText[0] = '\0';
+				}
 
-				if(strlen(szFontName) <= 32)
+				if (strlen(szFontName) <= 32)
 				{
-					CObject* pObject = pObjectPool->GetAt(ObjectID);
-					if(pObject)
+					CObject* pObjMat = pObjectPool->GetAt(ObjectID);
+					if (pObjMat)
 					{
-						pObject->SetMaterialText(byteMaterialIndex, szText, byteMaterialSize, szFontName, byteFontSize, byteFontBold, dwFontColor, dwBackgroundColor, byteAlign);
+						pObjMat->SetMaterialText(byteMaterialIndex, szText, byteMaterialSize, szFontName, byteFontSize, byteFontBold, dwFontColor, dwBackgroundColor, byteAlign);
 					}
 				}
 			}
 		}
 	}
 
-
 	iTotalObjects++;
-	//LOGI("CreateObject: model %d; Total objects: %d", iModel, iTotalObjects);
-	//MyLog2("CreateObject: model %d; Total objects: %d", iModel, iTotalObjects);
-	//MyLog2("CreateObject: id: %d model: %d x: %f y: %f z: %f", iTotalObjects, iModel, vecPos.x, vecPos.y, vecPos.z);
 }
 
 void ScrDestroyObject(RPCParameters *rpcParams)
 {
+	if (!rpcParams || !rpcParams->input) return;
+	if (!pNetGame) return;
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+
 	unsigned char * Data = reinterpret_cast<unsigned char *>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
@@ -361,18 +388,20 @@ void ScrDestroyObject(RPCParameters *rpcParams)
 	bsData.Read(ObjectID);
 
 	iTotalObjects--;
-	//LOGI("DestroyObject; Total objects: %d", iTotalObjects);
 
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
 	pObjectPool->Delete(ObjectID);
 }
 
 void ScrSetObjectMaterial(RPCParameters* rpcParams)
 {
+	if (!rpcParams || !rpcParams->input) return;
+	if (!pNetGame) return;
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
-	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
 	OBJECTID ObjectID;
 	uint8_t byteMaterialType;
 	uint8_t byteMaterialIndex;
@@ -399,9 +428,11 @@ void ScrSetObjectMaterial(RPCParameters* rpcParams)
 		bsData.Read(byteMaterialIndex);
 		bsData.Read(wModelID);
 		bsData.Read(byteLength);
+		if (byteLength > 255) byteLength = 255;
 		bsData.Read(txdname, byteLength);
 		txdname[byteLength] = '\0';
 		bsData.Read(byteLength);
+		if (byteLength > 255) byteLength = 255;
 		bsData.Read(texname, byteLength);
 		texname[byteLength] = '\0';
 		bsData.Read(dwColor);
@@ -416,16 +447,20 @@ void ScrSetObjectMaterial(RPCParameters* rpcParams)
 		bsData.Read(byteMaterialIndex);
 		bsData.Read(byteMaterialSize);
 		bsData.Read(byteLength);
+		if (byteLength > 255) byteLength = 255;
 		bsData.Read(fontname, byteLength);
-        fontname[byteLength] = '\0';
+		fontname[byteLength] = '\0';
 		bsData.Read(byteFontSize);
 		bsData.Read(byteBold);
 		bsData.Read(dwFontColor);
 		bsData.Read(dwBackColor);
 		bsData.Read(byteTextAlignment);
 
-		stringCompressor->DecodeString(text, 2048, &bsData);
-
+		if (stringCompressor) {
+			stringCompressor->DecodeString(text, 2048, &bsData);
+		} else {
+			text[0] = '\0';
+		}
 
 		if (strlen(fontname) > 0 && strlen(fontname) < 32)
 		{
@@ -655,6 +690,7 @@ void ScrClearPlayerAnimations(RPCParameters* rpcParams)
 // 0.3.7
 void ScrSetPlayerHealth(RPCParameters* rpcParams)
 {
+	if (!rpcParams || !rpcParams->input) return;
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
@@ -662,11 +698,15 @@ void ScrSetPlayerHealth(RPCParameters* rpcParams)
 	RakNet::BitStream bsData((unsigned char*)Data, (iBitLength / 8) + 1, false);
 	bsData.Read(fHealth);
 
-	pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->SetHealth(fHealth);
+	if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+		CPlayerPed* pPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+		if (pPed) pPed->SetHealth(fHealth);
+	}
 }
 // 0.3.7
 void ScrGivePlayerWeapon(RPCParameters* rpcParams)
 {
+	if (!rpcParams || !rpcParams->input) return;
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
@@ -675,7 +715,11 @@ void ScrGivePlayerWeapon(RPCParameters* rpcParams)
 	RakNet::BitStream bsData((unsigned char*)Data, (iBitLength / 8) + 1, false);
 	bsData.Read(iWeapon);
 	bsData.Read(iAmmo);
-	pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->GiveWeapon(iWeapon, iAmmo);
+
+	if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+		CPlayerPed* pPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+		if (pPed) pPed->GiveWeapon(iWeapon, iAmmo);
+	}
 }
 // 0.3.7
 void ScrSetPlayerInterior(RPCParameters* rpcParams)
@@ -687,7 +731,10 @@ void ScrSetPlayerInterior(RPCParameters* rpcParams)
 	RakNet::BitStream bsData((unsigned char*)Data, (iBitLength / 8) + 1, false);
 	bsData.Read(byteInteriorId);
 
-	pGame->FindPlayerPed()->m_pPed->SetInterior(byteInteriorId, true);
+	FLog("[DIAG] ScrSetPlayerInterior: byteInteriorId=%d", byteInteriorId);
+	if (pGame && pGame->FindPlayerPed()) {
+		pGame->FindPlayerPed()->SetInterior(byteInteriorId, true);
+	}
 }
 // 0.3.7
 extern UI *pUI;
@@ -1593,7 +1640,10 @@ void ScrResetPlayerMoney(RPCParameters* rpcParams)
 // 0.3.7
 void ScrResetPlayerWeapons(RPCParameters* rpcParams)
 {
-	pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->ClearWeapons();
+	if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+		CPlayerPed* pPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+		if (pPed) pPed->ClearWeapons();
+	}
 }
 // 0.3.7
 void ScrLinkVehicleToInterior(RPCParameters* rpcParams)

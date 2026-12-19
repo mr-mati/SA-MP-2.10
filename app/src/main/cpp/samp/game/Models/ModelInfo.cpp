@@ -43,6 +43,24 @@ CDamageAtomicModelInfo* CModelInfo::AddDamageAtomicModel(int32 index)
     return CHook::CallFunction<CDamageAtomicModelInfo*>(g_libGTASA + (VER_x32 ? 0x00385F94 + 1 : 0x45C994), index);
 }
 
+#include "game/Collision/ColModel.h"
+
+static CColModel g_dummyColModel;
+static bool g_dummyColModelInit = false;
+
+CColModel* GetDummyColModel() {
+    if (!g_dummyColModelInit) {
+        g_dummyColModel.m_boundBox.m_vecMin = CVector(-100.0f, -100.0f, -100.0f);
+        g_dummyColModel.m_boundBox.m_vecMax = CVector(100.0f, 100.0f, 100.0f);
+        g_dummyColModel.m_boundSphere.m_vecCenter = CVector(0.0f, 0.0f, 0.0f);
+        g_dummyColModel.m_boundSphere.m_fRadius = 100.0f;
+        g_dummyColModel.m_bIsActive = false;
+        g_dummyColModel.m_pColData = nullptr;
+        g_dummyColModelInit = true;
+    }
+    return &g_dummyColModel;
+}
+
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
 {
     auto& pInfo = ms_atomicModelInfoStore.AddItem();
@@ -65,8 +83,9 @@ CBaseModelInfo* CModelInfo::AddTimeModel(int index)
     }
 
     if (pInfo) {
-        pInfo->m_pColModel = nullptr;
-        // Don't set bOwnsCollisionModel manually to avoid struct layout issues in case of padding
+        if (!pInfo->m_pColModel) {
+            pInfo->m_pColModel = GetDummyColModel();
+        }
         CModelInfo::SetModelInfo(index, pInfo);
     }
     return pInfo;

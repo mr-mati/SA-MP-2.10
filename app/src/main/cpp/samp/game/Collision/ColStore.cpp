@@ -19,7 +19,7 @@ void CColStore::AddCollisionNeededAtPosn(const CVector *pos) {
    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2E2750 + 1 : 0x3A5904), pos);
 }
 
-void CColStore::LoadCollision(CVector pos, bool bIgnorePlayerVeh)
+void CColStore::LoadCollision(const CVector* pos, bool bIgnorePlayerVeh)
 {
    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2E291C + 1 : 0x3A5AFC), pos, bIgnorePlayerVeh);
 }

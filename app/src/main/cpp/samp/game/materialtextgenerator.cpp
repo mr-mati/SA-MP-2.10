@@ -35,40 +35,28 @@ void MaterialTextGenerator::SetUpScene()
 void MaterialTextGenerator::Render(const char* text, const ImVec2& size, int font_size, bool bold,
 								   const ImColor& font_color, const ImColor& background_color, int text_align)
 {
-	if (pUI) {
-		ImGuiContext* g = ImGui::GetCurrentContext();
-		bool wasInFrame = (g != nullptr && g->FrameCountEnded != g->FrameCount);
-		if (!wasInFrame) {
-			ImGui::NewFrame();
-		}
+	if (!pUI || !pUI->renderer()) return;
 
-		auto info = Encoding::cp2utf(text).c_str();
+	auto info = Encoding::cp2utf(text).c_str();
 
-		pUI->renderer()->drawRect(ImVec2(0.0f, 0.0f), size, background_color, true);
-		ImVec2 text_size = pUI->renderer()->calculateTextSize(info, font_size);
+	pUI->renderer()->drawRect(ImVec2(0.0f, 0.0f), size, background_color, true);
+	ImVec2 text_size = pUI->renderer()->calculateTextSize(info, font_size);
 
-		ImVec2 text_pos;
-		switch (text_align)
-		{
-			case 0: // LEFT
-				text_pos = ImVec2(0.0f, 0.0f);
-				break;
-			case 1: // CENTER
-				text_pos = ImVec2((size.x - text_size.x) / 2, (size.y - text_size.y) / 2);
-				break;
-			case 2: // RIGHT
-				text_pos = ImVec2(size.x - text_size.x, 0.0f);
-				break;
-		}
-
-		pUI->renderer()->drawText(text_pos, font_color, info, false, font_size);
-
-		if (!wasInFrame) {
-			ImGui::EndFrame();
-			ImGui::Render();
-			pUI->renderDrawData(ImGui::GetDrawData());
-		}
+	ImVec2 text_pos;
+	switch (text_align)
+	{
+		case 0: // LEFT
+			text_pos = ImVec2(0.0f, 0.0f);
+			break;
+		case 1: // CENTER
+			text_pos = ImVec2((size.x - text_size.x) / 2, (size.y - text_size.y) / 2);
+			break;
+		case 2: // RIGHT
+			text_pos = ImVec2(size.x - text_size.x, 0.0f);
+			break;
 	}
+
+	pUI->renderer()->drawText(text_pos, font_color, info, false, font_size);
 }
 
 const ImColor fix_color(uint32_t color)

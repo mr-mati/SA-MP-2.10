@@ -131,6 +131,34 @@ thread_local sigjmp_buf g_SignalJumpBuf;
 
 extern int g_iLastProcessedSkinCollision, g_iLastProcessedEntityCollision, g_iLastRenderedObject;
 extern uintptr_t g_dwLastRetAddrCrash;
+
+void WriteNativeCrashReport(const char* sigName, void* faultAddr)
+{
+	if (!g_pszStorage) return;
+	char filePath[512];
+	snprintf(filePath, sizeof(filePath), "%s/last_crash.json", g_pszStorage);
+
+	FILE* f = fopen(filePath, "w");
+	if (!f) return;
+
+	time_t now = time(nullptr);
+	struct tm* tm_info = localtime(&now);
+	char timeBuf[64];
+	if (tm_info)
+		strftime(timeBuf, sizeof(timeBuf), "%Y-%m-%d %H:%M:%S", tm_info);
+	else
+		snprintf(timeBuf, sizeof(timeBuf), "Unknown Time");
+
+	fprintf(f, "{\n");
+	fprintf(f, "  \"crash_type\": \"Native Signal [%s | Fault address: %p]\",\n", sigName, faultAddr);
+	fprintf(f, "  \"timestamp\": \"%s\",\n", timeBuf);
+	fprintf(f, "  \"stacktrace\": \"Native crash caught by signal handler [%s]. Check samp_log.txt for full backtrace.\",\n", sigName);
+	fprintf(f, "  \"device_info\": \"Native C++ Engine\",\n");
+	fprintf(f, "  \"app_version\": \"1.0.0\"\n");
+	fprintf(f, "}\n");
+	fclose(f);
+}
+
 void handler(int signum, siginfo_t *info, void* contextPtr)
 {
 	if (g_bCatchSignal)
@@ -148,6 +176,7 @@ void handler(int signum, siginfo_t *info, void* contextPtr)
 		FLog("SIGSEGV | Fault address: 0x%x", info->si_addr);
 		PRINT_CRASH_STATES(context);
 		CStackTrace::printBacktrace();
+		WriteNativeCrashReport("SIGSEGV", info->si_addr);
 	}
 
 	if (act_old.sa_sigaction)
@@ -175,6 +204,7 @@ void handler1(int signum, siginfo_t *info, void* contextPtr)
 		FLog("SIGABRT | Fault address: 0x%x", info->si_addr);
 		PRINT_CRASH_STATES(context);
 		CStackTrace::printBacktrace();
+		WriteNativeCrashReport("SIGABRT", info->si_addr);
 	}
 
 	if (act1_old.sa_sigaction)
@@ -202,6 +232,7 @@ void handler2(int signum, siginfo_t *info, void* contextPtr)
 		FLog("SIGFPE | Fault address: 0x%x", info->si_addr);
 		PRINT_CRASH_STATES(context);
 		CStackTrace::printBacktrace();
+		WriteNativeCrashReport("SIGFPE", info->si_addr);
 	}
 
 	if (act2_old.sa_sigaction)
@@ -229,6 +260,7 @@ void handler3(int signum, siginfo_t *info, void* contextPtr)
 		FLog("SIGBUS | Fault address: 0x%x", info->si_addr);
 		PRINT_CRASH_STATES(context);
 		CStackTrace::printBacktrace();
+		WriteNativeCrashReport("SIGBUS", info->si_addr);
 	}
 
 	if (act3_old.sa_sigaction)
@@ -253,7 +285,7 @@ void DoInitStuff()
 		pAudioStream = new CAudioStream();
 		pAudioStream->Initialize();
 
-		pUI->splashscreen()->setVisible(false);
+		// pUI->splashscreen()->setVisible(false); // Let the splash screen stay visible during connection
 		pUI->chat()->setVisible(true);
 		pUI->buttonpanel()->setVisible(false);
 
@@ -560,6 +592,14 @@ void MainLoop()
 
 	if (pNetGame) {
 		pNetGame->Process();
+
+		if (pNetGame->GetGameState() == GAMESTATE_CONNECTED) {
+			static bool bConnectedHideOnce = false;
+			if (!bConnectedHideOnce) {
+				bConnectedHideOnce = true;
+				if (pJavaWrapper) pJavaWrapper->HideLoadingScreen();
+			}
+		}
 
 		if (g_libGTASA) {
 			uint8_t* pMenuActive = (uint8_t*)(g_libGTASA + (VER_x32 ? 0x8D85B8 : 0xB78B88));

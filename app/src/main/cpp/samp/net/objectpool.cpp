@@ -28,9 +28,11 @@ bool CObjectPool::New(OBJECTID ObjectID, int iModel, CVector vecPos, CVector vec
 {
 	if (ObjectID >= MAX_OBJECTS) return false;
 
-	if (m_pObjects[ObjectID] != nullptr) {
+	if (m_bObjectSlotState[ObjectID] || m_pObjects[ObjectID] != nullptr) {
 		Delete(ObjectID);
 	}
+
+	if (!pGame) return false;
 
 	CObject* pNewObject = pGame->NewObject(iModel, vecPos, vecRot, fDrawDistance);
 	if (!pNewObject || !pNewObject->m_pEntity) {
@@ -43,7 +45,7 @@ bool CObjectPool::New(OBJECTID ObjectID, int iModel, CVector vecPos, CVector vec
 
 	m_pObjects[ObjectID] = pNewObject;
 	m_bObjectSlotState[ObjectID] = true;
-    // FLog("CObjectPool::New: Created object %d, model %d", ObjectID, iModel);
+	m_iObjectCount++;
 	return true;
 }
 
@@ -54,9 +56,11 @@ bool CObjectPool::Delete(OBJECTID ObjectID)
 		CObject* pObject = m_pObjects[ObjectID];
 		m_pObjects[ObjectID] = nullptr;
 		m_bObjectSlotState[ObjectID] = false;
+		if (m_iObjectCount > 0) {
+			m_iObjectCount--;
+		}
 		if (pObject)
 		{
-            // FLog("CObjectPool::Delete: Destroying object %d", ObjectID);
 			delete pObject;
 		}
 	}
@@ -94,9 +98,11 @@ void CObjectPool::Process()
 
 CObject* CObjectPool::FindObjectFromGtaPtr(CPhysical* pGtaObject)
 {
+	if (!pGtaObject) return nullptr;
+
 	for (OBJECTID ObjectID = 0; ObjectID < MAX_OBJECTS; ObjectID++)
 	{
-		if (m_pObjects[ObjectID] && m_pObjects[ObjectID]->m_pEntity && m_pObjects[ObjectID]->m_pEntity == pGtaObject)
+		if (m_bObjectSlotState[ObjectID] && m_pObjects[ObjectID] && m_pObjects[ObjectID]->m_pEntity && m_pObjects[ObjectID]->m_pEntity == pGtaObject)
 			return m_pObjects[ObjectID];
 	}
 
@@ -105,9 +111,11 @@ CObject* CObjectPool::FindObjectFromGtaPtr(CPhysical* pGtaObject)
 
 OBJECTID CObjectPool::FindIDFromGtaPtr(CPhysical* pGtaObject)
 {
+	if (!pGtaObject) return INVALID_OBJECT_ID;
+
 	for (OBJECTID ObjectID = 0; ObjectID < MAX_OBJECTS; ObjectID++)
 	{
-		if (m_pObjects[ObjectID] && m_pObjects[ObjectID]->m_pEntity && m_pObjects[ObjectID]->m_pEntity == pGtaObject)
+		if (m_bObjectSlotState[ObjectID] && m_pObjects[ObjectID] && m_pObjects[ObjectID]->m_pEntity && m_pObjects[ObjectID]->m_pEntity == pGtaObject)
 			return ObjectID;
 	}
 
@@ -118,9 +126,9 @@ void CObjectPool::ProcessMaterialText()
 {
 	for (OBJECTID ObjectID = 0; ObjectID < MAX_OBJECTS; ObjectID++)
 	{
-		if (m_pObjects[ObjectID] && m_bObjectSlotState[ObjectID] == true)
+		if (m_bObjectSlotState[ObjectID] && m_pObjects[ObjectID])
 		{
 			m_pObjects[ObjectID]->ProcessMaterialText();
 		}
 	}
-} 
+}

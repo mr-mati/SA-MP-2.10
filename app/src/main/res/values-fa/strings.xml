@@ -427,4 +427,14 @@
     <string name="download_status_cleaning">در حال پاک‌سازی داده‌های بازی...</string>
     <string name="download_status_deleted_success">داده‌های بازی با موفقیت حذف گردید. اکنون می‌توانید مجدداً اقدام به دریافت نمایید.</string>
     <string name="download_status_cancelled">دریافت لغو گردید.</string>
+
+    <!-- Crash Report Strings -->
+    <string name="crash_dialog_title">ارسال لاگ کرش و گزارش مشکل به ادمین</string>
+    <string name="crash_dialog_desc">برنامه در اجرای قبلی با خطا (کرش) مواجه شد. آیا مایلید لاگ کرش و گزارش مشکل را برای پشتیبانی ارسال کنید؟</string>
+    <string name="crash_dialog_input_hint">توضیحات شما درباره نحوه رخ دادن خطا (اختیاری)...</string>
+    <string name="crash_dialog_cancel">انصراف</string>
+    <string name="crash_dialog_send">ارسال به ادمین</string>
+    <string name="settings_upload_crash_title">ارسال لاگ کرش و بازی به سرور</string>
+    <string name="settings_upload_crash_sub">آپلود مستقیم فایل‌های لاگ کرش، لاگ بازی و مشخصات دستگاه به سرور ادمین</string>
+    <string name="settings_upload_crash_btn">ارسال لاگ به سرور</string>
 </resources>

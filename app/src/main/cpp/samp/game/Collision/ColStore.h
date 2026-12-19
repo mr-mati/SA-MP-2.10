@@ -38,7 +38,7 @@ public:
     static void AddCollisionNeededAtPosn(const CVector* pos);
     static void RemoveCol(int32 colSlot);
 
-    static void LoadCollision(CVector pos, bool bIgnorePlayerVeh);
+    static void LoadCollision(const CVector* pos, bool bIgnorePlayerVeh);
 
     static void EnsureCollisionIsInMemory(const CVector *pos);
 };

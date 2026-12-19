@@ -18,6 +18,7 @@ CPickupPool::CPickupPool()
 		m_dwGTAId[i] = 0xFFFFFFFF;
 	}
 }
+
 // 0.3.7
 CPickupPool::~CPickupPool()
 {
@@ -28,9 +29,12 @@ CPickupPool::~CPickupPool()
 		}
 	}
 }
+
 // 0.3.7
 void CPickupPool::Process()
 {
+	if (!pNetGame || !pNetGame->GetRakClient()) return;
+
 	for (int i = 0; i < MAX_PICKUPS; i++)
 	{
 		if (m_dwHnd[i] != 0)
@@ -59,14 +63,19 @@ void CPickupPool::Process()
 		}
 	}
 }
+
 // 0.3.7
 void CPickupPool::New(PICKUP *pPickup, int iPickup)
 {
-	if (m_iPickupCount >= MAX_PICKUPS || iPickup < 0 || iPickup >= MAX_PICKUPS) return;
+	if (!pPickup || iPickup < 0 || iPickup >= MAX_PICKUPS) return;
 
 	if (m_dwHnd[iPickup] != 0) {
 		ScriptCommand(&destroy_pickup, m_dwHnd[iPickup]);
+		m_dwHnd[iPickup] = 0;
+		if (m_iPickupCount > 0) m_iPickupCount--;
 	}
+
+	if (!pGame) return;
 
 	memcpy(&m_Pickups[iPickup], pPickup, sizeof(PICKUP));
 	m_droppedWeapon[iPickup].bDroppedWeapon = false;
@@ -77,20 +86,22 @@ void CPickupPool::New(PICKUP *pPickup, int iPickup)
 	m_dwGTAId[iPickup] = dwGTAId;
 	m_iPickupCount++;
 }
+
 // 0.3.7
 void CPickupPool::Destroy(int iPickup)
 {
-	if (m_iPickupCount <= 0 || iPickup < 0 || iPickup >= MAX_PICKUPS) return;
+	if (iPickup < 0 || iPickup >= MAX_PICKUPS) return;
 
-	if (m_dwHnd[iPickup])
+	if (m_dwHnd[iPickup] != 0)
 	{
 		ScriptCommand(&destroy_pickup, m_dwHnd[iPickup]);
 		m_dwHnd[iPickup] = 0;
 		m_iTimer[iPickup] = 0;
 		m_dwGTAId[iPickup] = 0xFFFFFFFF;
-		m_iPickupCount--;
+		if (m_iPickupCount > 0) m_iPickupCount--;
 	}
 }
+
 // 0.3.7
 int CPickupPool::GetIDFromGTAId(int dwGTAId)
 {
@@ -103,9 +114,12 @@ int CPickupPool::GetIDFromGTAId(int dwGTAId)
 
 	return -1;
 }
+
 // 0.3.7
 void CPickupPool::PickedUp(int dwGTAId)
 {
+	if (!pNetGame || !pNetGame->GetRakClient()) return;
+
 	int PickupID = GetIDFromGTAId(dwGTAId);
 	if (PickupID >= 0 && PickupID < MAX_PICKUPS && m_dwHnd[PickupID] != 0 && m_iTimer[PickupID] == 0)
 	{

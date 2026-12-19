@@ -1,5 +1,6 @@
 #include "jniutil.h"
 #include "game/game.h"
+#include "gui/gui.h"
 extern CGame *pGame;
 
 CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
@@ -78,8 +79,15 @@ void CJavaWrapper::ShowLoadingScreen()
     EXCEPTION_CHECK(p);
 }
 
+extern UI* pUI;
+
 void CJavaWrapper::HideLoadingScreen()
 {
+    if (pUI) {
+        if (pUI->splashscreen()) pUI->splashscreen()->setVisible(false);
+        if (pUI->chat()) pUI->chat()->setVisible(true);
+        if (pUI->buttonpanel()) pUI->buttonpanel()->setVisible(true);
+    }
     JNIEnv* p = getJNIEnv();
     if (!p || !activity || !s_hideLoadingScreen) return;
     p->CallVoidMethod(activity, s_hideLoadingScreen);

@@ -23,8 +23,16 @@ CActor::CActor(int iSkin, float fX, float fY, float fZ, float fAngle)
     }
 
     ScriptCommand(&create_actor, 5, iSkin, fX, fY, fZ, &m_dwGTAId);
+    if (!m_dwGTAId) {
+        m_pPed = nullptr;
+        return;
+    }
 
     m_pPed = GamePool_Ped_GetAt(m_dwGTAId);
+    if (!m_pPed) {
+        m_dwGTAId = 0;
+        return;
+    }
 
     ForceTargetRotation(fAngle);
     m_pPed->SetPosn(fX, fY, fZ);
@@ -92,9 +100,8 @@ void CActor::ApplyAnimation(const char* szAnimName, const char* szAnimLib, float
 
 	if (!pGame->IsAnimationLoaded(szAnimLib)) {
 		pGame->RequestAnimation(szAnimLib);
-
-        ScriptCommand(&apply_animation, m_dwGTAId, szAnimName, szAnimLib, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
-		return;
+		pGame->LoadRequestedModels();
+		if (!pGame->IsAnimationLoaded(szAnimLib)) return;
 	}
 
 	ScriptCommand(&apply_animation, m_dwGTAId, szAnimName, szAnimLib, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);

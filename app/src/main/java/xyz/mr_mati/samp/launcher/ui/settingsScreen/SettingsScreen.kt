@@ -297,6 +297,7 @@ private fun GeneralAndPerformanceTab(
     onEvent: (SettingsUiEvent) -> Unit
 ) {
     val context = LocalContext.current
+    var isUploadingLogs by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
@@ -318,6 +319,95 @@ private fun GeneralAndPerformanceTab(
                     }
                 }
             )
+
+            // Crash Log Upload Tile
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MegaDarkSurfaceVariant)
+                    .border(1.dp, MegaDarkBorder, RoundedCornerShape(16.dp))
+                    .padding(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0x22EF4444)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.BugReport,
+                                contentDescription = null,
+                                tint = Color(0xFFEF4444),
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+
+                        Column {
+                            Text(
+                                text = stringResource(R.string.settings_upload_crash_title),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MegaTextWhite,
+                                textAlign = TextAlign.Right
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_upload_crash_sub),
+                                fontSize = 10.sp,
+                                color = MegaTextMuted,
+                                textAlign = TextAlign.Right
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Button(
+                        onClick = {
+                            isUploadingLogs = true
+                            onEvent(
+                                SettingsUiEvent.UploadCrashLog(
+                                    context = context,
+                                    onResult = { success, msg ->
+                                        isUploadingLogs = false
+                                        android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
+                                    }
+                                )
+                            )
+                        },
+                        enabled = !isUploadingLogs,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        if (isUploadingLogs) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                color = Color.White,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.settings_upload_crash_btn),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
 
             DarkSwitchTile(
                 icon = Icons.Default.Mic,

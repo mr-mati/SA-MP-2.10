@@ -145,6 +145,8 @@ sealed interface SettingsUiEvent {
     data class UpdateVehiclePanelScale(val scale: Float) : SettingsUiEvent
     data class UpdateVehiclePanelPos(val x: Float, val y: Float) : SettingsUiEvent
 
+    data class UploadCrashLog(val context: Context, val onResult: (Boolean, String) -> Unit) : SettingsUiEvent
+
     object SaveSettings : SettingsUiEvent
 }
 
@@ -281,6 +283,17 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
 
     fun onEvent(event: SettingsUiEvent) {
         when (event) {
+            is SettingsUiEvent.UploadCrashLog -> {
+                viewModelScope.launch {
+                    xyz.mr_mati.samp.launcher.util.CrashLogManager.uploadCrashReport(
+                        context = event.context,
+                        reportType = "manual",
+                        userDetails = "ارسال دستی لاگ از تنظیمات برنامه",
+                        stackTraceContent = xyz.mr_mati.samp.launcher.util.CrashLogManager.gatherFullLogContent(event.context),
+                        onResult = event.onResult
+                    )
+                }
+            }
             is SettingsUiEvent.ChangeLanguage -> {
                 uiState = uiState.copy(selectedLanguage = event.languageCode)
                 xyz.mr_mati.samp.launcher.util.LanguageManager.setLanguage(context, event.languageCode)

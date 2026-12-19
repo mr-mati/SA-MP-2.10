@@ -57,6 +57,7 @@ int ScriptCommand(const SCRIPT_COMMAND *pScriptCommand, ...);
 const SCRIPT_COMMAND create_player = { 0x0053, "vfffv" };	// 0, x, y, z, PLAYER_CHAR
 const SCRIPT_COMMAND create_actor_from_player				= { 0x01F5, "vv" };		// PLAYER_CHAR, PLAYER_ACTOR
 const SCRIPT_COMMAND set_camera_behind_player				= { 0x0373, "" };
+const SCRIPT_COMMAND camera_fade							= { 0x016A, "ii" };
 const SCRIPT_COMMAND restore_camera_jumpcut					= { 0x02EB, "" };
 const SCRIPT_COMMAND request_model							= { 0x0247, "i" };		// (CAR_*|BIKE_*|BOAT_*|WEAPON_*|OBJECT_*)
 const SCRIPT_COMMAND load_requested_models					= { 0x038B, "" };

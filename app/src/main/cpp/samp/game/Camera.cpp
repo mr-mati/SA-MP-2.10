@@ -36,12 +36,24 @@ void CCamera::RestoreWithJumpCut() {
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x3DB154 + 1 : 0x4B94B4), this);
 }
 
+#include "game.h"
+extern CGame* pGame;
 void CCamera::SetBehindPlayer()
 {
-    ScriptCommand(&lock_camera_position, 0);
-    ScriptCommand(&restore_camera_to_user);
-    ScriptCommand(&set_camera_behind_player);
-    ScriptCommand(&restore_camera_jumpcut);
+    if (pGame && pGame->FindPlayerPed() && pGame->FindPlayerPed()->m_pPed) {
+        ScriptCommand(&lock_camera_position, 0);
+        ScriptCommand(&restore_camera_to_user);
+        ScriptCommand(&set_camera_behind_player);
+        ScriptCommand(&restore_camera_jumpcut);
+        ScriptCommand(&camera_fade, 1, 0);
+    }
+}
+
+void CCamera::Fade(float fTime, int iFadeType)
+{
+    FLog("[DIAG] CCamera::Fade: fTime=%.2f, iFadeType=%d", fTime, iFadeType);
+    int timeMs = static_cast<int>(fTime * 1000.0f);
+    ScriptCommand(&camera_fade, iFadeType, timeMs);
 }
 
 // 0.3.7

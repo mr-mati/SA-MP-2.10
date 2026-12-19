@@ -3,6 +3,7 @@
 #include "netgame.h"
 #include "localplayer.h"
 #include "../gui/gui.h"
+#include "../java/jniutil.h"
 
 // voice
 #include "../voice_new/MicroIcon.h"
@@ -12,6 +13,7 @@
 extern UI* pUI;
 extern CGame *pGame;
 extern CNetGame *pNetGame;
+extern CJavaWrapper* pJavaWrapper;
 //extern CVoice* pVoice;
 
 extern int iNetModeNormalOnFootSendRate;
@@ -430,6 +432,7 @@ void CLocalPlayer::ProcessClassSelection()
 { 
 	if (!m_bSpawnDialogShowed)
 	{
+		FLog("[DIAG] ProcessClassSelection: RequestClass(class=%d)", m_iSelectedClass);
 		if (pUI) pUI->spawn()->setVisible(true);
 		RequestClass(m_iSelectedClass);
 		m_bSpawnDialogShowed = true;
@@ -589,6 +592,10 @@ bool CLocalPlayer::Spawn()
 	if (!m_bHasSpawnInfo) {
 		return false;
 	}
+
+	FLog("[DIAG] CLocalPlayer::Spawn executed: skin=%d, pos=(%.1f, %.1f, %.1f)", m_SpawnInfo.iSkin, m_SpawnInfo.vecPos.x, m_SpawnInfo.vecPos.y, m_SpawnInfo.vecPos.z);
+
+	if (pJavaWrapper) pJavaWrapper->HideLoadingScreen();
 
 	// voice
 	SpeakerList::Show();

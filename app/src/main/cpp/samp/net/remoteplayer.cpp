@@ -921,6 +921,8 @@ void CRemotePlayer::UpdateInCarTargetPosition()
 
 		if (fDist > fSnapThreshold)
 		{
+			m_quat.Normalize();
+			m_quat.GetMatrix(reinterpret_cast<RwMatrix*>(&matEnt));
 			matEnt.pos.x = m_vecInCarTargetPos.x;
 			matEnt.pos.y = m_vecInCarTargetPos.y;
 			matEnt.pos.z = m_vecInCarTargetPos.z;
@@ -943,6 +945,8 @@ void CRemotePlayer::UpdateInCarTargetPosition()
 	}
 	else
 	{
+		m_quat.Normalize();
+		m_quat.GetMatrix(reinterpret_cast<RwMatrix*>(&matEnt));
 		matEnt.pos.x = m_vecInCarTargetPos.x;
 		matEnt.pos.y = m_vecInCarTargetPos.y;
 		matEnt.pos.z = m_vecInCarTargetPos.z;

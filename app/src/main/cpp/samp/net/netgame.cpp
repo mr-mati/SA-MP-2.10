@@ -44,7 +44,7 @@ extern CJavaWrapper *pJavaWrapper;
 
 CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char *szPlayerName, const char* szPass)
 {
-	FLog("CNetGame initializing..");
+	FLog("[DIAG] CNetGame initialized: host=%s, port=%d, nick=%s", szHostOrIp, iPort, szPlayerName);
 
 	// voice
 	//Network::OnRaknetConnect(szHostOrIp, iPort);
@@ -95,7 +95,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char *szPlayerName, 
 	SetGameState(GAMESTATE_WAIT_CONNECT);
 	m_bLanMode = false;
 
-    pJavaWrapper->HideLoadingScreen();
+    // pJavaWrapper->HideLoadingScreen(); // Hiding loading screen here causes a black screen during connection. Let main.cpp handle this.
 
     const char* sampVer = SAMP_VERSION;
     if(pSettings)
@@ -424,10 +424,10 @@ void CNetGame::ShutdownForGameModeRestart()
 	pGame->m_bCheckpointsEnabled = false;
 	pGame->m_bRaceCheckpointsEnabled = false;
 
-	pGame->FindPlayerPed()->m_pPed->SetInterior(0, true);
+	if (pGame->FindPlayerPed()) pGame->FindPlayerPed()->SetInterior(0, true);
 	pGame->ResetLocalMoney();
-	pGame->FindPlayerPed()->SetDead();
-	pGame->FindPlayerPed()->SetArmour(0.0f);
+	if (pGame->FindPlayerPed()) pGame->FindPlayerPed()->SetDead();
+	if (pGame->FindPlayerPed()) pGame->FindPlayerPed()->SetArmour(0.0f);
 	pGame->EnableZoneNames(false);
 	m_pNetSet->bZoneNames = false;
 	GameResetRadarColors();
@@ -481,10 +481,11 @@ void CNetGame::ProcessConnecting()
 {
 	if (GetTickCount() - m_dwLastConnectAttempt > 1000/*3000*/)
 	{
-		//if (pUI) pUI->chat()->addDebugMessage("Connecting to %s:%d...", m_szHostOrIp, m_iPort);
+		FLog("[DIAG] ProcessConnecting attempt: host=%s, port=%d, state=%d", m_szHostOrIp, m_iPort, GetGameState());
 		if (pUI) pUI->chat()->addDebugMessage("Connecting to Server...");
 
-		m_pRakClient->Connect(m_szHostOrIp, m_iPort, 0, 0, 2);
+		bool bRes = m_pRakClient->Connect(m_szHostOrIp, m_iPort, 0, 0, 2);
+		FLog("[DIAG] m_pRakClient->Connect result: %d", bRes);
 		
 		// voice fix voice not connect when restart
 		Network::OnRaknetConnect(m_szHostOrIp, m_iPort);
@@ -521,6 +522,7 @@ void CNetGame::Packet_AuthKey(Packet *pkt)
 // 0.3.7
 void CNetGame::Packet_ConnectAttemptFailed(Packet *pkt)
 {
+	FLog("[DIAG] Packet_ConnectAttemptFailed: host=%s, port=%d", m_szHostOrIp, m_iPort);
 	if (pUI) pUI->chat()->addDebugMessage("The server didn't respond. Retrying..");
 	if (pAudioStream) { //add new
 		pAudioStream->Stop(true);
@@ -572,6 +574,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	bsSuccAuth.Read(uiChallenge);
 	uiChallenge ^= iVersion;
 
+	FLog("[DIAG] Packet_ConnectionSucceeded: playerID=%d, challenge=%u, state=%d", MyPlayerID, uiChallenge, GetGameState());
 	if (pUI) pUI->chat()->addDebugMessage("Connected. Joining the game...");
 
 	SetGameState(GAMESTATE_AWAIT_JOIN);
@@ -728,9 +731,11 @@ void CNetGame::Packet_PlayerSync(Packet *pkt)
 		ofSync.dwAnimation = 0x80000000;
 	}
 
-	CRemotePlayer *pRemotePlayer = GetPlayerPool()->GetAt(playerId);
-	if (pRemotePlayer) {
-		pRemotePlayer->StoreOnFootFullSyncData(&ofSync, 0);
+	if (GetPlayerPool()) {
+		CRemotePlayer *pRemotePlayer = GetPlayerPool()->GetAt(playerId);
+		if (pRemotePlayer) {
+			pRemotePlayer->StoreOnFootFullSyncData(&ofSync, 0);
+		}
 	}
 }
 // 0.3.7
@@ -804,9 +809,11 @@ void CNetGame::Packet_VehicleSync(Packet* pkt)
 	bsData.Read(bCheck);
 	if (bCheck) bsData.Read(icSync.TrailerID);
 
-	CRemotePlayer* pRemotePlayer = GetPlayerPool()->GetAt(PlayerID);
-	if (pRemotePlayer) {
-		pRemotePlayer->StoreInCarFullSyncData(&icSync, 0);
+	if (GetPlayerPool()) {
+		CRemotePlayer* pRemotePlayer = GetPlayerPool()->GetAt(PlayerID);
+		if (pRemotePlayer) {
+			pRemotePlayer->StoreInCarFullSyncData(&icSync, 0);
+		}
 	}
 }
 // 0.3.7

@@ -1,4 +1,3 @@
-
 #include "StreamingInfo.h"
 #include "Streaming.h"
 #include "../vendor/armhook/patch.h"
@@ -21,6 +20,7 @@ void CStreamingInfo::Init() {
 
 // 0x407570
 size_t CStreamingInfo::GetCdPosn() const {
+    if (m_nImgId >= TOTAL_IMG_ARCHIVES) return m_nCdPosn;
     return m_nCdPosn + CStreaming::ms_files[m_nImgId].m_StreamHandle;
 }
 
@@ -41,29 +41,44 @@ bool CStreamingInfo::GetCdPosnAndSize(size_t& CdPosn, size_t& CdSize) {
 
 // 0x407560
 bool CStreamingInfo::InList() const {
-    // Yeah, that's partially true
-    // Because the way these lists work, items actually always have both `next` and `prev` defined
-    // So, I guess here they just assume that, and "optimize" the check :D
-    return m_nNextIndex != -1 /*notsa => */ && m_nPrevIndex != -1;
+    return m_nNextIndex >= 0 && m_nNextIndex < RESOURCE_ID_TOTAL &&
+           m_nPrevIndex >= 0 && m_nPrevIndex < RESOURCE_ID_TOTAL;
 }
 
 // 0x407480
 void CStreamingInfo::AddToList(CStreamingInfo* after) {
-    assert(!InList()); // May not be in a list (As that would corrupt the list)
+    if (!after || !ms_pArrayBase) return;
+    if (InList()) return; // May not be in a list (As that would corrupt the list)
 
-    m_nNextIndex = after->m_nNextIndex;
-    m_nPrevIndex = static_cast<int16>(after - ms_pArrayBase);
+    int16 thisIndex = static_cast<int16>(this - ms_pArrayBase);
+    int16 afterIndex = static_cast<int16>(after - ms_pArrayBase);
+    if (thisIndex < 0 || thisIndex >= RESOURCE_ID_TOTAL) return;
+    if (afterIndex < 0 || afterIndex >= RESOURCE_ID_TOTAL) return;
 
-    after->m_nNextIndex = static_cast<int16>(this - ms_pArrayBase);
-    ms_pArrayBase[m_nNextIndex].m_nPrevIndex = after->m_nNextIndex;
+    int16 oldNextIndex = after->m_nNextIndex;
+    if (oldNextIndex < 0 || oldNextIndex >= RESOURCE_ID_TOTAL) return;
+
+    m_nNextIndex = oldNextIndex;
+    m_nPrevIndex = afterIndex;
+
+    after->m_nNextIndex = thisIndex;
+    ms_pArrayBase[oldNextIndex].m_nPrevIndex = thisIndex;
 }
 
 // 0x4074E0
 void CStreamingInfo::RemoveFromList() {
-    assert(InList()); // Must be in a list (Otherwise array access is UB)
+    if (!ms_pArrayBase || !InList()) return;
 
-    ms_pArrayBase[m_nNextIndex].m_nPrevIndex = m_nPrevIndex;
-    ms_pArrayBase[m_nPrevIndex].m_nNextIndex = m_nNextIndex;
+    int16 nextIdx = m_nNextIndex;
+    int16 prevIdx = m_nPrevIndex;
+
+    if (nextIdx >= 0 && nextIdx < RESOURCE_ID_TOTAL) {
+        ms_pArrayBase[nextIdx].m_nPrevIndex = prevIdx;
+    }
+    if (prevIdx >= 0 && prevIdx < RESOURCE_ID_TOTAL) {
+        ms_pArrayBase[prevIdx].m_nNextIndex = nextIdx;
+    }
+
     m_nNextIndex = -1;
     m_nPrevIndex = -1;
 }

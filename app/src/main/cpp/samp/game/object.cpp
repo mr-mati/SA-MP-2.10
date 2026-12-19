@@ -1,6 +1,8 @@
 #include "../main.h"
+#include "../SafePointer.h"
 #include "game.h"
 #include "../net/netgame.h"
+#include "util.h"
 
 #include "RW/RenderWare.h"
 #include "Streaming.h"
@@ -31,6 +33,27 @@ bool IsValidCoord(const CVector& pos)
     return std::isfinite(pos.x) && std::isfinite(pos.y) && std::isfinite(pos.z);
 }
 
+}
+
+static CBaseModelInfo* EnsureValidModelInfo(int modelId) {
+    if (modelId < 0 || modelId >= CModelInfo::NUM_MODEL_INFOS) return nullptr;
+
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
+    if (!mi || !IsValidReadPtr(mi, sizeof(CBaseModelInfo)) || !IsValidReadPtr((void*)mi->vtable, 8)) {
+        mi = CModelInfo::AddAtomicModel(modelId);
+    }
+
+    if (mi) {
+        int maxTxdSize = (CTxdStore::ms_pTxdPool) ? CTxdStore::ms_pTxdPool->GetSize() : 1000;
+        if (mi->m_nTxdIndex < 0 || mi->m_nTxdIndex >= maxTxdSize) {
+            int sampTxd = CTxdStore::FindTxdSlot("samp");
+            if (sampTxd < 0) sampTxd = CTxdStore::FindTxdSlot("gta3");
+            if (sampTxd < 0) sampTxd = 0;
+            mi->m_nTxdIndex = static_cast<int16_t>(sampTxd);
+        }
+    }
+
+    return mi;
 }
 
 CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance, uint8_t bAttached)
@@ -73,34 +96,40 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
     m_dwMoveTick = 0;
 
     if (!IsValidCoord(vecPos)) {
-        FLog("CObject::SKIPPED | reason=invalid_pos | model=%d | pos=(%.2f, %.2f, %.2f)", iModel, vecPos.x, vecPos.y, vecPos.z);
         return;
     }
 
     if (iModel < 0 || iModel >= CModelInfo::NUM_MODEL_INFOS) {
-        FLog("CObject::SKIPPED | reason=model_out_of_range | model=%d", iModel);
         return;
     }
 
-    CBaseModelInfo* mi = CModelInfo::GetModelInfo(iModel);
-    if (!mi) {
-        if (iModel >= 0 && iModel < TOTAL_DFF_MODEL_IDS) {
-            mi = CModelInfo::AddAtomicModel(iModel);
-            if (mi) {
-                int sampTxd = CTxdStore::FindTxdSlot("samp");
-                if (sampTxd < 0) sampTxd = CTxdStore::FindTxdSlot("gta3");
-                mi->m_nTxdIndex = (sampTxd >= 0) ? static_cast<int16_t>(sampTxd) : 0;
-            }
-        }
-    }
+    EnsureValidModelInfo(iModel);
 
-    CStreaming::TryLoadModel(iModel);
+    if (!CStreaming::TryLoadModel(iModel)) {
+        FLog("CObject: TryLoadModel returned false for model %d, attempting creation anyway", iModel);
+    }
 
     m_iModel = iModel;
 
     ScriptCommand(&create_object, iModel, vecPos.x, vecPos.y, vecPos.z, &m_dwGTAId);
     if (!m_dwGTAId) {
-        FLog("CObject::SKIPPED | reason=create_object_failed | model=%d", iModel);
+        FLog("CObject: create_object failed for model %d, trying fallback model 18631", iModel);
+        iModel = 18631;
+        EnsureValidModelInfo(18631);
+        CStreaming::TryLoadModel(18631);
+        ScriptCommand(&create_object, 18631, vecPos.x, vecPos.y, vecPos.z, &m_dwGTAId);
+    }
+
+    if (!m_dwGTAId) {
+        FLog("CObject: create_object failed for fallback 18631, trying fallback model 1226");
+        iModel = 1226;
+        EnsureValidModelInfo(1226);
+        CStreaming::TryLoadModel(1226);
+        ScriptCommand(&create_object, 1226, vecPos.x, vecPos.y, vecPos.z, &m_dwGTAId);
+    }
+
+    if (!m_dwGTAId) {
+        FLog("CObject: Failed to create object entity for model %d", iModel);
         return;
     }
 
@@ -108,25 +137,19 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 
     m_pEntity = GamePool_Object_GetAt(m_dwGTAId);
     if (!m_pEntity) {
-        FLog("CObject::SKIPPED | reason=null_entity | model=%d | gtaId=%u", iModel, m_dwGTAId);
         return;
     }
 
     InstantRotate(vecRot.x, vecRot.y, vecRot.z);
 
     if (m_pEntity) {
-        if (!m_pEntity->IsAdded()) {
+        if (!m_pEntity->m_pRwObject && CStreaming::IsModelLoaded(iModel)) {
+            m_pEntity->SetModelIndex(iModel);
+            InstantRotate(vecRot.x, vecRot.y, vecRot.z);
+        }
+        if (CanSafelyAddToWorld(m_pEntity) && !m_pEntity->IsAdded()) {
             CWorld::Add(m_pEntity);
         }
-        CVector finalPos = m_pEntity->GetPosition();
-        FLog("OBJ_DIAG | model=%d | gtaId=%u | rw=%p | added=%d | pos=(%.1f,%.1f,%.1f)",
-            iModel,
-            m_dwGTAId,
-            m_pEntity->m_pRwObject,
-            m_pEntity->IsAdded() ? 1 : 0,
-            finalPos.x,
-            finalPos.y,
-            finalPos.z);
     }
 }
 
@@ -168,6 +191,23 @@ void CObject::Process(float fElapsedTime)
         m_pEntity = nullptr;
         return;
     }
+
+    if (!m_pEntity->m_pRwObject) {
+        if (m_iModel >= 0 && m_iModel < CModelInfo::NUM_MODEL_INFOS) {
+            CStreaming::TryLoadModel(m_iModel);
+            if (CStreaming::IsModelLoaded(m_iModel)) {
+                m_pEntity->SetModelIndex(m_iModel);
+                if (m_pEntity->m_matrix) {
+                    InstantRotate(m_vecRotation.x, m_vecRotation.y, m_vecRotation.z);
+                }
+            }
+        }
+    }
+
+    if (CanSafelyAddToWorld(m_pEntity) && !m_pEntity->IsAdded()) {
+        CWorld::Add(m_pEntity);
+    }
+
     if (!m_pEntity->m_matrix) return;
 
     if (m_AttachedVehicleID != INVALID_VEHICLE_ID)
@@ -370,6 +410,7 @@ void CObject::InstantRotate(float x, float y, float z)
 void CObject::GetRotation(float* pfX, float* pfY, float* pfZ)
 {
     if (!m_pEntity || !m_pEntity->m_matrix) return;
+    if (!pfX || !pfY || !pfZ) return;
 
     m_pEntity->m_matrix->ConvertToEulerAngles(pfX, pfY, pfZ, 21);
 
@@ -413,7 +454,7 @@ void CObject::ApplyMoveSpeed()
 {
     if (m_pEntity && m_pEntity->m_matrix)
     {
-        float fTimeStep = *(float*)(g_libGTASA + 0x96B504);
+        float fTimeStep = *(float*)(g_libGTASA + (VER_x32 ? 0x96B504 : 0xBDC58C));
 
         RwMatrix mat = m_pEntity->GetMatrix().ToRwMatrix();
         mat.pos.x += fTimeStep * m_pEntity->GetMoveSpeed().x;
@@ -425,6 +466,7 @@ void CObject::ApplyMoveSpeed()
 
 float CObject::DistanceRemaining(RwMatrix* matPos)
 {
+    if (!matPos) return 0.0f;
     float fSX = (matPos->pos.x - m_matTarget.pos.x) * (matPos->pos.x - m_matTarget.pos.x);
     float fSY = (matPos->pos.y - m_matTarget.pos.y) * (matPos->pos.y - m_matTarget.pos.y);
     float fSZ = (matPos->pos.z - m_matTarget.pos.z) * (matPos->pos.z - m_matTarget.pos.z);
@@ -459,8 +501,6 @@ void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* t
         RwTexture* pTex = LoadTextureFromTxd(szTxd, szTex);
         if (pTex) {
             m_MaterialTexture[iMaterialIndex] = (uintptr_t)pTex;
-        } else {
-            FLog("CObject::MATERIAL_FALLBACK | model=%d | index=%d | txd=%s | tex=%s", m_iModel, iMaterialIndex, szTxd, szTex);
         }
     }
 
@@ -503,9 +543,11 @@ void CObject::SetMaterialText(int index, char* text, int materialSize, char* fon
 
 void CObject::ProcessMaterialText()
 {
+    if (!pMaterialTextGenerator) return;
+
     for (int i = 0; i < 16; i++)
     {
-        if (m_iMaterialType[i] == MATERIAL_TYPE_TEXT && m_MaterialTextTexture[i] == 0)
+        if (m_iMaterialType[i] == MATERIAL_TYPE_TEXT && m_MaterialTextTexture[i] == 0 && m_szMaterialText[i] != nullptr)
         {
             m_iMaterialFontSize[i] *= 0.75f;
             m_MaterialTextTexture[i] = reinterpret_cast<uintptr_t>(pMaterialTextGenerator->Generate(

@@ -27,7 +27,7 @@ public:
 
         for (uint16_t x = 0; x < MAX_OBJECTS; x++)
         {
-            if(m_bObjectSlotState[x] && m_pObjects[x] && m_pObjects[x]->m_pEntity && m_pObjects[x]->m_pEntity == pGtaObject)
+            if (m_bObjectSlotState[x] && m_pObjects[x] && m_pObjects[x]->m_pEntity && m_pObjects[x]->m_pEntity == pGtaObject)
                 return m_pObjects[x];
         }
 
@@ -39,6 +39,8 @@ public:
 	CObject* FindObjectFromGtaPtr(CPhysical* pGtaObject);
 
 	void ProcessMaterialText();
+
+	int GetCount() const { return m_iObjectCount; }
 
 private:
 	int			m_iObjectCount;

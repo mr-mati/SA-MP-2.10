@@ -2,6 +2,7 @@
 #include "../game/game.h"
 #include "netgame.h"
 #include "../gui/gui.h"
+#include "../java/jniutil.h"
 #include "../vendor/encoding/encoding.h"
 #include "../settings.h"
 
@@ -9,6 +10,7 @@ extern UI* pUI;
 extern CGame *pGame;
 extern CNetGame *pNetGame;
 extern CSettings *pSettings;
+extern CJavaWrapper* pJavaWrapper;
 //extern CVoice* pVoice;
 
 extern int iNetModeNormalOnFootSendRate;
@@ -30,6 +32,7 @@ void DisableAutoAim();
 void InitGame(RPCParameters* rpcParams)
 {
 	Log::traceLastFunc("[RPC-IN] InitGame");
+	FLog("[DIAG] InitGame RPC ENTRY: rpcParams=%p, length=%d", rpcParams, rpcParams ? rpcParams->numberOfBitsOfData : -1);
 
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
@@ -151,13 +154,23 @@ void InitGame(RPCParameters* rpcParams)
 	Log::addParameter("iVehicleFriendlyFire", pNetGame->m_pNetSet->iVehicleFriendlyFire);
 
 	if (pUI) pUI->chat()->addDebugMessage("Connected to {B9C9BF}%.64s", Encoding::cp2utf(pNetGame->m_szHostName).c_str());
+	FLog("[DIAG] InitGame RPC received: hostName=%s, myPlayerID=%d, setting state GAMESTATE_CONNECTED", pNetGame->m_szHostName, MyPlayerID);
 
 	pNetGame->SetGameState(GAMESTATE_CONNECTED);
+	if (pJavaWrapper) {
+		pJavaWrapper->HideLoadingScreen();
+	}
 
-	pPlayerPool->GetLocalPlayer()->HandleClassSelection();
+	pGame->DisplayHUD(true);
+	// CCamera::SetBehindPlayer(); // Crashes because player ped might not exist yet during class selection
+	FLog("[DIAG] InitGame RPC processed: HUD displayed");
+
+	if (pPlayerPool && pPlayerPool->GetLocalPlayer()) {
+		pPlayerPool->GetLocalPlayer()->HandleClassSelection();
+	}
 
 	
-	if (pUI) {
+	if (pUI && pUI->voicebutton()) {
 		pUI->voicebutton()->setVisible(true);
 	}
 
@@ -357,6 +370,7 @@ void RequestClass(RPCParameters *rpcParams)
 	Log::addParameter("SpawnInfo.vecPos.y", SpawnInfo.vecPos.y);
 	Log::addParameter("SpawnInfo.vecPos.z", SpawnInfo.vecPos.z);
 
+	FLog("[DIAG] RequestClass RPC outcome=%d, skin=%d, pos=(%.1f, %.1f, %.1f)", byteRequestOutcome, SpawnInfo.iSkin, SpawnInfo.vecPos.x, SpawnInfo.vecPos.y, SpawnInfo.vecPos.z);
 	if (byteRequestOutcome) {
 		pLocalPlayer->SetSpawnInfo(&SpawnInfo);
 		pLocalPlayer->HandleClassSelectionOutcome(true);
@@ -379,6 +393,7 @@ void RequestSpawn(RPCParameters *rpcParams)
 
 	bsData.Read(byteRequestOutcome);
 	Log::addParameter("byteRequestOutcome", byteRequestOutcome);
+	FLog("[DIAG] RequestSpawn RPC outcome=%d", byteRequestOutcome);
 
 	if (byteRequestOutcome == 2 || (byteRequestOutcome && pLocalPlayer->m_bWaitingForSpawnRequestReply)) {
 		pLocalPlayer->Spawn();
@@ -1505,13 +1520,21 @@ void SetPlayerSkillLevel(RPCParameters *rpcParams)
 	if(uiSkillLevel < 0 || uiSkillLevel > 1000)
 		return;
 
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
 	if(pPlayerPool)
 	{
-		if(playerId == pPlayerPool->GetLocalPlayerID())
-			pPlayerPool->GetLocalPlayer()->GetPlayerPed()->SetWeaponSkill(ucSkillType, uiSkillLevel);
-		else if(pPlayerPool->GetSlotState(playerId))
-			pPlayerPool->GetAt(playerId)->GetPlayerPed()->SetWeaponSkill(ucSkillType, uiSkillLevel);;
+		if(playerId == pPlayerPool->GetLocalPlayerID()) {
+			CLocalPlayer* pLocal = pPlayerPool->GetLocalPlayer();
+			if (pLocal && pLocal->GetPlayerPed()) {
+				pLocal->GetPlayerPed()->SetWeaponSkill(ucSkillType, uiSkillLevel);
+			}
+		}
+		else if(pPlayerPool->GetSlotState(playerId)) {
+			CRemotePlayer* pRemote = pPlayerPool->GetAt(playerId);
+			if (pRemote && pRemote->GetPlayerPed()) {
+				pRemote->GetPlayerPed()->SetWeaponSkill(ucSkillType, uiSkillLevel);
+			}
+		}
 	}
 }
 

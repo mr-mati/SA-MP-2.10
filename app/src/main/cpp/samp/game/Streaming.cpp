@@ -73,9 +73,11 @@ void CStreaming::ClearFlagForAll(uint32 streamingFlag) {
 }
 
 bool CStreaming::AreAnimsUsedByRequestedModels(int32 animModelId) {
-    for (auto info = ms_pStartRequestedList->GetNext(); info != ms_pEndRequestedList; info = info->GetNext()) {
+    if (!ms_pStartRequestedList || !ms_pEndRequestedList) return false;
+
+    for (auto info = ms_pStartRequestedList->GetNext(); info && info != ms_pEndRequestedList; info = info->GetNext()) {
         const auto modelId = GetModelFromInfo(info);
-        if (IsModelDFF(modelId)) {
+        if (modelId >= 0 && modelId < RESOURCE_ID_TOTAL && IsModelDFF(modelId)) {
             auto mi = CModelInfo::GetModelInfo(modelId);
             if (mi && mi->GetAnimFileIndex() == animModelId)
                 return true;
@@ -84,7 +86,7 @@ bool CStreaming::AreAnimsUsedByRequestedModels(int32 animModelId) {
 
     for (auto & channel : ms_channel) {
         for (const auto& modelId : channel.modelIds) {
-            if (modelId != MODEL_INVALID && IsModelDFF(modelId)) {
+            if (modelId != MODEL_INVALID && modelId >= 0 && modelId < RESOURCE_ID_TOTAL && IsModelDFF(modelId)) {
                 auto mi = CModelInfo::GetModelInfo(modelId);
                 if (mi && mi->GetAnimFileIndex() == animModelId)
                     return true;
@@ -96,13 +98,17 @@ bool CStreaming::AreAnimsUsedByRequestedModels(int32 animModelId) {
 }
 
 void CStreaming::RemoveTxdModel(int32 modelId) {
-    RemoveModel(TXDToModelId(modelId));
+    if (modelId < 0) return;
+    int32 absTxdId = TXDToModelId(modelId);
+    if (absTxdId >= 0 && absTxdId < RESOURCE_ID_TOTAL) {
+        RemoveModel(absTxdId);
+    }
 }
 
 void CStreaming::RemoveModelIfNoRefs(int32 modelId) {
     if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
     CStreamingInfo& streamingInfo = GetInfo(modelId);
-    if(streamingInfo.IsLoaded()) {
+    if (streamingInfo.IsLoaded()) {
         auto mi = CModelInfo::GetModelInfo(modelId);
         if (!mi || !mi->m_nRefCount) {
             RemoveModel(modelId);
@@ -112,13 +118,14 @@ void CStreaming::RemoveModelIfNoRefs(int32 modelId) {
 }
 
 void CStreaming::SetModelIsDeletable(int32 modelId) {
+    if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D6788 + 1 : 0x399090), modelId);
 }
 
 void CStreaming::RemoveModel(int32 modelId) {
-    if(modelId == MODEL_MALE01)
+    if (modelId == MODEL_MALE01)
         return;
-    if(modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
+    if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
 
     CStreamingInfo& streamingInfo = GetInfo(modelId);
     if (streamingInfo.m_nLoadState == LOADSTATE_NOT_LOADED)
@@ -128,7 +135,9 @@ void CStreaming::RemoveModel(int32 modelId) {
         switch (GetModelType(modelId)) {
             case eModelType::DFF: {
                 CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(modelId);
-                modelInfo->DeleteRwObject();
+                if (modelInfo) {
+                    modelInfo->DeleteRwObject();
+                }
                 break;
             }
             case eModelType::TXD: {
@@ -155,16 +164,25 @@ void CStreaming::RemoveModel(int32 modelId) {
              //   CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(ModelIdToSCM(modelId));
                 break;
             }
+            default:
+                break;
         }
-        ms_memoryUsed -= STREAMING_SECTOR_SIZE * streamingInfo.GetCdSize();
+        size_t freedBytes = STREAMING_SECTOR_SIZE * streamingInfo.GetCdSize();
+        if (ms_memoryUsed >= freedBytes) {
+            ms_memoryUsed -= freedBytes;
+        } else {
+            ms_memoryUsed = 0;
+        }
     }
 
     if (streamingInfo.InList()) {
         if (streamingInfo.IsRequested()) {
-            ms_numModelsRequested--;
+            if (ms_numModelsRequested > 0)
+                ms_numModelsRequested--;
             if (streamingInfo.IsPriorityRequest()) {
                 streamingInfo.ClearFlags(STREAMING_PRIORITY_REQUEST);
-                ms_numPriorityRequests--;
+                if (ms_numPriorityRequests > 0)
+                    ms_numPriorityRequests--;
             }
         }
         streamingInfo.RemoveFromList();
@@ -198,6 +216,8 @@ void CStreaming::RemoveModel(int32 modelId) {
             case eModelType::SCM:
              //   CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(ModelIdToSCM(modelId));
                 break;
+            default:
+                break;
         }
     }
 
@@ -205,19 +225,10 @@ void CStreaming::RemoveModel(int32 modelId) {
 }
 
 void CStreaming::RemoveBigBuildings() {
-    /*for (auto i = GetBuildingPool()->GetSize() - 1; i >= 0; i--) {
-        CBuilding* building = GetBuildingPool()->GetAt(i);
-        if (building && building->m_bIsBIGBuilding && !building->m_bImBeingRendered) {
-            building->DeleteRwObject();
-            if (!CModelInfo::GetModelInfo(building->m_nModelIndex)->m_nRefCount)
-                RemoveModel(building->m_nModelIndex);
-        }
-    }*/
 }
 
 void CStreaming::RemoveBuildingsNotInArea(eAreaCodes areaCode) {
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x002D5328 + 1 : 0x3979AC), areaCode);
-
 }
 
 void CStreaming::InjectHooks() {
@@ -247,10 +258,11 @@ void CStreaming::InjectHooks() {
 
     CHook::Redirect("_ZN10CStreaming13InitImageListEv", &CStreaming::InitImageList);
     CHook::Redirect("_ZN10CStreaming12MakeSpaceForEi", &CStreaming::MakeSpaceFor);
-    //CHook::Redirect("_ZN10CStreaming22LoadAllRequestedModelsEb", &CStreaming::LoadAllRequestedModels);
 }
 
 int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
+    if (!pFileName || !pFileName[0]) return -1;
+
     // find a free slot
     std::int32_t fileIndex = 0;
     for (; fileIndex < TOTAL_IMG_ARCHIVES; fileIndex++) {
@@ -259,11 +271,12 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
     }
 
     if (fileIndex >= TOTAL_IMG_ARCHIVES) {
-        assert("AddImageToList");
+        return -1;
     }
 
     // free slot found, load the IMG file
-    strcpy(ms_files[fileIndex].m_szName, pFileName);
+    strncpy(ms_files[fileIndex].m_szName, pFileName, sizeof(ms_files[fileIndex].m_szName) - 1);
+    ms_files[fileIndex].m_szName[sizeof(ms_files[fileIndex].m_szName) - 1] = '\0';
     ms_files[fileIndex].m_StreamHandle = CdStreamOpen(pFileName);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
     return fileIndex;
@@ -278,6 +291,21 @@ void CStreaming::InitImageList() {
         ms_file.m_StreamHandle = 0;
     }
 
+    ms_pStartRequestedList = &ms_aInfoForModel[RESOURCE_ID_REQUEST_LIST_START];
+    ms_pEndRequestedList = &ms_aInfoForModel[RESOURCE_ID_REQUEST_LIST_END];
+    ms_startLoadedList = &ms_aInfoForModel[RESOURCE_ID_LOADED_LIST_START];
+    ms_pEndLoadedList = &ms_aInfoForModel[RESOURCE_ID_LOADED_LIST_END];
+
+    ms_pStartRequestedList->m_nNextIndex = RESOURCE_ID_REQUEST_LIST_END;
+    ms_pStartRequestedList->m_nPrevIndex = -1;
+    ms_pEndRequestedList->m_nNextIndex = -1;
+    ms_pEndRequestedList->m_nPrevIndex = RESOURCE_ID_REQUEST_LIST_START;
+
+    ms_startLoadedList->m_nNextIndex = RESOURCE_ID_LOADED_LIST_END;
+    ms_startLoadedList->m_nPrevIndex = -1;
+    ms_pEndLoadedList->m_nNextIndex = -1;
+    ms_pEndLoadedList->m_nPrevIndex = RESOURCE_ID_LOADED_LIST_START;
+
     CStreaming::AddImageToList("TEXDB\\GTA3.IMG", true);
     CStreaming::AddImageToList("TEXDB\\GTA_INT.IMG", true);
     CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
@@ -287,7 +315,7 @@ void CStreaming::InitImageList() {
 // Request a given model to be loaded.
 // Can be called on an already requested model to add `PRIORITY_REQUEST` flag
 void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
-    if(modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
+    if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
     CStreamingInfo& info = GetInfo(modelId);
 
     switch (info.m_nLoadState) {
@@ -311,9 +339,6 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
     }
     info.SetFlags(streamingFlags);
 
-    // BUG: Possibly? If the model was requested once with `PRIORITY_REQUEST` set
-    //      and later is requested without it `ms_numPriorityRequests` won't be decreased.
-
     switch (info.m_nLoadState) {
         case eStreamingLoadState::LOADSTATE_LOADED: {
             if (info.InList()) {
@@ -326,11 +351,13 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
                             case MODEL_INFO_VEHICLE: {
                                 return;
                             }
+                            default:
+                                break;
                         }
                     }
                 }
 
-                if (!info.IsMissionOrGameRequired())
+                if (ms_startLoadedList && !info.IsMissionOrGameRequired())
                     info.AddToList(ms_startLoadedList);
             }
             break;
@@ -344,9 +371,11 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
             switch (GetModelType(modelId)) {
                 case eModelType::TXD: { // Request parent (if any) TXD
                     int32 txdSlot = ModelIdToTXD(modelId);
-                    if (CTxdStore::GetTxd(txdSlot) != 0) {
-                        info.m_nLoadState = LOADSTATE_LOADED;
-                        return;
+                    if (txdSlot >= 0 && txdSlot < TOTAL_TXD_MODEL_IDS) {
+                        if (CTxdStore::GetTxd(txdSlot) != 0) {
+                            info.m_nLoadState = LOADSTATE_LOADED;
+                            return;
+                        }
                     }
                     break;
                 }
@@ -354,13 +383,21 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
                     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(modelId);
                     if (modelInfo) {
                         const int32 animFileIndex = modelInfo->GetAnimFileIndex();
-                        if (animFileIndex != -1)
-                            RequestModel(IFPToModelId(animFileIndex), STREAMING_KEEP_IN_MEMORY);
+                        if (animFileIndex != -1) {
+                            int32 ifpModelId = IFPToModelId(animFileIndex);
+                            if (ifpModelId >= 0 && ifpModelId < RESOURCE_ID_TOTAL) {
+                                RequestModel(ifpModelId, STREAMING_KEEP_IN_MEMORY);
+                            }
+                        }
                     }
                     break;
                 }
+                default:
+                    break;
             }
-            info.AddToList(ms_pStartRequestedList);
+            if (ms_pStartRequestedList) {
+                info.AddToList(ms_pStartRequestedList);
+            }
 
             ++ms_numModelsRequested;
             if (streamingFlags & STREAMING_PRIORITY_REQUEST)
@@ -374,15 +411,18 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
 }
 
 void CStreaming::AddLodsToRequestList(const CVector* point, int32 streamingFlags) {
+    if (!point) return;
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D0C00 + 1 : 0x392B6C), point, streamingFlags);
 }
 
 void CStreaming::AddModelsToRequestList(const CVector* point, int32 streamingFlags) {
+    if (!point) return;
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D0900 + 1 : 0x392874), point, streamingFlags);
 }
 
 #include "Textures/TextureDatabaseRuntime.h"
 extern CNetGame *pNetGame;
+
 void CStreaming::Update() {
 
     static uint32_t s_lastDiagTick = 0;
@@ -399,15 +439,17 @@ void CStreaming::Update() {
     if (CTimer::GetIsPaused())
         return;
 
-    if(!CStreaming::GetInfo(MODEL_MALE01).IsLoaded()) {
+    if (!CStreaming::GetInfo(MODEL_MALE01).IsLoaded()) {
         RequestModel(MODEL_MALE01, STREAMING_KEEP_IN_MEMORY);
         CStreaming::LoadAllRequestedModels(false);
     }
-    CModelInfo::GetModelInfo(MODEL_MALE01)->m_nRefCount = 999;
+    CBaseModelInfo* pMaleInfo = CModelInfo::GetModelInfo(MODEL_MALE01);
+    if (pMaleInfo) {
+        pMaleInfo->m_nRefCount = 999;
+    }
 
-    if(CTimer::m_snTimeInMillisecondsNonClipped % 100 == 0)
+    if (CTimer::m_snTimeInMillisecondsNonClipped % 100 == 0)
         RemoveLeastUsedModel(STREAMING_KEEP_IN_MEMORY);
-
 
     static double previousTime{};
     const double currentTimeInSeconds = CTimer::m_snTimeInMillisecondsNonClipped / 1000.0;
@@ -431,48 +473,46 @@ void CStreaming::Update() {
         }
     }
 
-//    if (CTimer::GetFrameCounter() % 128 == 106) {
-//        m_bBoatsNeeded = false;
-//        if (camPos.z < 500.0f) {
-//            m_bBoatsNeeded = ThePaths.IsWaterNodeNearby(camPos, 80.0f);
-//        }
-//    }
-    if(!pNetGame || !pNetGame->GetPlayerPool()->GetLocalPlayer())
+    if (!pNetGame || !pNetGame->GetPlayerPool())
         return;
 
-    auto pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->m_pPed;
+    auto pLocalPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();
+    if (!pLocalPlayer)
+        return;
+
+    auto pPlayerPed = pLocalPlayer->GetPlayerPed();
+    if (!pPlayerPed)
+        return;
+
+    auto pLocalPed = pPlayerPed->m_pPed;
+    if (!pLocalPed)
+        return;
+
     const CVector& playerPos = pLocalPed->GetPosition();
-//    if (!ms_disableStreaming
-//        && !CCutsceneMgr::IsCutsceneProcessing()
-//        && CGame::CanSeeOutSideFromCurrArea()
-//        && CReplay::Mode != MODE_PLAYBACK
-//        && fCamDistanceToGroundZ < 50.0f
-//            ) {
-//        StreamVehiclesAndPeds_Always(playerPos);
-//        if (!IsVeryBusy()) {
-//            StreamVehiclesAndPeds();
-//            StreamZoneModels(playerPos);
-//        }
-//    }
+    CVector targetPos = playerPos;
+    if (pLocalPlayer->IsSpectating() || !pLocalPlayer->m_bIsActive || (playerPos.x == 0.0f && playerPos.y == 0.0f)) {
+        targetPos = camPos;
+    }
+
     LoadRequestedModels();
 
-    if (pLocalPed && pLocalPed->IsInVehicle() && pLocalPed->pVehicle) {
+    if (pLocalPed->IsInVehicle() && pLocalPed->pVehicle) {
         CVehicleGTA* remoteVehicle = pLocalPed->pVehicle;
 
-        CColStore::AddCollisionNeededAtPosn(&playerPos);
-        CIplStore::AddIplsNeededAtPosn(&playerPos);
+        CColStore::AddCollisionNeededAtPosn(&targetPos);
+        CIplStore::AddIplsNeededAtPosn(&targetPos);
 
         const auto& removeVehiclePos = remoteVehicle->GetPosition();
-        CColStore::LoadCollision(removeVehiclePos, false);
+        CColStore::LoadCollision(&removeVehiclePos, false);
         CColStore::EnsureCollisionIsInMemory(&removeVehiclePos);
-        CIplStore::LoadIpls(removeVehiclePos, false);
+        CIplStore::LoadIpls(&removeVehiclePos, false);
         CIplStore::EnsureIplsAreInMemory(&removeVehiclePos);
     }
     else {
-        CColStore::LoadCollision(playerPos, false);
-        CColStore::EnsureCollisionIsInMemory(&playerPos);
-        CIplStore::LoadIpls(playerPos, false);
-        CIplStore::EnsureIplsAreInMemory(&playerPos);
+        CColStore::LoadCollision(&targetPos, false);
+        CColStore::EnsureCollisionIsInMemory(&targetPos);
+        CIplStore::LoadIpls(&targetPos, false);
+        CIplStore::EnsureIplsAreInMemory(&targetPos);
     }
 
     if (ms_bEnableRequestListPurge) {
@@ -483,11 +523,16 @@ void CStreaming::Update() {
 // Call `RemoveModel` on all models in the request list except
 // those ones which have either `KEEP_IN_MEMORY` or `PRIORITY_REQUEST` flag(s) set.
 void CStreaming::PurgeRequestList() {
+    if (!ms_pEndRequestedList || !ms_pStartRequestedList) return;
+
     auto info = ms_pEndRequestedList->GetPrev();
-    while (info != ms_pStartRequestedList) {
+    while (info && info != ms_pStartRequestedList) {
         auto prev = info->GetPrev();
-        if (!info->IsRequiredToBeKept() && !info->IsPriorityRequest()) {
-            RemoveModel(GetModelFromInfo(info));
+        const auto modelId = GetModelFromInfo(info);
+        if (modelId >= 0 && modelId < RESOURCE_ID_TOTAL) {
+            if (!info->IsRequiredToBeKept() && !info->IsPriorityRequest()) {
+                RemoveModel(modelId);
+            }
         }
         info = prev;
     }
@@ -497,11 +542,8 @@ void CStreaming::LoadRequestedModels() {
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D2104 + 1 : 0x394008));
 }
 
-// There are only 2 streaming channels within CStreaming::ms_channel. In this function,
-// if your current channelIndex is zero then "1 - channelIndex" will give you the other
-// streaming channel within CStreaming::ms_channel which is 1 (second streaming channel).
 void CStreaming::LoadAllRequestedModels(bool bOnlyPriorityRequests) {
-   static bool m_bLoadingAllRequestedModels{};
+    static bool m_bLoadingAllRequestedModels{};
 
     if (m_bLoadingAllRequestedModels) {
         return;
@@ -516,9 +558,7 @@ void CStreaming::LoadAllRequestedModels(bool bOnlyPriorityRequests) {
         const tStreamingChannel& ch1 = ms_channel[0];
         const tStreamingChannel& ch2 = ms_channel[1];
 
-        if (IsRequestListEmpty()
-            && ch1.IsIdle()
-            && ch2.IsIdle()
+        if ((IsRequestListEmpty() && ch1.IsIdle() && ch2.IsIdle())
             || numModelsToLoad <= 0
                 ) {
             break;
@@ -531,14 +571,13 @@ void CStreaming::LoadAllRequestedModels(bool bOnlyPriorityRequests) {
         auto& currCh = ms_channel[chIdx];
 
         if (!currCh.IsIdle()) {
-            // Finish loading whatever it was loading
             CdStreamSync(chIdx);
             currCh.iLoadingLevel = 100;
         }
         if (currCh.IsReading()) {
             ProcessLoadingChannel(chIdx);
             if (currCh.IsStarted())
-                ProcessLoadingChannel(chIdx); // Finish loading big model
+                ProcessLoadingChannel(chIdx);
         }
         if (bOnlyPriorityRequests && ms_numPriorityRequests == 0)
             break;
@@ -557,7 +596,7 @@ void CStreaming::LoadAllRequestedModels(bool bOnlyPriorityRequests) {
         if (ch1.IsIdle() && ch2.IsIdle())
             break;
 
-        chIdx = 1 - chIdx; // Switch to other channel
+        chIdx = 1 - chIdx;
         --numModelsToLoad;
     }
     FlushChannels();
@@ -565,62 +604,41 @@ void CStreaming::LoadAllRequestedModels(bool bOnlyPriorityRequests) {
 }
 
 int32 CStreaming::GetNextFileOnCd(uint32 streamLastPosn, bool bNotPriority) {
-  //  ZoneScoped;
+    if (!ms_pStartRequestedList || !ms_pEndRequestedList)
+        return MODEL_INVALID;
 
     uint32 nextRequestModelPos    = UINT32_MAX;
     uint32 firstRequestModelCdPos = UINT32_MAX;
     int32  firstRequestModelId    = MODEL_INVALID;
     int32  nextRequestModelId     = MODEL_INVALID;
-    for (auto info = ms_pStartRequestedList->GetNext(); info != ms_pEndRequestedList; info = info->GetNext()) {
+
+    for (auto info = ms_pStartRequestedList->GetNext(); info && info != ms_pEndRequestedList; info = info->GetNext()) {
         const auto modelId = GetModelFromInfo(info);
+        if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL)
+            continue;
+
         if (bNotPriority && ms_numPriorityRequests != 0 && !info->IsPriorityRequest())
             continue;
 
-        // Additional conditions for some model types (DFF, TXD, IFP)
         switch (GetModelType(modelId)) {
             case eModelType::DFF: {
                 CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(modelId);
-
-//                // Make sure TXD will be loaded for this model
-//                const auto txdModel = TXDToModelId(modelInfo->m_nTxdIndex);
-//                if (!GetInfo(txdModel).IsLoadedOrBeingRead()) {
-//                    RequestModel(txdModel, GetInfo(modelId).GetFlags()); // Request TXD for this DFF
-//                    continue;
-//                }
-
-                // Check if it has an anim (IFP), if so, make sure it gets loaded
-                if(modelInfo) {
+                if (modelInfo) {
                     const int32 animFileIndex = modelInfo->GetAnimFileIndex();
                     if (animFileIndex != -1) {
                         const int32 animModelId = IFPToModelId(animFileIndex);
-                        if (!GetInfo(animModelId).IsLoadedOrBeingRead()) {
-                            RequestModel(animModelId, STREAMING_KEEP_IN_MEMORY);
-                            continue;
+                        if (animModelId >= 0 && animModelId < RESOURCE_ID_TOTAL) {
+                            if (!GetInfo(animModelId).IsLoadedOrBeingRead()) {
+                                RequestModel(animModelId, STREAMING_KEEP_IN_MEMORY);
+                                continue;
+                            }
                         }
                     }
                 }
                 break;
             }
-//            case eModelType::TXD: {
-//                // Make sure parent is/will be loaded
-//                TxdDef* texDictionary = CTxdStore::ms_pTxdPool->GetAt(ModelIdToTXD(modelId));
-//                const int16 parentIndex = texDictionary->m_wParentIndex;
-//                if (parentIndex != -1) {
-//                    const int32 parentModelIdx = TXDToModelId(parentIndex);
-//                    if (!GetInfo(parentModelIdx).IsLoadedOrBeingRead()) {
-//                        RequestModel(parentModelIdx, STREAMING_KEEP_IN_MEMORY);
-//                        continue;
-//                    }
-//                }
-//                break;
-//            }
-//            case eModelType::IFP: {
-////                if (CCutsceneMgr::IsCutsceneProcessing() || !GetInfo(MODEL_MALE01).IsLoaded()) {
-////                    // Skip in this case
-////                    continue;
-////                }
-//                break;
-//            }
+            default:
+                break;
         }
 
         const uint32 modelCdPos = GetInfo(modelId).GetCdPosn();
@@ -646,8 +664,10 @@ int32 CStreaming::GetNextFileOnCd(uint32 streamLastPosn, bool bNotPriority) {
 // Starts reading at most 16 models at a time.
 // Removes all unused (if not IsRequiredToBeKept()) IFP/TXDs models as well.
 void CStreaming::RequestModelStream(int32 chIdx) {
+    if (chIdx < 0 || chIdx >= 2) return;
+
     int32 modelId = GetNextFileOnCd(CdStreamGetLastPosn(), true);
-    if (modelId == MODEL_INVALID)
+    if (modelId == MODEL_INVALID || modelId < 0 || modelId >= RESOURCE_ID_TOTAL)
         return;
 
     tStreamingChannel& ch = ms_channel[chIdx];
@@ -655,55 +675,46 @@ void CStreaming::RequestModelStream(int32 chIdx) {
     size_t nThisModelSizeInSectors = 0;
     CStreamingInfo* streamingInfo = &GetInfo(modelId);
 
-    // Find first model that has to be loaded
-    while (!streamingInfo->IsRequiredToBeKept()) {
-        // In case of TXD/IFP's check if they're used at all, if not remove them.
+    while (streamingInfo && !streamingInfo->IsRequiredToBeKept()) {
         if (IsModelIFP(modelId)) {
             if (AreAnimsUsedByRequestedModels(ModelIdToIFP(modelId)))
                 break;
-        } else /*model is neither TXD or IFP*/ {
-            break; // No checks needed
+        } else {
+            break;
         }
-
-        // TXD/IFP unused, so remove it, and go on to the next file
 
         RemoveModel(modelId);
 
-        streamingInfo->GetCdPosnAndSize(posn, nThisModelSizeInSectors);    // Grab pos and size of this model
-        modelId = GetNextFileOnCd(posn + nThisModelSizeInSectors, true);   // Find where the next file is after it
-        if (modelId == MODEL_INVALID)
-            return; // No more models...
-        streamingInfo = &GetInfo(modelId); // Grab next file's info
+        streamingInfo->GetCdPosnAndSize(posn, nThisModelSizeInSectors);
+        modelId = GetNextFileOnCd(posn + nThisModelSizeInSectors, true);
+        if (modelId == MODEL_INVALID || modelId < 0 || modelId >= RESOURCE_ID_TOTAL)
+            return;
+        streamingInfo = &GetInfo(modelId);
     }
 
-    // Grab cd pos and size for this model
+    if (!streamingInfo) return;
     streamingInfo->GetCdPosnAndSize(posn, nThisModelSizeInSectors);
 
-    // Check if it's big 0x40CCD5
-    if (nThisModelSizeInSectors > ms_streamingBufferSize) {
-        // A model is considered "big" if it doesn't fit into a single channel's buffer
-        // In which case it has to be loaded entirely by channel 0.
+    if (nThisModelSizeInSectors > (size_t)ms_streamingBufferSize) {
         if (chIdx == 1 || !ms_channel[1].IsIdle())
             return;
         ms_bLoadingBigModel = true;
     }
 
-    // Find all (but at most 16) consecutive models starting at `posn` and load them in one go
-    uint32 nSectorsToRead = 0; // The # of sectors to be loaded beginning at `posn`
-
+    uint32 nSectorsToRead = 0;
     bool isPreviousLargeishBigOrVeh = false;
     bool isPreviousModelPed = false;
 
-    // 0x40CD10
     uint32 i = 0;
     for (; i < std::size(ch.modelIds); i++) {
-        if (modelId == MODEL_INVALID) {
+        if (modelId == MODEL_INVALID || modelId < 0 || modelId >= RESOURCE_ID_TOTAL) {
             break;
         }
         streamingInfo = &GetInfo(modelId);
+        if (!streamingInfo) break;
 
         if (!streamingInfo->IsRequested())
-            break; // Model not requested, so no need to load it.
+            break;
 
         if (streamingInfo->GetCdSize())
             nThisModelSizeInSectors = streamingInfo->GetCdSize();
@@ -711,64 +722,49 @@ void CStreaming::RequestModelStream(int32 chIdx) {
         const bool isThisModelLargeish = nThisModelSizeInSectors > 200;
 
         if (ms_numPriorityRequests && !streamingInfo->IsPriorityRequest())
-            break; // There are priority requests, but this isn't one of them
+            break;
 
         CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
         if (IsModelDFF(modelId)) {
+            if (!mi) break;
             if (isPreviousModelPed && mi->GetModelType() == MODEL_INFO_PED)
-                break; // Don't load two peds after each other
+                break;
 
             if (isPreviousLargeishBigOrVeh && mi->GetModelType() == MODEL_INFO_VEHICLE)
-                break; // Don't load two vehicles / big model + vehicle after each other
+                break;
 
-            // Check if TXD and/or IFP is loaded for this model.
-            // If not we can't load the model yet.
-
-            // Check TXD
-//            if (!GetInfo(TXDToModelId(mi->m_nTxdIndex)).IsLoadedOrBeingRead())
-//                break;
-
-            // Check IFP (if any)
             const int32 animFileIndex = mi->GetAnimFileIndex();
             if (animFileIndex != -1) {
-                if (!GetInfo(IFPToModelId(animFileIndex)).IsLoadedOrBeingRead())
-                    break;
+                const int32 animModelId = IFPToModelId(animFileIndex);
+                if (animModelId >= 0 && animModelId < RESOURCE_ID_TOTAL) {
+                    if (!GetInfo(animModelId).IsLoadedOrBeingRead())
+                        break;
+                }
             }
         } else {
             if (isPreviousLargeishBigOrVeh && isThisModelLargeish)
-                break; // Do not load a big model/car and a big model after each other
+                break;
         }
 
-        // At this point we've made sure the model can be loaded
-        // so let's add it to the channel.
-
-        // Set offset where the model's data begins at
         ch.modelStreamingBufferOffsets[i] = nSectorsToRead;
-
-        // Set the corresponding modelId
         ch.modelIds[i] = modelId;
 
-        // `i == 0` is a special case:
-        // If the 0th model doesn't fit into the buffer it's a `big` one
-        // so `ms_bLoadingBigModel` is set already (before the `for` loop).
-        // But we still need to continue to set the appropriate states for the
-        // model, thus we can't just `break` (which would also cause the loop below setting modelId slots `-1`'s to override the modelId)
         if (i > 0) {
-            // Check if this model + all the previous fits into one channel's buffer
-            if (nSectorsToRead + nThisModelSizeInSectors > ms_streamingBufferSize) {
-                // No, so stop at the previous model, and ignore this one
+            if (nSectorsToRead + nThisModelSizeInSectors > (size_t)ms_streamingBufferSize) {
                 break;
             }
         }
         nSectorsToRead += nThisModelSizeInSectors;
 
-        if (IsModelDFF(modelId)) {
+        if (IsModelDFF(modelId) && mi) {
             switch (mi->GetModelType()) {
                 case ModelInfoType::MODEL_INFO_PED:
                     isPreviousModelPed = true;
                     break;
                 case ModelInfoType::MODEL_INFO_VEHICLE:
-                    isPreviousLargeishBigOrVeh = true; // I guess all vehicles are considered big?
+                    isPreviousLargeishBigOrVeh = true;
+                    break;
+                default:
                     break;
             }
         } else {
@@ -776,30 +772,32 @@ void CStreaming::RequestModelStream(int32 chIdx) {
                 isPreviousLargeishBigOrVeh = true;
         }
 
-        // Modify the state of models
         {
-            streamingInfo->m_nLoadState = LOADSTATE_READING; // Set as being read
-            streamingInfo->RemoveFromList(); // Remove from it's current list (That is the requested list)
-            ms_numModelsRequested--;
+            streamingInfo->m_nLoadState = LOADSTATE_READING;
+            streamingInfo->RemoveFromList();
+            if (ms_numModelsRequested > 0)
+                ms_numModelsRequested--;
             if (streamingInfo->IsPriorityRequest()) {
-                streamingInfo->ClearFlags(STREAMING_PRIORITY_REQUEST); // Remove priority request flag, as its not a request anymore.
-                ms_numPriorityRequests--;
+                streamingInfo->ClearFlags(STREAMING_PRIORITY_REQUEST);
+                if (ms_numPriorityRequests > 0)
+                    ms_numPriorityRequests--;
             }
         }
 
-        modelId = streamingInfo->m_nNextIndexOnCd; // Continue onto the next one in the directory
+        modelId = streamingInfo->m_nNextIndexOnCd;
     }
 
-    // Set remaining modelId slots to `-1`
     for (auto j = i; j < std::size(ch.modelIds); j++) {
         ch.modelIds[j] = MODEL_INVALID;
     }
 
-    CdStreamRead(chIdx, ms_pStreamingBuffer[chIdx], posn, nSectorsToRead); // Request models to be read
+    if (ms_pStreamingBuffer[chIdx]) {
+        CdStreamRead(chIdx, ms_pStreamingBuffer[chIdx], posn, nSectorsToRead);
+    }
     ch.LoadStatus = eChannelState::READING;
     ch.iLoadingLevel = 0;
-    ch.sectorCount = nSectorsToRead; // Set how many sectors to read
-    ch.offsetAndHandle = posn;       // And from where to read
+    ch.sectorCount = nSectorsToRead;
+    ch.offsetAndHandle = posn;
     ch.totalTries = 0;
 
     bool& m_bModelStreamNotLoaded = *reinterpret_cast<bool*>(g_libGTASA + (VER_x32 ? 0x792FBC : 0x972E80));
@@ -810,9 +808,9 @@ void CStreaming::RequestModelStream(int32 chIdx) {
 // If the channel is done reading (`CdStreamGetStatus(chIdx)` == READING_SUCCESS) then loads all the read models
 // using either `ConvertBufferToObject` or `FinishLoadingLargeFile` (in case of big models)
 bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
+    if (chIdx < 0 || chIdx >= 2) return false;
     tStreamingChannel& ch = ms_channel[chIdx];
 
-   // Log("ProcessLoadingChannel");
     const eCdStreamStatus streamStatus = CdStreamGetStatus(chIdx);
     switch (streamStatus) {
         case eCdStreamStatus::READING_SUCCESS:
@@ -820,11 +818,9 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
 
         case eCdStreamStatus::READING:
         case eCdStreamStatus::WAITING_TO_READ:
-            return false; // Not ready yet.
+            return false;
 
         case eCdStreamStatus::READING_FAILURE: {
-            // Retry
-
             ch.m_nCdStreamStatus = streamStatus;
             ch.LoadStatus = eChannelState::ERR;
 
@@ -837,20 +833,22 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
             return true;
         }
     }
-  //  Log("ProcessLoadingChannel1");
+
     const bool isStarted = ch.IsStarted();
     ch.LoadStatus = eChannelState::IDLE;
     if (isStarted) {
-        // It's a large model so finish loading it
         auto bufferOffset = ch.modelStreamingBufferOffsets[0];
-        auto* pFileContents = reinterpret_cast<uint8*>(&ms_pStreamingBuffer[chIdx][STREAMING_SECTOR_SIZE * bufferOffset]);
-        FinishLoadingLargeFile(pFileContents, ch.modelIds[0]);
+        if (ms_pStreamingBuffer[chIdx]) {
+            auto* pFileContents = reinterpret_cast<uint8*>(&ms_pStreamingBuffer[chIdx][STREAMING_SECTOR_SIZE * bufferOffset]);
+            if (ch.modelIds[0] >= 0 && ch.modelIds[0] < RESOURCE_ID_TOTAL) {
+                FinishLoadingLargeFile(pFileContents, ch.modelIds[0]);
+            }
+        }
         ch.modelIds[0] = MODEL_INVALID;
     } else {
-        // Load models individually
         for (uint32 i = 0u; i < std::size(ch.modelIds); i++) {
             const int32 modelId = ch.modelIds[i];
-            if (modelId == MODEL_INVALID)
+            if (modelId == MODEL_INVALID || modelId < 0 || modelId >= RESOURCE_ID_TOTAL)
                 continue;
 
             CBaseModelInfo* baseModelInfo = CModelInfo::GetModelInfo(modelId);
@@ -858,19 +856,18 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
 
             if (!IsModelDFF(modelId)
                 || !baseModelInfo
-                || baseModelInfo->GetModelType() != MODEL_INFO_VEHICLE /* It's a DFF, check if its a vehicle */
-              //  || ms_vehiclesLoaded.CountMembers() < desiredNumVehiclesLoaded /* It's a vehicle, so lets check if we can load more */
-              //  || RemoveLoadedVehicle() /* no, so try to remove one, and load this in its place */
-                || info.IsMissionOrGameRequired() /* failed, lets check if its absolutely mission critical */
+                || baseModelInfo->GetModelType() != MODEL_INFO_VEHICLE
+                || info.IsMissionOrGameRequired()
                     ) {
                 if (!IsModelIPL(modelId)) {
-                    MakeSpaceFor(info.GetCdSize() * STREAMING_SECTOR_SIZE); // IPL's dont require any memory themselves
+                    MakeSpaceFor(info.GetCdSize() * STREAMING_SECTOR_SIZE);
                 }
                 const auto bufferOffsetInSectors = ch.modelStreamingBufferOffsets[i];
-                auto* fileBuffer = reinterpret_cast <uint8*> (&ms_pStreamingBuffer[chIdx][STREAMING_SECTOR_SIZE * bufferOffsetInSectors]);
+                if (ms_pStreamingBuffer[chIdx]) {
+                    auto* fileBuffer = reinterpret_cast <uint8*> (&ms_pStreamingBuffer[chIdx][STREAMING_SECTOR_SIZE * bufferOffsetInSectors]);
 
-                // Actually load the model into memory
-                ConvertBufferToObject(fileBuffer, modelId);
+                    ConvertBufferToObject(fileBuffer, modelId);
+                }
 
                 if (info.IsLoadingFinishing()) {
                     ch.LoadStatus = eChannelState::STARTED;
@@ -881,19 +878,13 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
                 }
                 ch.modelIds[i] = MODEL_INVALID;
             } else {
-                // I think at this point it's guaranteed to be a vehicle (thus its a DFF),
-                // with `STREAMING_MISSION_REQUIRED` `STREAMING_GAME_REQUIRED` flags unset.
-
                 const int32 modelTxdIdx = baseModelInfo ? baseModelInfo->m_nTxdIndex : -1;
                 RemoveModel(modelId);
 
                 if (info.IsMissionOrGameRequired()) {
-                    // Re-request it.
-                    // I think this code is unreachable, because
-                    // if any of the 2 flags (above) is set this code is never reached.
                     RequestModel(modelId, info.GetFlags());
-                } else if (!CTxdStore::GetNumRefs(modelTxdIdx))
-                    RemoveTxdModel(modelTxdIdx); // Unload TXD, as it has no refs
+                } else if (modelTxdIdx >= 0 && !CTxdStore::GetNumRefs(modelTxdIdx))
+                    RemoveTxdModel(modelTxdIdx);
             }
         }
     }
@@ -911,46 +902,57 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
 }
 
 bool CStreaming::ConvertBufferToObject(uint8* fileBuffer, int32 modelId) {
+    if (!fileBuffer || modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return false;
     return CHook::CallFunction<bool>(g_libGTASA + (VER_x32 ? 0x2D2FD0 + 1 : 0x395114), fileBuffer, modelId);
 }
 
-// Finishes loading a big model by loading the second half of the file
-// residing at `pFileBuffer`.
 void CStreaming::FinishLoadingLargeFile(uint8* pFileBuffer, int32 modelId) {
+    if (!pFileBuffer || modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return;
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D36B0 + 1 : 0x395948), pFileBuffer, modelId);
 }
 
 void CStreaming::RetryLoadFile(int32 chIdx) {
+    if (chIdx < 0 || chIdx >= 2) return;
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D2314 + 1 : 0x394220), chIdx);
 }
 
 void CStreaming::MakeSpaceFor(size_t memoryToCleanInBytes) {
-    auto lastmemused = ms_memoryUsed;
-    while (ms_memoryUsed >= ms_memoryAvailable - memoryToCleanInBytes) {
+    if (ms_memoryAvailable <= memoryToCleanInBytes) {
+        size_t lastmemused = ms_memoryUsed;
+        while (ms_memoryUsed > 0) {
+            lastmemused = ms_memoryUsed;
+            if (!RemoveLeastUsedModel(0) || lastmemused == ms_memoryUsed) {
+                return;
+            }
+        }
+        return;
+    }
+    size_t targetMemory = ms_memoryAvailable - memoryToCleanInBytes;
+    size_t lastmemused = ms_memoryUsed;
+    while (ms_memoryUsed >= targetMemory) {
         lastmemused = ms_memoryUsed;
         if (!RemoveLeastUsedModel(0) || lastmemused == ms_memoryUsed) {
-          //  DeleteRwObjectsBehindCamera(ms_memoryAvailable - memoryToCleanInBytes);
             return;
         }
     }
 }
 
-//
 void CStreaming::DeleteRwObjectsBehindCamera(size_t memoryToCleanInBytes) {
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x002D5CD8 + 1 : 0x3984F0), memoryToCleanInBytes);
 }
 
-// Function name is a little misleading, as it deletes the first entity it can.
 bool CStreaming::DeleteLeastUsedEntityRwObject(bool bNotOnScreen, int32 streamingFlags) {
     return CHook::CallFunction<bool>(g_libGTASA + (VER_x32 ? 0x2D5A80 + 1 : 0x39825C), bNotOnScreen, streamingFlags);
 }
 
-// The name is misleading: It just removes the first model with no references.
 bool CStreaming::RemoveLeastUsedModel(int32 streamingFlags) {
+    if (!ms_pEndLoadedList || !ms_startLoadedList) return false;
 
     auto streamingInfo = ms_pEndLoadedList->GetPrev();
-    for (; streamingInfo != ms_startLoadedList; streamingInfo = streamingInfo->GetPrev()) {
+    for (; streamingInfo && streamingInfo != ms_startLoadedList; streamingInfo = streamingInfo->GetPrev()) {
         const auto modelId = GetModelFromInfo(streamingInfo);
+        if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) continue;
+
         if (!streamingInfo->AreAnyFlagsSetOutOf(streamingFlags)) {
             switch (GetModelType(modelId)) {
                 case eModelType::DFF: {
@@ -961,30 +963,18 @@ bool CStreaming::RemoveLeastUsedModel(int32 streamingFlags) {
                     }
                     break;
                 }
-//                case eModelType::TXD: {
-//                    const auto txdId = ModelIdToTXD(modelId);
-//                    if (!CTxdStore::GetNumRefs(txdId) && !AreTexturesUsedByRequestedModels(txdId)) {
-//                        RemoveModel(modelId);
-//                        return true;
-//                    }
-//                    break;
-//                }
                 case eModelType::IFP: {
                     const auto animBlockId = ModelIdToIFP(modelId);
-                    if (!CAnimManager::GetNumRefsToAnimBlock(animBlockId) && !AreAnimsUsedByRequestedModels(animBlockId)) {
-                        RemoveModel(modelId);
-                        return true;
+                    if (animBlockId >= 0) {
+                        if (!CAnimManager::GetNumRefsToAnimBlock(animBlockId) && !AreAnimsUsedByRequestedModels(animBlockId)) {
+                            RemoveModel(modelId);
+                            return true;
+                        }
                     }
                     break;
                 }
-//                case eModelType::SCM: {
-//                    const auto scmId = ModelIdToSCM(modelId);
-//                    if (!CTheScripts::StreamedScripts.m_aScripts[scmId].m_nStatus) {
-//                        RemoveModel(modelId);
-//                        return true;
-//                    }
-//                    break;
-//                }
+                default:
+                    break;
             }
         }
     }
@@ -997,41 +987,38 @@ bool CStreaming::RemoveLeastUsedModel(int32 streamingFlags) {
 }
 
 bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId) {
+    if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return false;
     return CHook::CallFunction<bool>(g_libGTASA + (VER_x32 ? 0x002D2F74 + 1 : 0x395098), modelId);
-//    if (!GetInfo(modelId).IsLoaded())
-//        return false;
-//
-//    assert(modelId <= INT16_MAX);
-//    const int16 otherUpgradeModelId = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade((int16)modelId);
-//    return otherUpgradeModelId == -1 || GetInfo(otherUpgradeModelId).IsLoaded();
 }
 
 CLink<CEntityGTA*>* CStreaming::AddEntity(CEntityGTA* entity) {
+    if (!entity) return nullptr;
+
     switch (entity->GetType()) {
         case ENTITY_TYPE_PED:
         case ENTITY_TYPE_VEHICLE:
             return nullptr;
+        default:
+            break;
     }
 
     auto l = ms_rwObjectInstances.Insert(entity);
-    if (!l) { // No more entries left
-        // Okay, try deleting something now
+    if (!l) {
         for (auto it = ms_rwObjectInstances.GetTailLink().prev; it != &ms_rwObjectInstances.GetHeadLink(); it = it->prev) {
             const auto e = it->data;
 
-            if (!e->m_bImBeingRendered && !e->m_bStreamingDontDelete) {
+            if (e && !e->m_bImBeingRendered && !e->m_bStreamingDontDelete) {
                 e->DeleteRwObject();
                 break;
             }
         }
 
-        // Try inserting again, should succeed now because we've deleted something (Ideally anyways)
-        VERIFY(l = ms_rwObjectInstances.Insert(entity));
+        l = ms_rwObjectInstances.Insert(entity);
     }
     return l;
 }
 
-
 char *CStreaming::GetModelCDName(int32 index) {
+    if (index < 0 || index >= RESOURCE_ID_TOTAL) return nullptr;
     return CHook::CallFunction<char*>(g_libGTASA + (VER_x32 ? 0x2CF5D0 + 1 : 0x391320), index);
 }

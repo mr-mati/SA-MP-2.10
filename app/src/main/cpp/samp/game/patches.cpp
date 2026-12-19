@@ -253,6 +253,7 @@ void ApplyGlobalPatches()
     CHook::RET("_ZN7CCamera16RenderMotionBlurEv");
 
     CHook::RET("_ZN11CPlayerInfo17FindObjectToStealEP4CPed"); // Crash
+    CHook::RET("_ZN11CPlayerInfo7ProcessEi"); // Crash due to CWorld::Players mismatch
     CHook::RET("_ZN26CAEGlobalWeaponAudioEntity21ServiceAmbientGunFireEv");	// CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire
     CHook::RET("_ZN30CWidgetRegionSteeringSelection4DrawEv"); // CWidgetRegionSteeringSelection::Draw
     CHook::RET("_ZN23CTaskSimplePlayerOnFoot18PlayIdleAnimationsEP10CPlayerPed");	// CTaskSimplePlayerOnFoot::PlayIdleAnimations

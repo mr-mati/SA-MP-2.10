@@ -2,6 +2,8 @@
 #include "../game/game.h"
 #include "netgame.h"
 #include "vehiclepool.h"
+#include "game/Collision/ColStore.h"
+#include "game/IplStore.h"
 
 extern CGame* pGame;
 extern CNetGame* pNetGame;
@@ -19,7 +21,7 @@ CVehiclePool::CVehiclePool()
         m_dwWastedTime[i] = 0;
     }
 }
-// 0.3.7
+
 CVehiclePool::~CVehiclePool()
 {
     for (int i = 0; i < MAX_VEHICLES; i++)
@@ -27,15 +29,23 @@ CVehiclePool::~CVehiclePool()
         Delete(i);
     }
 }
-// 0.3.7
+
 bool CVehiclePool::New(NEW_VEHICLE* new_veh)
 {
     if (!new_veh || new_veh->VehicleID >= MAX_VEHICLES) return false;
 
     if (m_pVehicles[new_veh->VehicleID]) {
-        //if (pUI) gui->chat()->addDebugMessage("Warning: vehicle %u was not deleted", new_veh->VehicleID);
         Delete(new_veh->VehicleID);
     }
+
+    if (!pGame) return false;
+
+    CVector vecVehPos = new_veh->vecPos;
+    CColStore::AddCollisionNeededAtPosn(&vecVehPos);
+    CColStore::LoadCollision(&vecVehPos, false);
+    CColStore::EnsureCollisionIsInMemory(&vecVehPos);
+    CIplStore::LoadIpls(&vecVehPos, false);
+    CIplStore::EnsureIplsAreInMemory(&vecVehPos);
 
     CVehicle* pNewVehicle = pGame->NewVehicle(
             new_veh->iVehicleType,
@@ -91,14 +101,13 @@ bool CVehiclePool::New(NEW_VEHICLE* new_veh)
     m_dwWastedTime[new_veh->VehicleID] = 0;
     m_bIsMarker[new_veh->VehicleID] = 0;
 
-    //CountVehicles();
-
     return true;
 }
 
 bool CVehiclePool::Delete(VEHICLEID VehicleID)
 {
-    if(!GetSlotState(VehicleID) || !m_pVehicles[VehicleID])
+    if (VehicleID >= MAX_VEHICLES) return false;
+    if (!GetSlotState(VehicleID) || !m_pVehicles[VehicleID])
         return false;
 
     CVehicle* pVehicle = m_pVehicles[VehicleID];
@@ -115,7 +124,7 @@ bool CVehiclePool::Delete(VEHICLEID VehicleID)
 
     return true;
 }
-// 0.3.7
+
 void CVehiclePool::AssignSpecialParamsToVehicle(VEHICLEID VehicleID, uint8_t byteObjective, uint8_t byteDoorsLocked)
 {
     if (VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID])
@@ -136,11 +145,11 @@ void CVehiclePool::AssignSpecialParamsToVehicle(VEHICLEID VehicleID, uint8_t byt
 
 void CVehiclePool::LinkToInterior(VEHICLEID VehicleID, uint8_t byteInterior)
 {
-    if (m_bVehicleSlotState[VehicleID] && m_pVehicles[VehicleID]) {
+    if (VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID] && m_pVehicles[VehicleID]) {
         m_pVehicles[VehicleID]->LinkToInterior(byteInterior);
     }
 }
-// 0.3.7
+
 VEHICLEID CVehiclePool::FindNearestToLocalPlayerPed()
 {
     float fLeastDistance = 10000.0f;
@@ -165,21 +174,13 @@ VEHICLEID CVehiclePool::FindNearestToLocalPlayerPed()
     return ClosestSoFar;
 }
 
-/*
- if (pVehicle->GetHealth() <= 0.0f ||
-					pVehicle->GetVehicleSubtype() != VEHICLE_SUBTYPE_BOAT &&
-					pVehicle->HasSunk()) {
-if (pLocalPlayer && pLocalPlayer->m_LastVehicle == VehicleID)
-NotifyVehicleDeath(VehicleID);
-
-continue;
-}
-*/
-
 void CVehiclePool::Process()
 {
     uint8_t byteSentUndrivenSync = 0;
     uint32_t dwThisTick = GetTickCount();
+
+    if (!pNetGame || !pNetGame->GetPlayerPool()) return;
+
     CLocalPlayer* pLocalPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();
 
     for (VEHICLEID VehicleID = 0; VehicleID < MAX_VEHICLES; VehicleID++)
@@ -194,6 +195,19 @@ void CVehiclePool::Process()
             {
                 CVehicle* pVehicle = m_pVehicles[VehicleID];
                 if (!pVehicle) continue;
+
+                if (pVehicle->m_pVehicle) {
+                    CVector vPos = pVehicle->m_pVehicle->GetPosition();
+                    float fDist = pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed();
+                    if (fDist < 80.0f) {
+                        static uint32_t dwLastColLoad[MAX_VEHICLES] = {0};
+                        if (dwThisTick - dwLastColLoad[VehicleID] > 500) {
+                            CColStore::AddCollisionNeededAtPosn(&vPos);
+                            CColStore::LoadCollision(&vPos, false);
+                            dwLastColLoad[VehicleID] = dwThisTick;
+                        }
+                    }
+                }
 
                 if (pVehicle->GetHealth() == 0.0f)
                 {
@@ -216,7 +230,7 @@ void CVehiclePool::Process()
                         }
                     }
 
-                    if (pNetGame && pNetGame->m_pNetSet && pNetGame->m_pNetSet->bManualVehicleEngineAndLight) {
+                    if (pNetGame->m_pNetSet && pNetGame->m_pNetSet->bManualVehicleEngineAndLight) {
                         pVehicle->ApplyEngineState(pVehicle->GetEngineState());
                         pVehicle->ApplyLightState(pVehicle->GetLightState());
                     } else {
@@ -235,7 +249,6 @@ void CVehiclePool::Process()
                     if (pVehicle->m_pVehicle != m_pGTAVehicles[VehicleID])
                         m_pGTAVehicles[VehicleID] = pVehicle->m_pVehicle;
 
-                    //ProcessColors();
                     pVehicle->UpdateLastDrivenTime();
                     pVehicle->UpdateColor();
                     pVehicle->ProcessMarkers();
@@ -251,18 +264,21 @@ void CVehiclePool::Process()
         }
     }
 }
-// 0.3.7
+
 void CVehiclePool::NotifyVehicleDeath(VEHICLEID VehicleID)
 {
+    if (VehicleID >= MAX_VEHICLES) return;
+    if (!pNetGame || !pNetGame->GetRakClient()) return;
+
     RakNet::BitStream bsDeath;
     bsDeath.Write(VehicleID);
     pNetGame->GetRakClient()->RPC(&RPC_VehicleDestroyed, &bsDeath, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false, UNASSIGNED_NETWORK_ID, NULL);
 
     CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-    if(pPlayerPool)
+    if (pPlayerPool)
     {
         CLocalPlayer *pLocalPlayer = pPlayerPool->GetLocalPlayer();
-        if(pLocalPlayer)
+        if (pLocalPlayer)
             pLocalPlayer->m_LastVehicle = INVALID_VEHICLE_ID;
     }
 }

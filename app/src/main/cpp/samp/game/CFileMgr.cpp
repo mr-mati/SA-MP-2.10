@@ -11,7 +11,14 @@ void CFileMgr::SetDir(const char *path) {
 }
 
 FILE* CFileMgr::OpenFile(const char *path, const char *mode) {
-    sprintf(ms_path, "%s%s", g_pszStorage, path);
+    char cleanPath[512];
+    strncpy(cleanPath, path, sizeof(cleanPath) - 1);
+    cleanPath[sizeof(cleanPath) - 1] = '\0';
+    for (char* p = cleanPath; *p; ++p) {
+        if (*p == '\\') *p = '/';
+    }
+
+    sprintf(ms_path, "%s%s", g_pszStorage, cleanPath);
 
     auto file = fopen(ms_path, mode);
 

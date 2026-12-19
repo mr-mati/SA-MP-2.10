@@ -421,4 +421,14 @@ Tap \'Add Server\' to add a new server.</string>
     <string name="download_status_cleaning">Cleaning game data...</string>
     <string name="download_status_deleted_success">Game data deleted successfully. You can now download again.</string>
     <string name="download_status_cancelled">Download cancelled.</string>
+
+    <!-- Crash Report Strings -->
+    <string name="crash_dialog_title">Send Crash Log to Admin</string>
+    <string name="crash_dialog_desc">The app encountered a crash during the previous run. Would you like to upload the crash log and problem report to support?</string>
+    <string name="crash_dialog_input_hint">Describe what happened before the crash (optional)...</string>
+    <string name="crash_dialog_cancel">Cancel</string>
+    <string name="crash_dialog_send">Send to Admin</string>
+    <string name="settings_upload_crash_title">Send Crash &amp; Game Log to Server</string>
+    <string name="settings_upload_crash_sub">Upload recent crash logs, game logs, and device info to server</string>
+    <string name="settings_upload_crash_btn">Send Logs</string>
 </resources>
